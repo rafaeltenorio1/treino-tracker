@@ -8,16 +8,16 @@ SENHA_PADRAO = "senha-forte-123"
 
 
 @asynccontextmanager
-async def criar_cliente(origem: str | None = ORIGEM_FRONT):
+async def criar_cliente(origem: str | None = ORIGEM_FRONT, ip: str = "127.0.0.1"):
     """Cliente HTTP que chama a API em memória. Cada cliente tem seus próprios cookies,
-    então dois clientes simulam dois navegadores (duas sessões)."""
+    então dois clientes simulam dois navegadores (duas sessões); `ip` simula outra rede."""
     from httpx import ASGITransport, AsyncClient
 
     from main import app
 
     headers = {"Origin": origem} if origem else {}
     async with AsyncClient(
-        transport=ASGITransport(app=app), base_url="http://testserver", headers=headers
+        transport=ASGITransport(app=app, client=(ip, 50000)), base_url="http://testserver", headers=headers
     ) as c:
         yield c
 

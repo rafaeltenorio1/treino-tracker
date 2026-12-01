@@ -7,6 +7,7 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import database
+from models.log_solicitacao import LogSolicitacao
 from models.log_tentativa import LogTentativa
 from models.sessao import Sessao
 from models.token_email import TokenEmail
@@ -22,6 +23,7 @@ class ResultadoLimpeza(NamedTuple):
     tentativas: int
     tokens: int
     contas_nao_verificadas: int
+    solicitacoes: int
 
 
 async def limpar_dados_vencidos(db: AsyncSession, agora: datetime) -> ResultadoLimpeza:
@@ -42,9 +44,16 @@ async def limpar_dados_vencidos(db: AsyncSession, agora: datetime) -> ResultadoL
             Usuario.criado_em < agora - timedelta(days=settings.CADASTRO_NAO_VERIFICADO_DIAS),
         )
     )
+    solicitacoes = await db.execute(
+        delete(LogSolicitacao).where(
+            LogSolicitacao.ocorrida_em < agora - timedelta(days=settings.SOLICITACOES_RETENCAO_DIAS)
+        )
+    )
     await db.commit()
 
-    return ResultadoLimpeza(sessoes.rowcount, tentativas.rowcount, tokens.rowcount, contas.rowcount)
+    return ResultadoLimpeza(
+        sessoes.rowcount, tentativas.rowcount, tokens.rowcount, contas.rowcount, solicitacoes.rowcount
+    )
 
 
 async def executar_limpeza_periodica() -> None:

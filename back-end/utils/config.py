@@ -34,9 +34,16 @@ class Settings(BaseSettings):
     LOGIN_JANELA_MIN: int = 15
     LOGIN_MAX_FALHAS_IP: int = 20
 
+    # Limite por IP nas rotas públicas que enviam e-mail (cadastro, esqueci a senha):
+    # no máximo N e-mails diferentes por IP na janela, contados por rota. Folgado o
+    # bastante para amigos se cadastrando juntos no mesmo Wi-Fi da academia.
+    SOLICITACOES_MAX_EMAILS_IP: int = 10
+    SOLICITACOES_JANELA_MIN: int = 60
+
     # Limpeza periódica
     LIMPEZA_INTERVALO_MIN: int = 60
     TENTATIVAS_RETENCAO_DIAS: int = 30
+    SOLICITACOES_RETENCAO_DIAS: int = 30
     CADASTRO_NAO_VERIFICADO_DIAS: int = 7
 
     # Links enviados por e-mail

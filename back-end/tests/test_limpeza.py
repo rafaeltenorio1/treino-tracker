@@ -105,6 +105,29 @@ async def test_apaga_so_tentativas_mais_antigas_que_a_retencao(db):
     assert recente in restantes
 
 
+async def test_apaga_so_solicitacoes_mais_antigas_que_a_retencao(db):
+    from models.enums import FinalidadeSolicitacao
+    from models.log_solicitacao import LogSolicitacao
+    from utils.config import settings
+    from utils.limpeza import limpar_dados_vencidos
+
+    agora = datetime.now(timezone.utc)
+    retencao = timedelta(days=settings.SOLICITACOES_RETENCAO_DIAS)
+    for quando in [agora - retencao - timedelta(seconds=1), agora - retencao, agora]:
+        db.add(
+            LogSolicitacao(
+                finalidade=FinalidadeSolicitacao.CADASTRO,
+                email="ana@example.com",
+                ip=ip_address("10.0.0.1"),
+                ocorrida_em=quando,
+            )
+        )
+    await db.commit()
+
+    assert (await limpar_dados_vencidos(db, agora)).solicitacoes == 1
+    assert len(await _ids(db, LogSolicitacao.id_log_solicitacao)) == 2
+
+
 async def test_apaga_tokens_vencidos(client, db):
     from models.token_email import TokenEmail
     from utils.config import settings
@@ -182,7 +205,7 @@ async def test_laco_continua_depois_de_uma_falha(monkeypatch):
         if chamadas == 1:
             raise RuntimeError("banco fora do ar")
         segunda_chamada.set()
-        return utils.limpeza.ResultadoLimpeza(0, 0, 0, 0)
+        return utils.limpeza.ResultadoLimpeza(0, 0, 0, 0, 0)
 
     monkeypatch.setattr(utils.limpeza, "limpar_dados_vencidos", limpeza_falsa)
     monkeypatch.setattr(settings, "LIMPEZA_INTERVALO_MIN", 0)

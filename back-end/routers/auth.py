@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
-from models.enums import FinalidadeToken
+from models.enums import FinalidadeSolicitacao, FinalidadeToken
 from models.sessao import Sessao
 from models.usuario import Usuario
 from schemas.auth import (
@@ -26,6 +26,7 @@ from utils.config import COOKIE_SESSAO, settings
 from utils.csrf import gerar_csrf, verificar_csrf, verificar_origem
 from utils.email import ConteudoEmail, agendar_envio
 from utils.security import gerar_hash, gerar_token, hash_token, verificar_senha
+from utils.solicitacoes import controlar_solicitacao
 from utils.tentativas import esta_bloqueado, registrar_tentativa
 from utils.tokens_email import consumir_token, criar_token, montar_link
 
@@ -140,7 +141,11 @@ async def _avisar_tentativa_de_cadastro(db: AsyncSession, email: str) -> None:
 
 
 @router.post("/register", status_code=202, response_model=MensagemOut)
-async def register(dados: UsuarioCreate, db: AsyncSession = Depends(get_db)):
+async def register(dados: UsuarioCreate, request: Request, db: AsyncSession = Depends(get_db)):
+    # Antes do hash: um IP bloqueado não gasta Argon2 do servidor.
+    await controlar_solicitacao(
+        db, request.client.host, dados.email, FinalidadeSolicitacao.CADASTRO, datetime.now(timezone.utc)
+    )
     # O hash vem antes da consulta: e-mail novo e existente gastam o mesmo tempo,
     # e a resposta é sempre a mesma. Ninguém descobre quem tem conta pelo cadastro.
     senha_hash = await gerar_hash(dados.senha)
@@ -270,8 +275,11 @@ async def trocar_senha(
 
 
 @router.post("/esqueci-senha", status_code=202, response_model=MensagemOut)
-async def esqueci_senha(dados: EsqueciSenhaIn, db: AsyncSession = Depends(get_db)):
-    usuario = await db.scalar(select(Usuario).where(Usuario.email == dados.email))
+async def esqueci_senha(dados: EsqueciSenhaIn, request: Request, db: AsyncSession = Depends(get_db)):
+    await controlar_solicitacao(
+        db, request.client.host, dados.email, FinalidadeSolicitacao.ESQUECI_SENHA, datetime.now(timezone.utc)
+    )
+    usuario =await db.scalar(select(Usuario).where(Usuario.email == dados.email))
     if usuario is not None:
         finalidade = FinalidadeToken.REDEFINIR_SENHA
         token = await criar_token(db, usuario, finalidade, datetime.now(timezone.utc))

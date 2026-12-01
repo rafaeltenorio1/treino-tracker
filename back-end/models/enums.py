@@ -7,3 +7,11 @@ class FinalidadeToken(enum.Enum):
 
     VERIFICACAO = "verificacao"
     REDEFINIR_SENHA = "redefinir_senha"
+
+
+class FinalidadeSolicitacao(enum.Enum):
+    """Rotas públicas que mandam e-mail para o endereço digitado. Cada uma tem
+    sua própria contagem no limite por IP."""
+
+    CADASTRO = "cadastro"
+    ESQUECI_SENHA = "esqueci_senha"

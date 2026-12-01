@@ -73,6 +73,8 @@ async def limpar_banco():
 
     async with database.engine.begin() as conn:
         await conn.execute(text("DELETE FROM log_tentativa"))
+        # Sem isto, os cadastros de um teste contariam no limite por IP do seguinte.
+        await conn.execute(text("DELETE FROM log_solicitacao"))
         # O ON DELETE CASCADE remove sessões e tokens do usuário.
         await conn.execute(text("DELETE FROM usuario"))
 
