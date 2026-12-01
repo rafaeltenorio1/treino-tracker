@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, SmallInteger, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
@@ -29,6 +29,15 @@ class ItemFicha(Base):
     observacao: Mapped[str | None] = mapped_column(String(500))
     atualizado_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    # Carregados só quando a consulta pede (ver Ficha.itens).
+    exercicio: Mapped["Exercicio"] = relationship(lazy="raise")  # noqa: F821
+    series: Mapped[list["SeriePlanejada"]] = relationship(  # noqa: F821
+        lazy="raise",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="SeriePlanejada.ordem",
     )
 
     __table_args__ = (

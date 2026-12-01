@@ -41,7 +41,7 @@ async def test_login_nao_expoe_dados_sensiveis(client):
     await cadastrar(client)
     corpo = (await login(client)).json()
 
-    assert set(corpo) == {"id_usuario", "nome", "email", "email_verificado"}
+    assert set(corpo) == {"id_usuario", "nome", "email", "email_verificado", "fuso"}
 
 
 async def test_login_aceita_email_com_maiusculas(client):

@@ -25,6 +25,7 @@ from utils.auth import apagar_cookie_sessao, get_usuario_atual, gravar_cookie_se
 from utils.config import COOKIE_SESSAO, settings
 from utils.csrf import gerar_csrf, verificar_csrf, verificar_origem
 from utils.email import ConteudoEmail, agendar_envio
+from utils.fuso import validar_fuso
 from utils.security import gerar_hash, gerar_token, hash_token, verificar_senha
 from utils.solicitacoes import controlar_solicitacao
 from utils.tentativas import esta_bloqueado, registrar_tentativa
@@ -229,7 +230,10 @@ async def editar_me(
     usuario: Usuario = Depends(get_usuario_atual),
     db: AsyncSession = Depends(get_db),
 ):
-    for campo, valor in dados.model_dump(exclude_unset=True).items():
+    alteracoes = dados.model_dump(exclude_unset=True)
+    if "fuso" in alteracoes:
+        await validar_fuso(db, alteracoes["fuso"])
+    for campo, valor in alteracoes.items():
         setattr(usuario, campo, valor)
     await db.commit()
     await db.refresh(usuario)

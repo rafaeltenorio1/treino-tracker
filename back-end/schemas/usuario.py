@@ -31,6 +31,8 @@ class UsuarioUpdate(BaseModel):
     # O padrão None não é validado, mas um null explícito é (e é recusado):
     # campo ausente = não mexe; null = erro 422.
     nome: NomeUsuario = Field(default=None)
+    # Nome IANA (ex.: "America/Sao_Paulo"); a rota confere se o Postgres o conhece.
+    fuso: str = Field(default=None, min_length=1, max_length=64)
 
 
 class UsuarioOut(BaseModel):
@@ -40,3 +42,4 @@ class UsuarioOut(BaseModel):
     nome: str
     email: str
     email_verificado: bool
+    fuso: str
