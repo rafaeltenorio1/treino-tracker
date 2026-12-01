@@ -1,0 +1,17 @@
+# Segredos (vale para qualquer pasta, inclusive um futuro deploy/.env)
+.env
+
+# Ambiente virtual do uv
+/back-end/.venv
+
+# Cache do Python
+**/__pycache__/
+*.py[cod]
+
+# Arquivos locais do editor e do Claude
+CLAUDE.md
+.vscode/
+.claude/*
+
+# Dumps do banco (pg_dump)
+backup*.sql

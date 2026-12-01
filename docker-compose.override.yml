@@ -1,0 +1,51 @@
+# Ajustes de desenvolvimento. O docker compose lê este arquivo automaticamente;
+# em produção, suba só com: docker compose -f docker-compose.yml up -d
+# Portas diferentes das do financeiro, para os dois rodarem ao mesmo tempo.
+services:
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
+    networks:
+      - default
+
+  api:
+    depends_on:
+      mailpit:
+        condition: service_started
+    volumes:
+      - ./back-end:/app
+    command: uvicorn main:app --host 0.0.0.0 --reload
+    ports:
+      - "127.0.0.1:8001:8000"
+    networks:
+      - default
+
+  mailpit:
+    image: axllent/mailpit:v1.34
+    ports:
+      - "127.0.0.1:1026:1025"
+      - "127.0.0.1:8026:8025"
+
+  pgadmin:
+    image: dpage/pgadmin4
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    ports:
+      - "127.0.0.1:5051:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+
+networks:
+  banco:
+    internal: false
+  # Em desenvolvimento não existe o Caddy: a rede "proxy" vira uma rede local própria.
+  proxy:
+    name: treino_proxy_dev
+    external: false
+
+volumes:
+  pgadmin_data:
