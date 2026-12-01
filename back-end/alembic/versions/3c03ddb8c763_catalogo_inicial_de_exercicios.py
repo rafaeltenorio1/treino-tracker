@@ -1,0 +1,423 @@
+"""catalogo inicial de exercicios
+
+Revision ID: 3c03ddb8c763
+Revises: cfab8ef3e1a2
+Create Date: 2026-12-01 22:49:42.699132
+
+"""
+from typing import Sequence, Union
+
+import uuid
+
+from alembic import op
+import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+
+
+# revision identifiers, used by Alembic.
+revision: str = '3c03ddb8c763'
+down_revision: Union[str, Sequence[str], None] = 'cfab8ef3e1a2'
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+
+# Migração de dados AUTOCONTIDA: a lista está escrita aqui e as tabelas são descritas
+# só com as colunas usadas (sa.table), sem importar os models. Assim ela produz sempre
+# o mesmo resultado, mesmo depois que os models mudarem. Nunca edite depois de aplicada:
+# exercícios novos ou correções entram numa migração nova (identificando pelo slug).
+
+# (slug, nome, tipo, equipamento, apelidos para a busca, músculos principais, secundários)
+EXERCICIOS = [
+    # Peito
+    ('supino-reto-barra', 'Supino reto com barra', 'CARGA_REPETICOES', 'BARRA', 'supino, bench press', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('supino-reto-halteres', 'Supino reto com halteres', 'CARGA_REPETICOES', 'HALTER', 'dumbbell press', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('supino-reto-smith', 'Supino reto no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('supino-reto-maquina', 'Supino reto na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'chest press, supino articulado', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('supino-inclinado-barra', 'Supino inclinado com barra', 'CARGA_REPETICOES', 'BARRA', 'incline press', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('supino-inclinado-halteres', 'Supino inclinado com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('supino-inclinado-smith', 'Supino inclinado no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('supino-inclinado-maquina', 'Supino inclinado na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'chest press inclinado', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('supino-declinado-barra', 'Supino declinado com barra', 'CARGA_REPETICOES', 'BARRA', 'decline press', ('PEITORAL',), ('TRICEPS', 'DELTOIDE_ANTERIOR')),
+    ('supino-declinado-halteres', 'Supino declinado com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('PEITORAL',), ('TRICEPS', 'DELTOIDE_ANTERIOR')),
+    ('supino-declinado-smith', 'Supino declinado no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('PEITORAL',), ('TRICEPS', 'DELTOIDE_ANTERIOR')),
+    ('supino-pegada-neutra-halteres', 'Supino com halteres pegada neutra', 'CARGA_REPETICOES', 'HALTER', 'squeeze press', ('PEITORAL',), ('TRICEPS', 'DELTOIDE_ANTERIOR')),
+    ('crucifixo-reto-halteres', 'Crucifixo reto com halteres', 'CARGA_REPETICOES', 'HALTER', 'fly, crucifixo', ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('crucifixo-inclinado-halteres', 'Crucifixo inclinado com halteres', 'CARGA_REPETICOES', 'HALTER', 'incline fly', ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('crucifixo-declinado-halteres', 'Crucifixo declinado com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('crucifixo-maquina', 'Crucifixo na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'voador, peck deck, fly máquina', ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('crucifixo-polias-banco', 'Crucifixo com polias no banco', 'CARGA_REPETICOES', 'POLIA', 'cable fly', ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('crossover-polia-alta', 'Crossover na polia alta', 'CARGA_REPETICOES', 'POLIA', 'cross over, cruzamento', ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('crossover-polia-media', 'Crossover na polia média', 'CARGA_REPETICOES', 'POLIA', 'cross over', ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('crossover-polia-baixa', 'Crossover na polia baixa', 'CARGA_REPETICOES', 'POLIA', 'cross over de baixo para cima', ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('pullover-halter', 'Pullover com halter', 'CARGA_REPETICOES', 'HALTER', 'pull over', ('PEITORAL', 'DORSAIS'), ('TRICEPS',)),
+    ('flexao-bracos', 'Flexão de braços', 'REPETICOES', 'PESO_CORPORAL', 'flexão, apoio, push-up', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS', 'ABDOMEN')),
+    ('flexao-joelhos', 'Flexão de braços com joelhos apoiados', 'REPETICOES', 'PESO_CORPORAL', 'flexão ajoelhada', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('flexao-inclinada', 'Flexão inclinada (mãos elevadas)', 'REPETICOES', 'PESO_CORPORAL', 'incline push-up', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('flexao-declinada', 'Flexão declinada (pés elevados)', 'REPETICOES', 'PESO_CORPORAL', 'decline push-up', ('PEITORAL', 'DELTOIDE_ANTERIOR'), ('TRICEPS',)),
+    ('flexao-aberta', 'Flexão de braços pegada aberta', 'REPETICOES', 'PESO_CORPORAL', 'wide push-up', ('PEITORAL',), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('mergulho-paralelas-peito', 'Mergulho nas paralelas (ênfase no peito)', 'REPETICOES', 'PESO_CORPORAL', 'dips, paralela', ('PEITORAL',), ('TRICEPS', 'DELTOIDE_ANTERIOR')),
+    ('mergulho-maquina-peito', 'Mergulho na máquina (ênfase no peito)', 'CARGA_REPETICOES', 'MAQUINA', 'dips máquina', ('PEITORAL', 'TRICEPS'), ('DELTOIDE_ANTERIOR',)),
+    ('supino-chao-halteres', 'Supino no chão com halteres', 'CARGA_REPETICOES', 'HALTER', 'floor press', ('PEITORAL',), ('TRICEPS', 'DELTOIDE_ANTERIOR')),
+    ('supino-declinado-maquina', 'Supino declinado na máquina', 'CARGA_REPETICOES', 'MAQUINA', None, ('PEITORAL',), ('TRICEPS', 'DELTOIDE_ANTERIOR')),
+    ('crucifixo-inclinado-polia', 'Crucifixo inclinado com polias', 'CARGA_REPETICOES', 'POLIA', 'cable fly inclinado', ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('crossover-unilateral', 'Crossover unilateral na polia', 'CARGA_REPETICOES', 'POLIA', None, ('PEITORAL',), ('DELTOIDE_ANTERIOR',)),
+    ('flexao-pliometrica', 'Flexão de braços com palma', 'REPETICOES', 'PESO_CORPORAL', 'flexão explosiva, clap push-up', ('PEITORAL',), ('TRICEPS', 'DELTOIDE_ANTERIOR')),
+    # Costas
+    ('puxada-frente-aberta', 'Puxada frente pegada aberta', 'CARGA_REPETICOES', 'POLIA', 'puxada alta, pulldown, pulley frente', ('DORSAIS',), ('BICEPS', 'DELTOIDE_POSTERIOR')),
+    ('puxada-frente-fechada', 'Puxada frente com triângulo', 'CARGA_REPETICOES', 'POLIA', 'puxada triângulo, close grip pulldown', ('DORSAIS',), ('BICEPS',)),
+    ('puxada-frente-supinada', 'Puxada frente pegada supinada', 'CARGA_REPETICOES', 'POLIA', 'puxada invertida', ('DORSAIS',), ('BICEPS',)),
+    ('puxada-frente-neutra', 'Puxada frente pegada neutra', 'CARGA_REPETICOES', 'POLIA', None, ('DORSAIS',), ('BICEPS',)),
+    ('puxada-atras-nuca', 'Puxada atrás da nuca', 'CARGA_REPETICOES', 'POLIA', 'pulley costas', ('DORSAIS',), ('BICEPS', 'DELTOIDE_POSTERIOR', 'TRAPEZIO')),
+    ('puxada-unilateral-polia', 'Puxada unilateral na polia', 'CARGA_REPETICOES', 'POLIA', None, ('DORSAIS',), ('BICEPS',)),
+    ('puxada-maquina', 'Puxada na máquina articulada', 'CARGA_REPETICOES', 'MAQUINA', 'pulldown articulado', ('DORSAIS',), ('BICEPS', 'DELTOIDE_POSTERIOR')),
+    ('barra-fixa-pronada', 'Barra fixa pegada pronada', 'REPETICOES', 'PESO_CORPORAL', 'barra, pull-up', ('DORSAIS',), ('BICEPS', 'DELTOIDE_POSTERIOR', 'ANTEBRACO')),
+    ('barra-fixa-supinada', 'Barra fixa pegada supinada', 'REPETICOES', 'PESO_CORPORAL', 'chin-up', ('DORSAIS', 'BICEPS'), ('ANTEBRACO',)),
+    ('barra-fixa-neutra', 'Barra fixa pegada neutra', 'REPETICOES', 'PESO_CORPORAL', None, ('DORSAIS',), ('BICEPS', 'ANTEBRACO')),
+    ('barra-fixa-aberta', 'Barra fixa pegada aberta', 'REPETICOES', 'PESO_CORPORAL', 'wide pull-up', ('DORSAIS',), ('BICEPS', 'DELTOIDE_POSTERIOR')),
+    ('barra-fixa-assistida-maquina', 'Barra fixa assistida na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'gravitron, graviton', ('DORSAIS',), ('BICEPS',)),
+    ('barra-fixa-elastico', 'Barra fixa com elástico', 'REPETICOES', 'ELASTICO', 'barra assistida', ('DORSAIS',), ('BICEPS',)),
+    ('barra-fixa-negativa', 'Barra fixa negativa', 'REPETICOES', 'PESO_CORPORAL', 'negativa', ('DORSAIS',), ('BICEPS',)),
+    ('remada-curvada-pronada', 'Remada curvada com barra pegada pronada', 'CARGA_REPETICOES', 'BARRA', 'bent over row', ('DORSAIS',), ('TRAPEZIO', 'DELTOIDE_POSTERIOR', 'BICEPS', 'LOMBAR')),
+    ('remada-curvada-supinada', 'Remada curvada com barra pegada supinada', 'CARGA_REPETICOES', 'BARRA', 'remada yates', ('DORSAIS',), ('BICEPS', 'TRAPEZIO', 'LOMBAR')),
+    ('remada-curvada-halteres', 'Remada curvada com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('DORSAIS',), ('TRAPEZIO', 'DELTOIDE_POSTERIOR', 'BICEPS')),
+    ('remada-curvada-smith', 'Remada curvada no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('DORSAIS',), ('TRAPEZIO', 'BICEPS')),
+    ('remada-pendlay', 'Remada Pendlay', 'CARGA_REPETICOES', 'BARRA', None, ('DORSAIS',), ('TRAPEZIO', 'DELTOIDE_POSTERIOR', 'LOMBAR')),
+    ('remada-unilateral-halter', 'Remada unilateral com halter', 'CARGA_REPETICOES', 'HALTER', 'serrote, serrátil, remada serrote', ('DORSAIS',), ('DELTOIDE_POSTERIOR', 'BICEPS', 'TRAPEZIO')),
+    ('remada-apoiada-halteres', 'Remada com halteres apoiada no banco inclinado', 'CARGA_REPETICOES', 'HALTER', 'seal row, remada no banco', ('DORSAIS',), ('DELTOIDE_POSTERIOR', 'TRAPEZIO', 'BICEPS')),
+    ('remada-cavalinho', 'Remada cavalinho', 'CARGA_REPETICOES', 'BARRA', 'barra T, T-bar, remada T', ('DORSAIS',), ('TRAPEZIO', 'DELTOIDE_POSTERIOR', 'BICEPS')),
+    ('remada-cavalinho-maquina', 'Remada cavalinho na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'T-bar máquina', ('DORSAIS',), ('TRAPEZIO', 'BICEPS')),
+    ('remada-baixa-triangulo', 'Remada baixa com triângulo', 'CARGA_REPETICOES', 'POLIA', 'remada sentada, seated row', ('DORSAIS',), ('TRAPEZIO', 'BICEPS')),
+    ('remada-baixa-aberta', 'Remada baixa pegada aberta', 'CARGA_REPETICOES', 'POLIA', None, ('DORSAIS',), ('DELTOIDE_POSTERIOR', 'TRAPEZIO', 'BICEPS')),
+    ('remada-unilateral-polia', 'Remada unilateral na polia', 'CARGA_REPETICOES', 'POLIA', None, ('DORSAIS',), ('BICEPS',)),
+    ('remada-maquina-articulada', 'Remada na máquina articulada', 'CARGA_REPETICOES', 'MAQUINA', 'remada articulada', ('DORSAIS',), ('TRAPEZIO', 'BICEPS')),
+    ('remada-maquina-sentado', 'Remada sentada na máquina com apoio no peito', 'CARGA_REPETICOES', 'MAQUINA', 'remada máquina', ('DORSAIS',), ('TRAPEZIO', 'DELTOIDE_POSTERIOR', 'BICEPS')),
+    ('remada-invertida', 'Remada invertida', 'REPETICOES', 'PESO_CORPORAL', 'remada australiana, inverted row', ('DORSAIS',), ('BICEPS', 'DELTOIDE_POSTERIOR')),
+    ('pulldown-bracos-estendidos', 'Pulldown com braços estendidos', 'CARGA_REPETICOES', 'POLIA', 'pullover na polia, straight arm', ('DORSAIS',), ('TRICEPS',)),
+    ('levantamento-terra', 'Levantamento terra', 'CARGA_REPETICOES', 'BARRA', 'terra, deadlift', ('POSTERIORES_COXA', 'GLUTEOS', 'LOMBAR'), ('QUADRICEPS', 'TRAPEZIO', 'ANTEBRACO', 'DORSAIS')),
+    ('levantamento-terra-sumo', 'Levantamento terra sumô', 'CARGA_REPETICOES', 'BARRA', 'sumo deadlift', ('GLUTEOS', 'QUADRICEPS', 'ADUTORES'), ('POSTERIORES_COXA', 'LOMBAR', 'TRAPEZIO')),
+    ('levantamento-terra-hexagonal', 'Levantamento terra com barra hexagonal', 'CARGA_REPETICOES', 'BARRA', 'trap bar', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'LOMBAR', 'TRAPEZIO')),
+    ('levantamento-terra-halteres', 'Levantamento terra com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('POSTERIORES_COXA', 'GLUTEOS'), ('LOMBAR', 'QUADRICEPS')),
+    ('hiperextensao-lombar', 'Hiperextensão lombar no banco romano', 'REPETICOES', 'PESO_CORPORAL', 'extensão lombar, banco romano', ('LOMBAR',), ('GLUTEOS', 'POSTERIORES_COXA')),
+    ('extensao-lombar-maquina', 'Extensão lombar na máquina', 'CARGA_REPETICOES', 'MAQUINA', None, ('LOMBAR',), ('GLUTEOS',)),
+    ('good-morning', 'Good morning com barra', 'CARGA_REPETICOES', 'BARRA', 'bom dia', ('POSTERIORES_COXA', 'LOMBAR'), ('GLUTEOS',)),
+    ('superman', 'Superman', 'REPETICOES', 'PESO_CORPORAL', None, ('LOMBAR',), ('GLUTEOS', 'DELTOIDE_POSTERIOR')),
+    ('encolhimento-barra', 'Encolhimento com barra', 'CARGA_REPETICOES', 'BARRA', 'shrug, encolhimento de ombros', ('TRAPEZIO',), ('ANTEBRACO',)),
+    ('encolhimento-halteres', 'Encolhimento com halteres', 'CARGA_REPETICOES', 'HALTER', 'shrug', ('TRAPEZIO',), ('ANTEBRACO',)),
+    ('encolhimento-smith', 'Encolhimento no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('TRAPEZIO',), ()),
+    ('encolhimento-maquina', 'Encolhimento na máquina', 'CARGA_REPETICOES', 'MAQUINA', None, ('TRAPEZIO',), ()),
+    ('remada-landmine', 'Remada landmine', 'CARGA_REPETICOES', 'BARRA', 'remada na barra T livre', ('DORSAIS',), ('TRAPEZIO', 'BICEPS')),
+    ('remada-meadows', 'Remada Meadows', 'CARGA_REPETICOES', 'BARRA', 'remada unilateral landmine', ('DORSAIS',), ('DELTOIDE_POSTERIOR', 'BICEPS')),
+    ('remada-unilateral-maquina', 'Remada unilateral na máquina', 'CARGA_REPETICOES', 'MAQUINA', None, ('DORSAIS',), ('BICEPS', 'DELTOIDE_POSTERIOR')),
+    ('pullover-maquina', 'Pullover na máquina', 'CARGA_REPETICOES', 'MAQUINA', None, ('DORSAIS',), ('PEITORAL', 'TRICEPS')),
+    ('levantamento-terra-deficit', 'Levantamento terra com déficit', 'CARGA_REPETICOES', 'BARRA', 'deficit deadlift', ('POSTERIORES_COXA', 'GLUTEOS', 'LOMBAR'), ('QUADRICEPS', 'TRAPEZIO', 'ANTEBRACO')),
+    ('levantamento-terra-parcial', 'Levantamento terra parcial', 'CARGA_REPETICOES', 'BARRA', 'rack pull', ('LOMBAR', 'TRAPEZIO', 'GLUTEOS'), ('POSTERIORES_COXA', 'ANTEBRACO', 'DORSAIS')),
+    ('encolhimento-polia', 'Encolhimento na polia', 'CARGA_REPETICOES', 'POLIA', None, ('TRAPEZIO',), ()),
+    # Ombros
+    ('desenvolvimento-militar', 'Desenvolvimento militar em pé', 'CARGA_REPETICOES', 'BARRA', 'military press, overhead press', ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS', 'TRAPEZIO', 'ABDOMEN')),
+    ('desenvolvimento-barra-sentado', 'Desenvolvimento com barra sentado', 'CARGA_REPETICOES', 'BARRA', None, ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS',)),
+    ('desenvolvimento-atras-nuca', 'Desenvolvimento por trás da nuca', 'CARGA_REPETICOES', 'BARRA', None, ('DELTOIDE_LATERAL', 'DELTOIDE_ANTERIOR'), ('TRICEPS', 'TRAPEZIO')),
+    ('desenvolvimento-halteres', 'Desenvolvimento com halteres sentado', 'CARGA_REPETICOES', 'HALTER', 'shoulder press', ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS',)),
+    ('desenvolvimento-halteres-em-pe', 'Desenvolvimento com halteres em pé', 'CARGA_REPETICOES', 'HALTER', None, ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS', 'ABDOMEN')),
+    ('desenvolvimento-arnold', 'Desenvolvimento Arnold', 'CARGA_REPETICOES', 'HALTER', 'arnold press', ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS',)),
+    ('desenvolvimento-smith', 'Desenvolvimento no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS',)),
+    ('desenvolvimento-maquina', 'Desenvolvimento na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'shoulder press máquina', ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS',)),
+    ('desenvolvimento-landmine', 'Desenvolvimento landmine', 'CARGA_REPETICOES', 'BARRA', 'landmine press', ('DELTOIDE_ANTERIOR',), ('PEITORAL', 'TRICEPS')),
+    ('desenvolvimento-kettlebell', 'Desenvolvimento com kettlebell', 'CARGA_REPETICOES', 'KETTLEBELL', None, ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS', 'ABDOMEN')),
+    ('elevacao-lateral-halteres', 'Elevação lateral com halteres', 'CARGA_REPETICOES', 'HALTER', 'lateral raise, elevação lateral', ('DELTOIDE_LATERAL',), ('TRAPEZIO',)),
+    ('elevacao-lateral-sentado', 'Elevação lateral sentado com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('DELTOIDE_LATERAL',), ('TRAPEZIO',)),
+    ('elevacao-lateral-polia', 'Elevação lateral na polia', 'CARGA_REPETICOES', 'POLIA', 'lateral na polia', ('DELTOIDE_LATERAL',), ('TRAPEZIO',)),
+    ('elevacao-lateral-maquina', 'Elevação lateral na máquina', 'CARGA_REPETICOES', 'MAQUINA', None, ('DELTOIDE_LATERAL',), ()),
+    ('elevacao-lateral-inclinado', 'Elevação lateral deitado de lado no banco inclinado', 'CARGA_REPETICOES', 'HALTER', None, ('DELTOIDE_LATERAL',), ()),
+    ('elevacao-frontal-halteres', 'Elevação frontal com halteres', 'CARGA_REPETICOES', 'HALTER', 'front raise', ('DELTOIDE_ANTERIOR',), ('DELTOIDE_LATERAL', 'PEITORAL')),
+    ('elevacao-frontal-barra', 'Elevação frontal com barra', 'CARGA_REPETICOES', 'BARRA', None, ('DELTOIDE_ANTERIOR',), ('DELTOIDE_LATERAL', 'PEITORAL')),
+    ('elevacao-frontal-polia', 'Elevação frontal na polia', 'CARGA_REPETICOES', 'POLIA', None, ('DELTOIDE_ANTERIOR',), ('DELTOIDE_LATERAL',)),
+    ('elevacao-frontal-anilha', 'Elevação frontal com anilha', 'CARGA_REPETICOES', 'OUTRO', None, ('DELTOIDE_ANTERIOR',), ('DELTOIDE_LATERAL', 'PEITORAL')),
+    ('crucifixo-inverso-halteres', 'Crucifixo inverso com halteres', 'CARGA_REPETICOES', 'HALTER', 'reverse fly, voador invertido', ('DELTOIDE_POSTERIOR',), ('TRAPEZIO', 'DORSAIS')),
+    ('crucifixo-inverso-maquina', 'Crucifixo inverso na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'peck deck invertido, voador invertido', ('DELTOIDE_POSTERIOR',), ('TRAPEZIO',)),
+    ('crucifixo-inverso-polia', 'Crucifixo inverso na polia', 'CARGA_REPETICOES', 'POLIA', 'cross over invertido', ('DELTOIDE_POSTERIOR',), ('TRAPEZIO',)),
+    ('face-pull', 'Face pull', 'CARGA_REPETICOES', 'POLIA', 'puxada para o rosto', ('DELTOIDE_POSTERIOR',), ('TRAPEZIO', 'DELTOIDE_LATERAL')),
+    ('remada-alta-barra', 'Remada alta com barra', 'CARGA_REPETICOES', 'BARRA', 'upright row', ('DELTOIDE_LATERAL', 'TRAPEZIO'), ('DELTOIDE_ANTERIOR', 'BICEPS')),
+    ('remada-alta-halteres', 'Remada alta com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('DELTOIDE_LATERAL', 'TRAPEZIO'), ('DELTOIDE_ANTERIOR', 'BICEPS')),
+    ('remada-alta-polia', 'Remada alta na polia', 'CARGA_REPETICOES', 'POLIA', None, ('DELTOIDE_LATERAL', 'TRAPEZIO'), ('DELTOIDE_ANTERIOR', 'BICEPS')),
+    ('rotacao-externa-polia', 'Rotação externa de ombro na polia', 'CARGA_REPETICOES', 'POLIA', 'manguito rotador', ('DELTOIDE_POSTERIOR',), ()),
+    ('rotacao-interna-polia', 'Rotação interna de ombro na polia', 'CARGA_REPETICOES', 'POLIA', 'manguito rotador', ('DELTOIDE_ANTERIOR',), ()),
+    ('flexao-pike', 'Flexão pike', 'REPETICOES', 'PESO_CORPORAL', 'pike push-up', ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS',)),
+    ('flexao-parada-de-mao', 'Flexão em parada de mão', 'REPETICOES', 'PESO_CORPORAL', 'handstand push-up', ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS', 'TRAPEZIO')),
+    ('desenvolvimento-unilateral-halter', 'Desenvolvimento unilateral com halter', 'CARGA_REPETICOES', 'HALTER', None, ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS', 'OBLIQUOS')),
+    ('desenvolvimento-z', 'Desenvolvimento Z', 'CARGA_REPETICOES', 'BARRA', 'z press', ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS', 'ABDOMEN')),
+    ('push-press', 'Push press', 'CARGA_REPETICOES', 'BARRA', 'desenvolvimento com impulso', ('DELTOIDE_ANTERIOR', 'DELTOIDE_LATERAL'), ('TRICEPS', 'QUADRICEPS', 'GLUTEOS')),
+    ('elevacao-lateral-elastico', 'Elevação lateral com elástico', 'REPETICOES', 'ELASTICO', None, ('DELTOIDE_LATERAL',), ()),
+    ('elevacao-y', 'Elevação em Y', 'CARGA_REPETICOES', 'HALTER', 'y-raise', ('DELTOIDE_POSTERIOR', 'DELTOIDE_LATERAL'), ('TRAPEZIO',)),
+    ('crucifixo-inverso-inclinado', 'Crucifixo inverso deitado no banco inclinado', 'CARGA_REPETICOES', 'HALTER', None, ('DELTOIDE_POSTERIOR',), ('TRAPEZIO',)),
+    ('afastamento-elastico', 'Afastamento com elástico', 'REPETICOES', 'ELASTICO', 'band pull-apart', ('DELTOIDE_POSTERIOR',), ('TRAPEZIO',)),
+    # Bíceps
+    ('rosca-direta-barra', 'Rosca direta com barra', 'CARGA_REPETICOES', 'BARRA', 'rosca, curl, barbell curl', ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-direta-barra-w', 'Rosca direta com barra W', 'CARGA_REPETICOES', 'BARRA', 'barra EZ', ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-direta-halteres', 'Rosca direta com halteres', 'CARGA_REPETICOES', 'HALTER', 'rosca simultânea', ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-alternada', 'Rosca alternada com halteres', 'CARGA_REPETICOES', 'HALTER', 'alternado', ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-martelo', 'Rosca martelo', 'CARGA_REPETICOES', 'HALTER', 'hammer curl', ('BICEPS', 'ANTEBRACO'), ()),
+    ('rosca-martelo-corda', 'Rosca martelo na polia com corda', 'CARGA_REPETICOES', 'POLIA', 'martelo na corda', ('BICEPS', 'ANTEBRACO'), ()),
+    ('rosca-concentrada', 'Rosca concentrada', 'CARGA_REPETICOES', 'HALTER', 'concentration curl', ('BICEPS',), ()),
+    ('rosca-scott-barra', 'Rosca Scott com barra W', 'CARGA_REPETICOES', 'BARRA', 'preacher curl, scott', ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-scott-halter', 'Rosca Scott unilateral com halter', 'CARGA_REPETICOES', 'HALTER', None, ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-scott-maquina', 'Rosca Scott na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'bíceps máquina', ('BICEPS',), ()),
+    ('rosca-direta-polia', 'Rosca direta na polia', 'CARGA_REPETICOES', 'POLIA', 'rosca no cabo', ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-unilateral-polia', 'Rosca unilateral na polia', 'CARGA_REPETICOES', 'POLIA', None, ('BICEPS',), ()),
+    ('rosca-polia-por-tras', 'Rosca na polia com o braço para trás', 'CARGA_REPETICOES', 'POLIA', 'bayesian curl', ('BICEPS',), ()),
+    ('rosca-inclinada', 'Rosca no banco inclinado com halteres', 'CARGA_REPETICOES', 'HALTER', 'incline curl', ('BICEPS',), ()),
+    ('rosca-spider', 'Rosca spider', 'CARGA_REPETICOES', 'BARRA', 'spider curl', ('BICEPS',), ()),
+    ('rosca-21', 'Rosca 21', 'CARGA_REPETICOES', 'BARRA', None, ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-inversa', 'Rosca inversa com barra', 'CARGA_REPETICOES', 'BARRA', 'reverse curl, rosca pronada', ('ANTEBRACO', 'BICEPS'), ()),
+    ('rosca-zottman', 'Rosca Zottman', 'CARGA_REPETICOES', 'HALTER', None, ('BICEPS', 'ANTEBRACO'), ()),
+    ('rosca-arrastada', 'Rosca arrastada', 'CARGA_REPETICOES', 'BARRA', 'drag curl', ('BICEPS',), ()),
+    ('rosca-maquina', 'Rosca na máquina', 'CARGA_REPETICOES', 'MAQUINA', None, ('BICEPS',), ()),
+    ('rosca-elastico', 'Rosca com elástico', 'REPETICOES', 'ELASTICO', None, ('BICEPS',), ()),
+    ('rosca-alternada-sentado', 'Rosca alternada sentado com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('BICEPS',), ('ANTEBRACO',)),
+    ('rosca-martelo-cruzada', 'Rosca martelo cruzada', 'CARGA_REPETICOES', 'HALTER', 'cross body hammer curl', ('BICEPS', 'ANTEBRACO'), ()),
+    ('rosca-scott-polia', 'Rosca Scott na polia', 'CARGA_REPETICOES', 'POLIA', None, ('BICEPS',), ()),
+    # Tríceps
+    ('triceps-polia-barra', 'Tríceps na polia com barra reta', 'CARGA_REPETICOES', 'POLIA', 'tríceps pulley, pushdown, tríceps no cabo', ('TRICEPS',), ()),
+    ('triceps-corda', 'Tríceps na polia com corda', 'CARGA_REPETICOES', 'POLIA', 'tríceps corda, rope pushdown', ('TRICEPS',), ()),
+    ('triceps-polia-barra-v', 'Tríceps na polia com barra V', 'CARGA_REPETICOES', 'POLIA', None, ('TRICEPS',), ()),
+    ('triceps-inverso', 'Tríceps na polia pegada supinada', 'CARGA_REPETICOES', 'POLIA', 'tríceps inverso', ('TRICEPS',), ()),
+    ('triceps-unilateral-polia', 'Tríceps unilateral na polia', 'CARGA_REPETICOES', 'POLIA', None, ('TRICEPS',), ()),
+    ('triceps-testa-barra', 'Tríceps testa com barra W', 'CARGA_REPETICOES', 'BARRA', 'skull crusher, testa', ('TRICEPS',), ()),
+    ('triceps-testa-halteres', 'Tríceps testa com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('TRICEPS',), ()),
+    ('triceps-testa-polia', 'Tríceps testa na polia', 'CARGA_REPETICOES', 'POLIA', None, ('TRICEPS',), ()),
+    ('triceps-frances-halter', 'Tríceps francês com halter', 'CARGA_REPETICOES', 'HALTER', 'francês, overhead extension', ('TRICEPS',), ()),
+    ('triceps-frances-unilateral', 'Tríceps francês unilateral com halter', 'CARGA_REPETICOES', 'HALTER', None, ('TRICEPS',), ()),
+    ('triceps-frances-barra', 'Tríceps francês com barra W', 'CARGA_REPETICOES', 'BARRA', None, ('TRICEPS',), ()),
+    ('triceps-polia-acima-cabeca', 'Tríceps na polia acima da cabeça', 'CARGA_REPETICOES', 'POLIA', 'francês na polia, overhead na corda', ('TRICEPS',), ()),
+    ('triceps-coice-halter', 'Tríceps coice com halter', 'CARGA_REPETICOES', 'HALTER', 'kickback, coice', ('TRICEPS',), ()),
+    ('triceps-coice-polia', 'Tríceps coice na polia', 'CARGA_REPETICOES', 'POLIA', 'kickback na polia', ('TRICEPS',), ()),
+    ('triceps-banco', 'Tríceps no banco', 'REPETICOES', 'PESO_CORPORAL', 'mergulho no banco, bench dip', ('TRICEPS',), ('DELTOIDE_ANTERIOR', 'PEITORAL')),
+    ('mergulho-paralelas-triceps', 'Mergulho nas paralelas (ênfase no tríceps)', 'REPETICOES', 'PESO_CORPORAL', 'dips, paralela', ('TRICEPS',), ('PEITORAL', 'DELTOIDE_ANTERIOR')),
+    ('triceps-maquina', 'Tríceps na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'mergulho máquina', ('TRICEPS',), ()),
+    ('supino-pegada-fechada', 'Supino pegada fechada', 'CARGA_REPETICOES', 'BARRA', 'close grip bench press, supino fechado', ('TRICEPS',), ('PEITORAL', 'DELTOIDE_ANTERIOR')),
+    ('flexao-diamante', 'Flexão diamante', 'REPETICOES', 'PESO_CORPORAL', 'flexão fechada', ('TRICEPS',), ('PEITORAL', 'DELTOIDE_ANTERIOR')),
+    ('supino-fechado-smith', 'Supino pegada fechada no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('TRICEPS',), ('PEITORAL', 'DELTOIDE_ANTERIOR')),
+    ('triceps-jm-press', 'Tríceps JM press', 'CARGA_REPETICOES', 'BARRA', 'jm press', ('TRICEPS',), ('PEITORAL',)),
+    ('triceps-elastico', 'Extensão de tríceps com elástico', 'REPETICOES', 'ELASTICO', None, ('TRICEPS',), ()),
+    # Antebraço
+    ('rosca-punho', 'Rosca de punho com barra', 'CARGA_REPETICOES', 'BARRA', 'wrist curl, flexão de punho', ('ANTEBRACO',), ()),
+    ('rosca-punho-inversa', 'Rosca de punho inversa com barra', 'CARGA_REPETICOES', 'BARRA', 'extensão de punho', ('ANTEBRACO',), ()),
+    ('rosca-punho-halter', 'Rosca de punho com halter', 'CARGA_REPETICOES', 'HALTER', None, ('ANTEBRACO',), ()),
+    ('rolo-de-punho', 'Rolo de punho', 'CARGA_REPETICOES', 'OUTRO', 'wrist roller', ('ANTEBRACO',), ()),
+    ('suspensao-barra', 'Suspensão na barra', 'TEMPO', 'PESO_CORPORAL', 'dead hang, pendurar', ('ANTEBRACO',), ('DORSAIS',)),
+    ('caminhada-fazendeiro', 'Caminhada do fazendeiro', 'TEMPO', 'HALTER', 'farmer walk', ('ANTEBRACO', 'TRAPEZIO'), ('QUADRICEPS', 'GLUTEOS', 'ABDOMEN')),
+    ('rotacao-punho-halter', 'Rotação de punho com halter', 'CARGA_REPETICOES', 'HALTER', 'pronação e supinação', ('ANTEBRACO',), ()),
+    ('pinca-anilhas', 'Pinça com anilhas', 'TEMPO', 'OUTRO', 'plate pinch', ('ANTEBRACO',), ()),
+    # Quadríceps
+    ('agachamento-livre', 'Agachamento livre com barra', 'CARGA_REPETICOES', 'BARRA', 'agachamento, back squat', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'ADUTORES', 'LOMBAR', 'ABDOMEN')),
+    ('agachamento-frontal', 'Agachamento frontal com barra', 'CARGA_REPETICOES', 'BARRA', 'front squat', ('QUADRICEPS',), ('GLUTEOS', 'ABDOMEN')),
+    ('agachamento-smith', 'Agachamento no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA',)),
+    ('agachamento-goblet', 'Agachamento goblet', 'CARGA_REPETICOES', 'HALTER', 'goblet squat', ('QUADRICEPS', 'GLUTEOS'), ('ABDOMEN', 'ADUTORES')),
+    ('agachamento-sumo-halter', 'Agachamento sumô com halter', 'CARGA_REPETICOES', 'HALTER', 'sumô', ('GLUTEOS', 'ADUTORES', 'QUADRICEPS'), ('POSTERIORES_COXA',)),
+    ('agachamento-hack', 'Agachamento hack na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'hack, hack squat', ('QUADRICEPS',), ('GLUTEOS',)),
+    ('agachamento-pendulo', 'Agachamento no pêndulo', 'CARGA_REPETICOES', 'MAQUINA', 'pendulum squat', ('QUADRICEPS',), ('GLUTEOS',)),
+    ('agachamento-peso-corporal', 'Agachamento livre sem peso', 'REPETICOES', 'PESO_CORPORAL', 'air squat', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA',)),
+    ('agachamento-salto', 'Agachamento com salto', 'REPETICOES', 'PESO_CORPORAL', 'jump squat', ('QUADRICEPS', 'GLUTEOS'), ('PANTURRILHAS',)),
+    ('agachamento-bulgaro', 'Agachamento búlgaro com halteres', 'CARGA_REPETICOES', 'HALTER', 'búlgaro, split squat', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'ADUTORES')),
+    ('agachamento-bulgaro-smith', 'Agachamento búlgaro no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA',)),
+    ('agachamento-pistol', 'Agachamento unilateral', 'REPETICOES', 'PESO_CORPORAL', 'pistol squat', ('QUADRICEPS', 'GLUTEOS'), ('ABDOMEN',)),
+    ('agachamento-sissy', 'Agachamento sissy', 'REPETICOES', 'PESO_CORPORAL', 'sissy squat', ('QUADRICEPS',), ()),
+    ('agachamento-parede', 'Agachamento isométrico na parede', 'TEMPO', 'PESO_CORPORAL', 'cadeirinha, wall sit', ('QUADRICEPS',), ('GLUTEOS',)),
+    ('leg-press-45', 'Leg press 45°', 'CARGA_REPETICOES', 'MAQUINA', 'leg 45, leg press', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'ADUTORES')),
+    ('leg-press-horizontal', 'Leg press horizontal', 'CARGA_REPETICOES', 'MAQUINA', None, ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA',)),
+    ('leg-press-unilateral', 'Leg press unilateral', 'CARGA_REPETICOES', 'MAQUINA', None, ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA',)),
+    ('cadeira-extensora', 'Cadeira extensora', 'CARGA_REPETICOES', 'MAQUINA', 'extensora, leg extension', ('QUADRICEPS',), ()),
+    ('cadeira-extensora-unilateral', 'Cadeira extensora unilateral', 'CARGA_REPETICOES', 'MAQUINA', None, ('QUADRICEPS',), ()),
+    ('afundo-halteres', 'Afundo com halteres', 'CARGA_REPETICOES', 'HALTER', 'afundo, lunge, avanço', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'ADUTORES')),
+    ('afundo-barra', 'Afundo com barra', 'CARGA_REPETICOES', 'BARRA', None, ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'ADUTORES')),
+    ('afundo-smith', 'Afundo no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA',)),
+    ('afundo-reverso', 'Afundo reverso com halteres', 'CARGA_REPETICOES', 'HALTER', 'reverse lunge', ('GLUTEOS', 'QUADRICEPS'), ('POSTERIORES_COXA',)),
+    ('passada', 'Passada com halteres', 'CARGA_REPETICOES', 'HALTER', 'avanço caminhando, walking lunge', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'ADUTORES')),
+    ('afundo-lateral', 'Afundo lateral', 'CARGA_REPETICOES', 'HALTER', 'lateral lunge', ('QUADRICEPS', 'ADUTORES', 'GLUTEOS'), ()),
+    ('subida-banco', 'Subida no banco com halteres', 'CARGA_REPETICOES', 'HALTER', 'step-up, subida no step', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA',)),
+    ('salto-caixa', 'Salto na caixa', 'REPETICOES', 'PESO_CORPORAL', 'box jump', ('QUADRICEPS', 'GLUTEOS'), ('PANTURRILHAS',)),
+    ('agachamento-halteres', 'Agachamento com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'ADUTORES')),
+    ('agachamento-caixote', 'Agachamento no caixote', 'CARGA_REPETICOES', 'BARRA', 'box squat', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'LOMBAR')),
+    ('agachamento-zercher', 'Agachamento Zercher', 'CARGA_REPETICOES', 'BARRA', None, ('QUADRICEPS', 'GLUTEOS'), ('ABDOMEN', 'BICEPS')),
+    ('agachamento-overhead', 'Agachamento com barra acima da cabeça', 'CARGA_REPETICOES', 'BARRA', 'overhead squat', ('QUADRICEPS', 'GLUTEOS'), ('DELTOIDE_ANTERIOR', 'ABDOMEN', 'TRAPEZIO')),
+    ('agachamento-v-squat', 'Agachamento na máquina (V-squat)', 'CARGA_REPETICOES', 'MAQUINA', 'v squat', ('QUADRICEPS', 'GLUTEOS'), ()),
+    ('agachamento-cinto', 'Agachamento com cinto', 'CARGA_REPETICOES', 'MAQUINA', 'belt squat', ('QUADRICEPS', 'GLUTEOS'), ('ADUTORES',)),
+    ('leg-press-vertical', 'Leg press vertical', 'CARGA_REPETICOES', 'MAQUINA', None, ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA',)),
+    ('afundo-salto', 'Afundo com salto', 'REPETICOES', 'PESO_CORPORAL', 'jump lunge', ('QUADRICEPS', 'GLUTEOS'), ('PANTURRILHAS',)),
+    # Posteriores de coxa
+    ('mesa-flexora', 'Mesa flexora', 'CARGA_REPETICOES', 'MAQUINA', 'flexora deitada, leg curl', ('POSTERIORES_COXA',), ('PANTURRILHAS',)),
+    ('cadeira-flexora', 'Cadeira flexora', 'CARGA_REPETICOES', 'MAQUINA', 'flexora sentada, seated leg curl', ('POSTERIORES_COXA',), ()),
+    ('flexora-em-pe', 'Flexora em pé unilateral', 'CARGA_REPETICOES', 'MAQUINA', 'flexora unilateral', ('POSTERIORES_COXA',), ()),
+    ('flexora-polia', 'Flexão de joelho na polia', 'CARGA_REPETICOES', 'POLIA', 'flexora com caneleira', ('POSTERIORES_COXA',), ()),
+    ('stiff-barra', 'Stiff com barra', 'CARGA_REPETICOES', 'BARRA', 'stiff', ('POSTERIORES_COXA', 'GLUTEOS'), ('LOMBAR',)),
+    ('stiff-halteres', 'Stiff com halteres', 'CARGA_REPETICOES', 'HALTER', None, ('POSTERIORES_COXA', 'GLUTEOS'), ('LOMBAR',)),
+    ('stiff-unilateral', 'Stiff unilateral com halter', 'CARGA_REPETICOES', 'HALTER', 'single leg deadlift', ('POSTERIORES_COXA', 'GLUTEOS'), ('LOMBAR', 'ABDOMEN')),
+    ('terra-romeno-barra', 'Levantamento terra romeno com barra', 'CARGA_REPETICOES', 'BARRA', 'RDL, romeno', ('POSTERIORES_COXA', 'GLUTEOS'), ('LOMBAR',)),
+    ('terra-romeno-halteres', 'Levantamento terra romeno com halteres', 'CARGA_REPETICOES', 'HALTER', 'RDL', ('POSTERIORES_COXA', 'GLUTEOS'), ('LOMBAR',)),
+    ('flexao-nordica', 'Flexão nórdica', 'REPETICOES', 'PESO_CORPORAL', 'nordic curl, nórdico', ('POSTERIORES_COXA',), ()),
+    ('mesa-flexora-unilateral', 'Mesa flexora unilateral', 'CARGA_REPETICOES', 'MAQUINA', None, ('POSTERIORES_COXA',), ('PANTURRILHAS',)),
+    ('stiff-smith', 'Stiff no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('POSTERIORES_COXA', 'GLUTEOS'), ('LOMBAR',)),
+    ('flexao-joelho-halter', 'Flexão de joelho deitado com halter', 'CARGA_REPETICOES', 'HALTER', None, ('POSTERIORES_COXA',), ()),
+    ('flexao-joelho-bola', 'Flexão de joelho na bola suíça', 'REPETICOES', 'OUTRO', 'leg curl na bola', ('POSTERIORES_COXA',), ('GLUTEOS', 'ABDOMEN')),
+    ('glute-ham-raise', 'Flexão de joelho no GHD', 'REPETICOES', 'PESO_CORPORAL', 'glute ham raise, GHR', ('POSTERIORES_COXA',), ('GLUTEOS',)),
+    # Glúteos
+    ('elevacao-pelvica-barra', 'Elevação pélvica com barra', 'CARGA_REPETICOES', 'BARRA', 'hip thrust, elevação de quadril', ('GLUTEOS',), ('POSTERIORES_COXA', 'QUADRICEPS')),
+    ('elevacao-pelvica-maquina', 'Elevação pélvica na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'hip thrust máquina', ('GLUTEOS',), ('POSTERIORES_COXA',)),
+    ('elevacao-pelvica-smith', 'Elevação pélvica no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('GLUTEOS',), ('POSTERIORES_COXA',)),
+    ('elevacao-pelvica-unilateral', 'Elevação pélvica unilateral', 'REPETICOES', 'PESO_CORPORAL', None, ('GLUTEOS',), ('POSTERIORES_COXA',)),
+    ('ponte-gluteo', 'Ponte de glúteo', 'REPETICOES', 'PESO_CORPORAL', 'glute bridge, ponte', ('GLUTEOS',), ('POSTERIORES_COXA',)),
+    ('gluteo-polia', 'Glúteo na polia', 'CARGA_REPETICOES', 'POLIA', 'coice na polia, kickback', ('GLUTEOS',), ('POSTERIORES_COXA',)),
+    ('gluteo-maquina', 'Glúteo na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'coice na máquina', ('GLUTEOS',), ('POSTERIORES_COXA',)),
+    ('gluteo-quatro-apoios', 'Glúteo quatro apoios com caneleira', 'CARGA_REPETICOES', 'OUTRO', 'coice, quatro apoios', ('GLUTEOS',), ('POSTERIORES_COXA',)),
+    ('cadeira-abdutora', 'Cadeira abdutora', 'CARGA_REPETICOES', 'MAQUINA', 'abdutora, abdução', ('ABDUTORES', 'GLUTEOS'), ()),
+    ('abducao-polia', 'Abdução de quadril na polia', 'CARGA_REPETICOES', 'POLIA', None, ('ABDUTORES', 'GLUTEOS'), ()),
+    ('abducao-elastico', 'Abdução de quadril com elástico', 'REPETICOES', 'ELASTICO', 'abdução com miniband', ('ABDUTORES', 'GLUTEOS'), ()),
+    ('abducao-deitado', 'Abdução de quadril deitado de lado', 'REPETICOES', 'PESO_CORPORAL', None, ('ABDUTORES', 'GLUTEOS'), ()),
+    ('caminhada-lateral-elastico', 'Caminhada lateral com elástico', 'REPETICOES', 'ELASTICO', 'monster walk', ('ABDUTORES', 'GLUTEOS'), ()),
+    ('cadeira-adutora', 'Cadeira adutora', 'CARGA_REPETICOES', 'MAQUINA', 'adutora, adução', ('ADUTORES',), ()),
+    ('aducao-polia', 'Adução de quadril na polia', 'CARGA_REPETICOES', 'POLIA', None, ('ADUTORES',), ()),
+    ('kettlebell-swing', 'Kettlebell swing', 'CARGA_REPETICOES', 'KETTLEBELL', 'swing', ('GLUTEOS', 'POSTERIORES_COXA'), ('LOMBAR', 'ABDOMEN', 'DELTOIDE_ANTERIOR')),
+    ('agachamento-sumo-barra', 'Agachamento sumô com barra', 'CARGA_REPETICOES', 'BARRA', None, ('GLUTEOS', 'ADUTORES', 'QUADRICEPS'), ('POSTERIORES_COXA',)),
+    ('gluteo-elastico', 'Glúteo com elástico', 'REPETICOES', 'ELASTICO', 'coice com elástico', ('GLUTEOS',), ('POSTERIORES_COXA',)),
+    ('hidrante', 'Hidrante', 'REPETICOES', 'PESO_CORPORAL', 'fire hydrant', ('ABDUTORES', 'GLUTEOS'), ()),
+    ('frog-pump', 'Frog pump', 'REPETICOES', 'PESO_CORPORAL', 'ponte borboleta', ('GLUTEOS',), ('ADUTORES',)),
+    # Panturrilhas
+    ('panturrilha-em-pe-maquina', 'Panturrilha em pé na máquina', 'CARGA_REPETICOES', 'MAQUINA', 'gêmeos, elevação de panturrilha, calf raise', ('PANTURRILHAS',), ()),
+    ('panturrilha-sentado', 'Panturrilha sentado', 'CARGA_REPETICOES', 'MAQUINA', 'sóleo, panturrilha sentada', ('PANTURRILHAS',), ()),
+    ('panturrilha-leg-press', 'Panturrilha no leg press', 'CARGA_REPETICOES', 'MAQUINA', None, ('PANTURRILHAS',), ()),
+    ('panturrilha-smith', 'Panturrilha em pé no Smith', 'CARGA_REPETICOES', 'MAQUINA', None, ('PANTURRILHAS',), ()),
+    ('panturrilha-unilateral-halter', 'Panturrilha unilateral com halter', 'CARGA_REPETICOES', 'HALTER', 'panturrilha no degrau', ('PANTURRILHAS',), ()),
+    ('panturrilha-peso-corporal', 'Panturrilha em pé sem peso', 'REPETICOES', 'PESO_CORPORAL', None, ('PANTURRILHAS',), ()),
+    ('panturrilha-burrinho', 'Panturrilha burrinho', 'CARGA_REPETICOES', 'MAQUINA', 'donkey calf raise', ('PANTURRILHAS',), ()),
+    ('panturrilha-barra', 'Panturrilha em pé com barra', 'CARGA_REPETICOES', 'BARRA', None, ('PANTURRILHAS',), ()),
+    ('panturrilha-sentado-halter', 'Panturrilha sentado com halter', 'CARGA_REPETICOES', 'HALTER', None, ('PANTURRILHAS',), ()),
+    ('panturrilha-hack', 'Panturrilha no hack', 'CARGA_REPETICOES', 'MAQUINA', None, ('PANTURRILHAS',), ()),
+    # Abdômen e core
+    ('abdominal-supra', 'Abdominal supra', 'REPETICOES', 'PESO_CORPORAL', 'abdominal, crunch', ('ABDOMEN',), ()),
+    ('abdominal-infra', 'Abdominal infra', 'REPETICOES', 'PESO_CORPORAL', 'elevação de quadril, reverse crunch', ('ABDOMEN',), ()),
+    ('abdominal-obliquo', 'Abdominal oblíquo', 'REPETICOES', 'PESO_CORPORAL', None, ('OBLIQUOS',), ('ABDOMEN',)),
+    ('abdominal-bicicleta', 'Abdominal bicicleta', 'REPETICOES', 'PESO_CORPORAL', 'bicycle crunch', ('ABDOMEN', 'OBLIQUOS'), ()),
+    ('abdominal-remador', 'Abdominal remador', 'REPETICOES', 'PESO_CORPORAL', None, ('ABDOMEN',), ()),
+    ('abdominal-canivete', 'Abdominal canivete', 'REPETICOES', 'PESO_CORPORAL', 'v-up', ('ABDOMEN',), ()),
+    ('abdominal-declinado', 'Abdominal no banco declinado', 'REPETICOES', 'PESO_CORPORAL', None, ('ABDOMEN',), ()),
+    ('abdominal-polia', 'Abdominal na polia ajoelhado', 'CARGA_REPETICOES', 'POLIA', 'crunch na polia', ('ABDOMEN',), ('OBLIQUOS',)),
+    ('abdominal-maquina', 'Abdominal na máquina', 'CARGA_REPETICOES', 'MAQUINA', None, ('ABDOMEN',), ()),
+    ('elevacao-pernas-deitado', 'Elevação de pernas deitado', 'REPETICOES', 'PESO_CORPORAL', 'leg raise', ('ABDOMEN',), ()),
+    ('elevacao-pernas-barra', 'Elevação de pernas na barra', 'REPETICOES', 'PESO_CORPORAL', 'hanging leg raise', ('ABDOMEN',), ('OBLIQUOS', 'ANTEBRACO')),
+    ('elevacao-joelhos-paralela', 'Elevação de joelhos no apoio de paralela', 'REPETICOES', 'PESO_CORPORAL', "cadeira do capitão, captain's chair", ('ABDOMEN',), ()),
+    ('pes-na-barra', 'Pés na barra', 'REPETICOES', 'PESO_CORPORAL', 'toes to bar', ('ABDOMEN',), ('DORSAIS', 'ANTEBRACO')),
+    ('prancha', 'Prancha', 'TEMPO', 'PESO_CORPORAL', 'plank, prancha frontal', ('ABDOMEN',), ('OBLIQUOS', 'LOMBAR', 'DELTOIDE_ANTERIOR')),
+    ('prancha-lateral', 'Prancha lateral', 'TEMPO', 'PESO_CORPORAL', 'side plank', ('OBLIQUOS',), ('ABDOMEN', 'GLUTEOS')),
+    ('hollow-hold', 'Canoinha', 'TEMPO', 'PESO_CORPORAL', 'hollow hold, canoa', ('ABDOMEN',), ()),
+    ('roda-abdominal', 'Roda abdominal', 'REPETICOES', 'OUTRO', 'rodinha, ab wheel', ('ABDOMEN',), ('DORSAIS',)),
+    ('rotacao-russa', 'Rotação russa', 'REPETICOES', 'PESO_CORPORAL', 'russian twist', ('OBLIQUOS',), ('ABDOMEN',)),
+    ('lenhador-polia', 'Lenhador na polia', 'CARGA_REPETICOES', 'POLIA', 'woodchopper', ('OBLIQUOS',), ('ABDOMEN',)),
+    ('pallof-press', 'Pallof press', 'CARGA_REPETICOES', 'POLIA', None, ('OBLIQUOS', 'ABDOMEN'), ()),
+    ('flexao-lateral-tronco', 'Flexão lateral de tronco com halter', 'CARGA_REPETICOES', 'HALTER', 'inclinação lateral', ('OBLIQUOS',), ()),
+    ('dead-bug', 'Dead bug', 'REPETICOES', 'PESO_CORPORAL', 'inseto morto', ('ABDOMEN',), ()),
+    ('escalador', 'Escalador', 'TEMPO', 'PESO_CORPORAL', 'mountain climber', ('ABDOMEN',), ('DELTOIDE_ANTERIOR', 'QUADRICEPS')),
+    ('abdominal-completo', 'Abdominal completo', 'REPETICOES', 'PESO_CORPORAL', 'sit-up', ('ABDOMEN',), ()),
+    ('abdominal-bola', 'Abdominal na bola suíça', 'REPETICOES', 'OUTRO', None, ('ABDOMEN',), ()),
+    ('abdominal-tesoura', 'Abdominal tesoura', 'REPETICOES', 'PESO_CORPORAL', 'flutter kick, tesourinha', ('ABDOMEN',), ()),
+    ('elevacao-pernas-paralela', 'Elevação de pernas estendidas no apoio de paralela', 'REPETICOES', 'PESO_CORPORAL', None, ('ABDOMEN',), ()),
+    ('limpador-para-brisa', 'Limpador de para-brisa', 'REPETICOES', 'PESO_CORPORAL', 'windshield wiper', ('OBLIQUOS',), ('ABDOMEN',)),
+    ('bird-dog', 'Perdigueiro', 'REPETICOES', 'PESO_CORPORAL', 'bird dog, quatro apoios alternado', ('LOMBAR', 'ABDOMEN'), ('GLUTEOS',)),
+    ('vacuo-abdominal', 'Vácuo abdominal', 'TEMPO', 'PESO_CORPORAL', 'vacuum', ('ABDOMEN',), ()),
+    # Cardio e condicionamento
+    ('esteira-corrida', 'Esteira (corrida)', 'TEMPO', 'MAQUINA', 'corrida, treadmill', ('QUADRICEPS',), ('POSTERIORES_COXA', 'GLUTEOS', 'PANTURRILHAS')),
+    ('esteira-caminhada', 'Esteira (caminhada)', 'TEMPO', 'MAQUINA', 'caminhada', ('QUADRICEPS',), ('GLUTEOS', 'PANTURRILHAS')),
+    ('esteira-inclinada', 'Caminhada na esteira inclinada', 'TEMPO', 'MAQUINA', 'incline walk', ('GLUTEOS', 'QUADRICEPS'), ('PANTURRILHAS', 'POSTERIORES_COXA')),
+    ('bicicleta-ergometrica', 'Bicicleta ergométrica', 'TEMPO', 'MAQUINA', 'bike, bicicleta', ('QUADRICEPS',), ('GLUTEOS', 'PANTURRILHAS')),
+    ('bicicleta-spinning', 'Bicicleta de spinning', 'TEMPO', 'MAQUINA', 'spinning, bike indoor', ('QUADRICEPS',), ('GLUTEOS', 'PANTURRILHAS')),
+    ('bicicleta-de-ar', 'Bicicleta de ar', 'TEMPO', 'MAQUINA', 'air bike, assault bike', ('QUADRICEPS',), ('DELTOIDE_ANTERIOR', 'GLUTEOS')),
+    ('eliptico', 'Elíptico', 'TEMPO', 'MAQUINA', 'transport, transport elíptico', ('QUADRICEPS', 'GLUTEOS'), ('POSTERIORES_COXA', 'PANTURRILHAS')),
+    ('escada-ergometrica', 'Escada ergométrica', 'TEMPO', 'MAQUINA', 'simulador de escada, stairmaster', ('GLUTEOS', 'QUADRICEPS'), ('PANTURRILHAS',)),
+    ('remo-ergometro', 'Remo ergômetro', 'TEMPO', 'MAQUINA', 'remo, rowing', ('DORSAIS', 'QUADRICEPS'), ('GLUTEOS', 'BICEPS', 'POSTERIORES_COXA')),
+    ('pular-corda', 'Pular corda', 'TEMPO', 'OUTRO', 'corda', ('PANTURRILHAS',), ('QUADRICEPS',)),
+    ('corda-naval', 'Corda naval', 'TEMPO', 'OUTRO', 'battle rope', ('DELTOIDE_ANTERIOR',), ('ANTEBRACO', 'ABDOMEN')),
+    ('polichinelo', 'Polichinelo', 'TEMPO', 'PESO_CORPORAL', 'jumping jack', ('PANTURRILHAS', 'QUADRICEPS'), ('DELTOIDE_LATERAL',)),
+    ('burpee', 'Burpee', 'REPETICOES', 'PESO_CORPORAL', None, ('QUADRICEPS', 'PEITORAL'), ('TRICEPS', 'GLUTEOS', 'ABDOMEN')),
+    ('empurrar-treno', 'Empurrar trenó', 'TEMPO', 'OUTRO', 'sled push, trenó', ('QUADRICEPS', 'GLUTEOS'), ('PANTURRILHAS',)),
+    ('corrida', 'Corrida ao ar livre', 'TEMPO', 'PESO_CORPORAL', 'correr, rua', ('QUADRICEPS',), ('POSTERIORES_COXA', 'GLUTEOS', 'PANTURRILHAS')),
+    ('caminhada', 'Caminhada ao ar livre', 'TEMPO', 'PESO_CORPORAL', 'caminhar', ('QUADRICEPS',), ('GLUTEOS', 'PANTURRILHAS')),
+    ('ciclismo', 'Ciclismo ao ar livre', 'TEMPO', 'OUTRO', 'pedal, bicicleta', ('QUADRICEPS',), ('GLUTEOS', 'PANTURRILHAS')),
+    ('natacao', 'Natação', 'TEMPO', 'PESO_CORPORAL', 'nadar, piscina', ('DORSAIS', 'DELTOIDE_ANTERIOR'), ('TRICEPS', 'PEITORAL', 'QUADRICEPS')),
+    ('esqui-ergometro', 'Esqui ergômetro', 'TEMPO', 'MAQUINA', 'skierg, simulador de esqui', ('DORSAIS', 'TRICEPS'), ('ABDOMEN', 'DELTOIDE_ANTERIOR')),
+    # Funcionais e olímpicos
+    ('power-clean', 'Power clean', 'CARGA_REPETICOES', 'BARRA', 'clean, clean de potência', ('POSTERIORES_COXA', 'GLUTEOS', 'QUADRICEPS', 'TRAPEZIO'), ('DELTOIDE_LATERAL', 'LOMBAR', 'ANTEBRACO')),
+    ('arranco', 'Arranco', 'CARGA_REPETICOES', 'BARRA', 'snatch', ('POSTERIORES_COXA', 'GLUTEOS', 'QUADRICEPS', 'DELTOIDE_LATERAL'), ('TRAPEZIO', 'LOMBAR')),
+    ('thruster', 'Thruster', 'CARGA_REPETICOES', 'BARRA', None, ('QUADRICEPS', 'DELTOIDE_ANTERIOR'), ('GLUTEOS', 'TRICEPS')),
+    ('wall-ball', 'Wall ball', 'REPETICOES', 'OUTRO', 'bola na parede', ('QUADRICEPS', 'DELTOIDE_ANTERIOR'), ('GLUTEOS',)),
+    ('levantamento-turco', 'Levantamento turco', 'CARGA_REPETICOES', 'KETTLEBELL', 'turkish get-up', ('DELTOIDE_ANTERIOR', 'ABDOMEN'), ('GLUTEOS', 'OBLIQUOS')),
+    ('kettlebell-clean', 'Kettlebell clean', 'CARGA_REPETICOES', 'KETTLEBELL', None, ('GLUTEOS', 'POSTERIORES_COXA'), ('TRAPEZIO', 'ANTEBRACO')),
+    ('kettlebell-snatch', 'Kettlebell snatch', 'CARGA_REPETICOES', 'KETTLEBELL', None, ('GLUTEOS', 'POSTERIORES_COXA', 'DELTOIDE_LATERAL'), ('TRAPEZIO',)),
+    ('arremesso', 'Arremesso', 'CARGA_REPETICOES', 'BARRA', 'clean and jerk', ('QUADRICEPS', 'GLUTEOS', 'DELTOIDE_ANTERIOR'), ('TRICEPS', 'TRAPEZIO', 'POSTERIORES_COXA')),
+    ('slam-ball', 'Arremesso de bola no chão', 'REPETICOES', 'OUTRO', 'medicine ball slam, slam ball', ('ABDOMEN', 'DORSAIS'), ('DELTOIDE_ANTERIOR', 'TRICEPS')),
+    ('virar-pneu', 'Virar pneu', 'REPETICOES', 'OUTRO', 'tire flip', ('GLUTEOS', 'POSTERIORES_COXA', 'QUADRICEPS'), ('LOMBAR', 'DORSAIS', 'BICEPS')),
+]
+
+SLUGS = [e[0] for e in EXERCICIOS]
+
+exercicio = sa.table(
+    "exercicio",
+    sa.column("id_exercicio", sa.Uuid),
+    sa.column("id_usuario", sa.Uuid),
+    sa.column("slug", sa.String),
+    sa.column("nome", sa.String),
+    sa.column("apelidos", sa.String),
+    # create_type=False: os tipos já existem; aqui só dizem ao Postgres como converter o texto.
+    sa.column("tipo", postgresql.ENUM(name="tipoexercicio", create_type=False)),
+    sa.column("equipamento", postgresql.ENUM(name="equipamento", create_type=False)),
+)
+
+exercicio_musculo = sa.table(
+    "exercicio_musculo",
+    sa.column("id_exercicio_musculo", sa.Uuid),
+    sa.column("id_exercicio", sa.Uuid),
+    sa.column("musculo", postgresql.ENUM(name="musculo", create_type=False)),
+    sa.column("principal", sa.Boolean),
+)
+
+
+def upgrade() -> None:
+    """Insere o catálogo global (sem dono) e os músculos de cada exercício."""
+    ids = {slug: uuid.uuid4() for slug in SLUGS}
+
+    op.bulk_insert(
+        exercicio,
+        [
+            {
+                "id_exercicio": ids[slug],
+                "id_usuario": None,
+                "slug": slug,
+                "nome": nome,
+                "apelidos": apelidos,
+                "tipo": tipo,
+                "equipamento": equipamento,
+            }
+            for slug, nome, tipo, equipamento, apelidos, _, _ in EXERCICIOS
+        ],
+    )
+    op.bulk_insert(
+        exercicio_musculo,
+        [
+            {
+                "id_exercicio_musculo": uuid.uuid4(),
+                "id_exercicio": ids[slug],
+                "musculo": musculo,
+                "principal": principal,
+            }
+            for slug, _, _, _, _, principais, secundarios in EXERCICIOS
+            for musculos, principal in ((principais, True), (secundarios, False))
+            for musculo in musculos
+        ],
+    )
+
+
+def downgrade() -> None:
+    """Remove só os exercícios desta migração (os músculos saem em cascata). Falha de
+    propósito se algum já tiver séries ou estiver numa ficha: desfazer o catálogo não
+    pode apagar o histórico de ninguém."""
+    op.execute(
+        exercicio.delete().where(
+            exercicio.c.slug.in_(SLUGS), exercicio.c.id_usuario.is_(None)
+        )
+    )
