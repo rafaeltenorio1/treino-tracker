@@ -18,6 +18,10 @@ class Usuario(Base):
     email_verificado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Último aviso de "tentativa de cadastro com seu e-mail" (limita a frequência).
     aviso_cadastro_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Fuso IANA: define o "hoje" da pessoa (ficha do dia, treinos da semana, datas dos recordes).
+    fuso: Mapped[str] = mapped_column(
+        String(64), default="America/Sao_Paulo", server_default="America/Sao_Paulo"
+    )
     # Usado pela limpeza para apagar contas que nunca confirmaram o e-mail.
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

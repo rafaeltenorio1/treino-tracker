@@ -75,8 +75,10 @@ async def limpar_banco():
         await conn.execute(text("DELETE FROM log_tentativa"))
         # Sem isto, os cadastros de um teste contariam no limite por IP do seguinte.
         await conn.execute(text("DELETE FROM log_solicitacao"))
-        # O ON DELETE CASCADE remove sessões e tokens do usuário.
+        # O ON DELETE CASCADE remove sessões, tokens e todo o treino do usuário.
         await conn.execute(text("DELETE FROM usuario"))
+        # Exercícios globais criados por testes (os do catálogo, vindos da migração, ficam).
+        await conn.execute(text("DELETE FROM exercicio WHERE slug LIKE 'teste-%'"))
 
 
 @pytest.fixture(autouse=True)

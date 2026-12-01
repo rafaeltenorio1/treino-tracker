@@ -4,3 +4,12 @@ from .sessao import Sessao
 from .log_tentativa import LogTentativa
 from .token_email import TokenEmail
 from .log_solicitacao import LogSolicitacao
+from .exercicio import Exercicio
+from .exercicio_musculo import ExercicioMusculo
+from .ficha import Ficha
+from .ficha_dia_semana import FichaDiaSemana
+from .item_ficha import ItemFicha
+from .serie_planejada import SeriePlanejada
+from .sessao_treino import SessaoTreino
+from .serie import Serie
+from .recorde_pessoal import RecordePessoal
