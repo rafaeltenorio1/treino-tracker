@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from testcontainers.community.postgres import PostgresContainer
 
-from apoio import ORIGEM_FRONT, criar_cliente
+from apoio import ORIGEM_FRONT, CaixaDeSaida, cadastrar, criar_cliente, login
 
 RAIZ_BACKEND = Path(__file__).resolve().parent.parent
 
@@ -64,6 +64,33 @@ def pytest_unconfigure(config):
         _container.stop()
 
 
+@pytest.fixture(autouse=True)
+async def limpar_banco():
+    """Apaga os dados criados por cada teste."""
+    yield
+    import database
+    from sqlalchemy import text
+
+    async with database.engine.begin() as conn:
+        await conn.execute(text("DELETE FROM log_tentativa"))
+        # O ON DELETE CASCADE remove sessões e tokens do usuário.
+        await conn.execute(text("DELETE FROM usuario"))
+
+
+@pytest.fixture(autouse=True)
+async def caixa(monkeypatch):
+    """Troca o SMTP por uma caixa de saída em memória: nenhum teste envia e-mail de verdade."""
+    import smtplib
+
+    from utils.email import aguardar_envios
+
+    caixa = CaixaDeSaida()
+    monkeypatch.setattr(smtplib, "SMTP", caixa.smtp)
+    monkeypatch.setattr(smtplib, "SMTP_SSL", caixa.smtp_ssl)
+    yield caixa
+    await aguardar_envios()
+
+
 @pytest.fixture
 async def db():
     """Sessão direta no banco, para preparar cenários e conferir resultados."""
@@ -78,3 +105,12 @@ async def client():
     """Cliente HTTP que chama a API em memória, como se fosse o front-end."""
     async with criar_cliente() as c:
         yield c
+
+
+@pytest.fixture
+async def logado(client):
+    """Cliente com usuário cadastrado, e-mail confirmado e sessão ativa."""
+    await cadastrar(client)
+    resposta = await login(client)
+    assert resposta.status_code == 200, resposta.text
+    return client

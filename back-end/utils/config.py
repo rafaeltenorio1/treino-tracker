@@ -5,6 +5,8 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 TAMANHO_MINIMO_SECRET_KEY = 32
+# Nome próprio: cookies não se separam por porta, e o financeiro usa "sessao" no mesmo localhost.
+COOKIE_SESSAO = "sessao_treino"
 
 
 class Settings(BaseSettings):
@@ -21,6 +23,26 @@ class Settings(BaseSettings):
     PROXIES_CONFIAVEIS: list[str] = []
 
     COOKIE_SECURE: bool = True
+
+    # Sessão sem validade total: expira após N dias sem uso; o uso renova o prazo,
+    # no máximo uma vez a cada SESSAO_RENOVACAO_HORAS (evita uma gravação por requisição).
+    SESSAO_INATIVIDADE_DIAS: int = 90
+    SESSAO_RENOVACAO_HORAS: int = 24
+
+    # Bloqueio por tentativas (login e rotas que pedem a senha)
+    LOGIN_MAX_FALHAS: int = 5
+    LOGIN_JANELA_MIN: int = 15
+    LOGIN_MAX_FALHAS_IP: int = 20
+
+    # Limpeza periódica
+    LIMPEZA_INTERVALO_MIN: int = 60
+    TENTATIVAS_RETENCAO_DIAS: int = 30
+    CADASTRO_NAO_VERIFICADO_DIAS: int = 7
+
+    # Links enviados por e-mail
+    TOKEN_VERIFICACAO_HORAS: int = 24
+    TOKEN_REDEFINIR_SENHA_MIN: int = 30
+    TOKEN_INTERVALO_ENVIO_MIN: int = 2
 
     # E-mail (verificação de cadastro e recuperação de senha)
     SMTP_HOST: str = "localhost"
