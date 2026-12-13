@@ -7,7 +7,8 @@ Uma série é recorde quando, comparada com as anteriores do mesmo exercício:
 
 A primeira série de um exercício não é recorde: não havia marca para superar. Aquecimento e
 séries sem nenhuma repetição não contam. Sem carga vale como zero, então barra fixa com
-10 kg extras supera a barra fixa só com o peso do corpo. Em drop-set e rest-pause vale a
+10 kg extras supera a barra fixa só com o peso do corpo. Em exercício assistido, em que a
+carga é ajuda da máquina, a comparação se inverte: menos carga é mais difícil. Em drop-set e rest-pause vale a
 primeira parte da série; as quedas ficam de fora.
 """
 
@@ -15,10 +16,11 @@ import uuid
 from collections import defaultdict
 from decimal import Decimal
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.enums import TipoRecorde, TipoSerie
+from models.exercicio import Exercicio
 from models.serie import Serie
 from models.sessao_treino import SessaoTreino
 
@@ -26,7 +28,8 @@ from models.sessao_treino import SessaoTreino
 def _classificar(
     carga: Decimal, valor: int, tempo: bool, melhores: dict[Decimal, int]
 ) -> list[TipoRecorde]:
-    """`melhores`: para cada carga já usada, o máximo de repetições (ou de segundos)."""
+    """`melhores`: para cada carga já usada, o máximo de repetições (ou de segundos). Cargas
+    maiores são sempre mais difíceis (as de exercício assistido chegam negativas)."""
     if not melhores:
         return []
     if carga > max(melhores):
@@ -43,15 +46,18 @@ async def calcular_recordes(
     devolve as que foram recorde quando feitas. Corrigir ou apagar uma série se reflete
     sozinho na consulta seguinte: não há nada guardado para atualizar."""
     valor = func.coalesce(Serie.repeticoes, Serie.duracao_s)
+    carga_feita = func.coalesce(Serie.carga, 0)
     consulta = (
         select(
             Serie.id_serie,
             Serie.id_exercicio,
-            func.coalesce(Serie.carga, 0),
+            # Com o sinal trocado, 20 kg de ajuda (-20) supera 30 kg de ajuda (-30).
+            case((Exercicio.carga_assistida, -carga_feita), else_=carga_feita),
             valor,
             Serie.duracao_s.is_not(None),
         )
         .join(SessaoTreino, SessaoTreino.id_sessao_treino == Serie.id_sessao_treino)
+        .join(Exercicio, Exercicio.id_exercicio == Serie.id_exercicio)
         .where(
             SessaoTreino.id_usuario == id_usuario,
             Serie.id_exercicio.in_(ids_exercicios),

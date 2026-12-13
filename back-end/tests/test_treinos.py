@@ -32,6 +32,7 @@ async def ex(db):
         "rosca": "rosca-direta-barra",
         "barra": "barra-fixa-pronada",
         "prancha": "prancha",
+        "assistida": "barra-fixa-assistida-maquina",
     }
     linhas = (await db.execute(select(Exercicio.slug, Exercicio.id_exercicio))).all()
     por_slug = {slug: str(id_) for slug, id_ in linhas}

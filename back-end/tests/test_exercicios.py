@@ -79,7 +79,7 @@ async def test_saida_tem_os_campos_do_front_e_nada_interno(logado):
 
     assert set(rosca) == {
         "id_exercicio", "nome", "tipo", "equipamento", "imagem", "video_url",
-        "personalizado", "arquivado", "musculos",
+        "carga_assistida", "personalizado", "arquivado", "musculos",
     }
     assert rosca["tipo"] == "carga_repeticoes"
     assert rosca["equipamento"] == "halter"

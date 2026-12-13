@@ -132,3 +132,7 @@ async def test_exemplos_classificados_corretamente(db):
 async def test_limpeza_dos_testes_nao_apaga_o_catalogo(db):
     """A fixture limpar_banco apaga só exercícios com slug 'teste-...'."""
     assert all(not e.slug.startswith("teste-") for e in await _globais(db))
+
+
+async def test_so_a_barra_fixa_assistida_tem_carga_de_ajuda(db):
+    assert [e.slug for e in await _globais(db) if e.carga_assistida] == ["barra-fixa-assistida-maquina"]

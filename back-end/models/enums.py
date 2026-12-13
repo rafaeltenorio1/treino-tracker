@@ -72,6 +72,6 @@ class TipoRecorde(enum.Enum):
     """O que a série superou. Não fica no banco: é calculado a partir das séries
     (utils/recordes.py)."""
 
-    CARGA = "carga"  # mais peso do que em qualquer série anterior
+    CARGA = "carga"  # mais peso (ou menos ajuda) do que em qualquer série anterior
     REPETICOES = "repeticoes"  # mais repetições com um peso já usado
     DURACAO = "duracao"  # mais tempo com um peso já usado (exercícios de tempo)

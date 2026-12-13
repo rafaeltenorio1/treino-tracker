@@ -25,6 +25,8 @@ class ExercicioOut(BaseModel):
     nome: str
     tipo: TipoExercicio
     equipamento: Equipamento | None
+    # True: a carga é ajuda da máquina (o front mostra "ajuda" no lugar de "carga").
+    carga_assistida: bool
     imagem: str | None
     video_url: str | None
     personalizado: bool

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -27,6 +27,9 @@ class Exercicio(Base):
     apelidos: Mapped[str | None] = mapped_column(String(500))
     tipo: Mapped[TipoExercicio] = mapped_column()
     equipamento: Mapped[Equipamento | None] = mapped_column()
+    # A carga é ajuda da máquina, não resistência (barra fixa assistida): quanto menos, mais
+    # difícil. Inverte a comparação de carga nos recordes.
+    carga_assistida: Mapped[bool] = mapped_column(default=False, server_default=false())
     # Caminho relativo da imagem no front (ex.: "exercicios/rosca-direta-halteres.webp").
     # Nula = o front mostra a imagem padrão.
     imagem: Mapped[str | None] = mapped_column(String(255))

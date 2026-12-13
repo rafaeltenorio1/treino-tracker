@@ -103,3 +103,12 @@ async def test_serie_offline_atrasada_e_comparada_com_o_que_veio_antes_dela(api,
     assert await _fazer(api, treino, ex["supino"], ("70", 10), concluida_em=horario(20)) == [["carga"]]
     # Feita antes da de 70 kg, mas chegou depois: na hora, foi recorde.
     assert await _fazer(api, treino, ex["supino"], ("65", 10), concluida_em=horario(40)) == [["carga"]]
+
+
+async def test_em_exercicio_assistido_menos_ajuda_e_recorde(api, treino, ex):  # noqa: F811
+    feito = await _fazer(
+        api, treino, ex["assistida"],
+        ("30", 8), ("40", 12), ("20", 5), ("30", 9), ("40", 9), ("0", 1),
+    )
+    # Mais ajuda (40 kg) nunca é recorde; menos ajuda é; e 30×9 supera 30×8.
+    assert feito == [[], [], ["carga"], ["repeticoes"], [], ["carga"]]
