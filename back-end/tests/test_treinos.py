@@ -565,3 +565,48 @@ async def test_ultima_vez_vale_para_qualquer_ficha(api, outra, ex):
 
 async def test_ultima_vez_exige_exercicio(api):
     assert (await api.client.get("/treinos/ultima-vez")).status_code == 422
+
+
+# --- Descanso ---
+
+
+async def _ficha_com_descansos(api, ex):
+    corpo = {
+        "nome": "A",
+        "descanso_padrao_s": 60,
+        "itens": [
+            {"id_exercicio": ex["supino"], "descanso_s": 120, "series": [{"repeticoes": 10}]},
+            {"id_exercicio": ex["rosca"], "series": [{"repeticoes": 10}]},
+        ],
+    }
+    return (await api.pedir("POST", "/fichas", corpo)).json()
+
+
+async def test_treino_recebe_o_descanso_ja_resolvido(api, ex):
+    ficha = await _ficha_com_descansos(api, ex)
+    treino = await api.iniciar(id_ficha=ficha["id_ficha"])
+    assert [i["descanso_s"] for i in treino["itens"]] == [120, 60]
+    r = await api.itens(treino, [*_entrada(treino), {"id_exercicio": ex["barra"]}])
+    assert [i["descanso_s"] for i in r.json()["itens"]] == [120, 60, 60]
+
+
+async def test_salvar_na_ficha_preserva_quem_segue_o_padrao(api, ex):
+    ficha = await _ficha_com_descansos(api, ex)
+    treino = await api.iniciar(id_ficha=ficha["id_ficha"])
+    supino, rosca = _entrada(treino)
+
+    async def descansos():
+        itens = (await api.client.get(f"/fichas/{ficha['id_ficha']}")).json()["itens"]
+        return [i["descanso_s"] for i in itens]
+
+    # Troca de exercício e acréscimo, sem mexer nos tempos.
+    trocada = {**rosca, "id_exercicio": ex["assistida"]}
+    r = await _salvar_itens(api, treino, [supino, trocada, {"id_exercicio": ex["barra"]}])
+    assert r.status_code == 200, r.text
+    assert await descansos() == [120, None, None]
+
+    # Agora muda os tempos: o supino volta ao padrão e o segundo ganha um próprio.
+    supino, segundo, terceiro = _entrada(r.json())
+    r = await _salvar_itens(api, treino, [{**supino, "descanso_s": 60}, {**segundo, "descanso_s": 30}, terceiro])
+    assert r.status_code == 200, r.text
+    assert await descansos() == [None, 30, None]

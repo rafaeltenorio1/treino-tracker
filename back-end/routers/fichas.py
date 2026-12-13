@@ -138,6 +138,7 @@ async def criar(
         id_usuario=usuario.id_usuario,
         nome=dados.nome,
         ordem=0 if ultima is None else ultima + 1,
+        descanso_padrao_s=dados.descanso_padrao_s,
         dias=[FichaDiaSemana(dia_semana=dia) for dia in sorted(dados.dias_semana)],
         itens=[],
     )
@@ -159,9 +160,12 @@ async def editar(
     ficha = await _buscar(db, id_ficha, usuario, para_alterar=True)
     alteracoes = dados.model_dump(exclude_unset=True)
 
-    for campo in ("nome", "ordem"):
+    for campo in ("nome", "ordem", "descanso_padrao_s"):
         if campo in alteracoes:
             setattr(ficha, campo, alteracoes[campo])
+    if dados.descanso_em_todos:
+        for item in ficha.itens:
+            item.descanso_s = None
     if "dias_semana" in alteracoes:
         _definir_dias(ficha, alteracoes["dias_semana"])
     if "arquivada" in alteracoes:

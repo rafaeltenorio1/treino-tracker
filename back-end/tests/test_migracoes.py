@@ -56,3 +56,27 @@ async def test_migracao_programa_as_fichas_que_ja_existiam(api, db):
 
     assert len(antes) == 1
     assert (await db.execute(consulta)).all() == antes
+
+
+async def test_migracao_do_descanso_padrao_com_dados(api, db, ex):
+    import asyncio
+
+    from alembic import command
+    from sqlalchemy import text
+
+    itens = [
+        {"id_exercicio": ex["supino"], "descanso_s": segundos, "series": [{"repeticoes": 10}]}
+        for segundos in (120, None, 90)
+    ]
+    await api.pedir("POST", "/fichas", {"nome": "A", "descanso_padrao_s": 60, "itens": itens})
+
+    async def descansos():
+        linhas = (await db.scalars(text("SELECT descanso_s FROM item_ficha ORDER BY ordem"))).all()
+        await db.commit()  # solta a tabela para a próxima migração
+        return linhas
+
+    cfg = _config()
+    await asyncio.to_thread(command.downgrade, cfg, "7eee906a26aa")
+    assert await descansos() == [120, 60, 90]
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+    assert await descansos() == [120, 60, None]

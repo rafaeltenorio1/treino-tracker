@@ -9,10 +9,12 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.enums import TipoExercicio
+from models.ficha import Ficha
 from models.item_ficha import ItemFicha
 from models.item_treino import ItemTreino
 from models.serie import Serie
 from models.sessao_treino import SessaoTreino
+from schemas.ficha import DESCANSO_PADRAO
 from schemas.treino import ItemTreinoIn, QuedaIn
 from utils.config import settings
 from utils.itens_ficha import exercicios_visiveis, validar_grupos
@@ -107,17 +109,17 @@ def validar_serie(tipo: TipoExercicio, carga, repeticoes, duracao_s, quedas: lis
 # --- Lista de exercícios do dia ---
 
 
-def copiar_itens(itens: list[ItemFicha]) -> list[ItemTreino]:
+def copiar_itens(ficha: Ficha) -> list[ItemTreino]:
     return [
         ItemTreino(
             id_exercicio=i.id_exercicio,
             id_item_ficha=i.id_item_ficha,
             ordem=i.ordem,
-            descanso_s=i.descanso_s,
+            descanso_s=ficha.descanso_padrao_s if i.descanso_s is None else i.descanso_s,
             grupo=i.grupo,
             observacao=i.observacao,
         )
-        for i in itens
+        for i in ficha.itens
     ]
 
 
@@ -149,7 +151,9 @@ async def aplicar_itens_treino(
 
     # Só itens da ficha deste treino; os de outra (ou já apagados) perdem a ligação com as metas.
     da_ficha = {}
+    padrao = DESCANSO_PADRAO
     if treino.id_ficha is not None:
+        padrao = await db.scalar(select(Ficha.descanso_padrao_s).where(Ficha.id_ficha == treino.id_ficha))
         consulta = select(ItemFicha).where(ItemFicha.id_ficha == treino.id_ficha)
         da_ficha = {i.id_item_ficha: i for i in await db.scalars(consulta)}
     tipos_ficha = {
@@ -181,7 +185,7 @@ async def aplicar_itens_treino(
 
         item.id_exercicio = exercicio.id_exercicio
         item.ordem = posicao
-        item.descanso_s = dado.descanso_s
+        item.descanso_s = padrao if dado.descanso_s is None else dado.descanso_s
         item.grupo = dado.grupo
         item.observacao = dado.observacao or None
         novos.append(item)

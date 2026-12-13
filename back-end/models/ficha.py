@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, SmallInteger, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -20,6 +20,8 @@ class Ficha(Base):
     nome: Mapped[str] = mapped_column(String(100))
     # Ordem na lista e entre fichas do mesmo dia.
     ordem: Mapped[int] = mapped_column(default=0, server_default="0")
+    # Descanso entre séries dos exercícios que não têm um tempo próprio.
+    descanso_padrao_s: Mapped[int] = mapped_column(SmallInteger, default=90, server_default="90")
     arquivada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     atualizado_em: Mapped[datetime] = mapped_column(
@@ -44,7 +46,10 @@ class Ficha(Base):
         order_by="ItemFicha.ordem",
     )
 
-    __table_args__ = (Index("idx_ficha_id_usuario", "id_usuario"),)
+    __table_args__ = (
+        CheckConstraint("descanso_padrao_s BETWEEN 0 AND 3600", name="check_ficha_descanso_padrao"),
+        Index("idx_ficha_id_usuario", "id_usuario"),
+    )
 
     @property
     def dias_semana(self) -> list[int]:

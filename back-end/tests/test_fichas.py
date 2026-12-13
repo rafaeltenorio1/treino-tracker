@@ -519,3 +519,30 @@ async def test_ficha_de_outra_pessoa_responde_404(logado, csrf, ex):
         assert (await bia.get("/fichas")).json() == []
 
     assert (await logado.get(caminho)).json() == ficha
+
+
+# --- Descanso ---
+
+
+async def test_descanso_padrao_da_ficha(logado, csrf, ex):
+    itens = [_item(ex["supino"], descanso_s=120), _item(ex["rosca"])]
+    ficha = await _criada(logado, csrf, itens=itens)
+    assert ficha["descanso_padrao_s"] == 90
+    assert [i["descanso_s"] for i in ficha["itens"]] == [120, None]
+
+    # Só o padrão: quem tem tempo próprio continua com ele.
+    nova = (await _patch(logado, csrf, ficha["id_ficha"], descanso_padrao_s=60)).json()
+    assert nova["descanso_padrao_s"] == 60
+    assert [i["descanso_s"] for i in nova["itens"]] == [120, None]
+
+    nova = (await _patch(logado, csrf, ficha["id_ficha"], descanso_padrao_s=45, descanso_em_todos=True)).json()
+    assert nova["descanso_padrao_s"] == 45
+    assert [i["descanso_s"] for i in nova["itens"]] == [None, None]
+
+
+@pytest.mark.parametrize(
+    "dados", [{"descanso_padrao_s": -1}, {"descanso_padrao_s": 3601}, {"descanso_padrao_s": None}, {"descanso_em_todos": True}]
+)
+async def test_descanso_invalido_e_recusado(logado, csrf, dados):
+    ficha = await _criada(logado, csrf)
+    assert (await _patch(logado, csrf, ficha["id_ficha"], **dados)).status_code == 422

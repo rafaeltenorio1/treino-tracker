@@ -60,11 +60,23 @@ def _copiar_metas(series: list[SeriePlanejada]) -> list[SeriePlanejada]:
     ]
 
 
-def _novo_item(item: ItemTreino, series: list[SeriePlanejada]) -> ItemFicha:
+def _descanso(
+    ficha: Ficha, item: ItemTreino, anterior: ItemAntes | None, origem: ItemFicha | None
+) -> int | None:
+    """O descanso que vai para a ficha. No treino ele é sempre um número; na ficha, nulo
+    significa "segue o padrão", e isso não pode se perder quando a pessoa não mexeu no tempo."""
+    if origem is not None:
+        na_ficha = ficha.descanso_padrao_s if origem.descanso_s is None else origem.descanso_s
+        if item.descanso_s == (anterior.descanso_s if anterior else na_ficha):
+            return origem.descanso_s
+    return None if item.descanso_s == ficha.descanso_padrao_s else item.descanso_s
+
+
+def _novo_item(item: ItemTreino, descanso_s: int | None, series: list[SeriePlanejada]) -> ItemFicha:
     return ItemFicha(
         id_item_ficha=uuid.uuid4(),
         id_exercicio=item.id_exercicio,
-        descanso_s=item.descanso_s,
+        descanso_s=descanso_s,
         grupo=item.grupo,
         observacao=item.observacao,
         series=series,
@@ -122,22 +134,25 @@ async def salvar_na_ficha(
         if origem is None or origem.id_item_ficha in usados:
             if anterior is not None:
                 continue  # acrescentado antes, "só hoje"
-            novo = _novo_item(item, _metas_padrao(tipos[item.id_exercicio]))
+            descanso_s = _descanso(ficha, item, None, None)
+            novo = _novo_item(item, descanso_s, _metas_padrao(tipos[item.id_exercicio]))
             item.id_item_ficha = novo.id_item_ficha
             na_ordem_do_treino.append(novo)
             continue
         usados.add(origem.id_item_ficha)
+        descanso_s = _descanso(ficha, item, anterior, origem)
 
         trocou = anterior is None or anterior.id_exercicio != item.id_exercicio
         if trocou and origem.id_exercicio != item.id_exercicio:
             # Item novo com as mesmas metas, em vez de trocar o exercício do antigo: as séries
             # de outros dias apontam para as metas antigas e são do exercício antigo.
-            alvo = _novo_item(item, _copiar_metas(origem.series))
+            alvo = _novo_item(item, descanso_s, _copiar_metas(origem.series))
             destino[origem.id_item_ficha] = alvo
             item.id_item_ficha = alvo.id_item_ficha
         else:
             alvo = origem
-            for campo in ("descanso_s", "grupo", "observacao"):
+            alvo.descanso_s = descanso_s
+            for campo in ("grupo", "observacao"):
                 if anterior is None or getattr(anterior, campo) != getattr(item, campo):
                     setattr(alvo, campo, getattr(item, campo))
         na_ordem_do_treino.append(alvo)

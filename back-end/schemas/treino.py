@@ -7,7 +7,14 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstrai
 
 from models.enums import TipoRecorde, TipoSerie
 from schemas.exercicio import ExercicioOut
-from schemas.ficha import MAXIMO_ITENS, TIPOS_COM_EXTRAS, NomeFicha, Observacao, SeriePlanejadaOut
+from schemas.ficha import (
+    MAXIMO_ITENS,
+    TIPOS_COM_EXTRAS,
+    Descanso,
+    NomeFicha,
+    Observacao,
+    SeriePlanejadaOut,
+)
 
 ObservacaoTreino = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
 # Os mesmos limites da coluna: Numeric(6, 2).
@@ -55,7 +62,8 @@ class ItemTreinoIn(BaseModel):
     id_exercicio: uuid.UUID
     # Só para item novo: liga às metas da ficha. Item existente mantém a ligação que tem.
     id_item_ficha: uuid.UUID | None = None
-    descanso_s: int = Field(default=90, ge=0, le=3600)
+    # Nulo = o descanso padrão da ficha (ou 90 s em treino livre).
+    descanso_s: Descanso | None = None
     grupo: int | None = Field(default=None, ge=1, le=MAXIMO_ITENS)
     observacao: Observacao | None = None
 

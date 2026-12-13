@@ -194,7 +194,7 @@ async def iniciar(
             id_ficha=ficha.id_ficha if ficha else None,
             nome=ficha.nome if ficha else dados.nome or "Treino livre",
             iniciada_em=sem_futuro(dados.iniciada_em),
-            itens=copiar_itens(ficha.itens) if ficha else [],
+            itens=copiar_itens(ficha) if ficha else [],
         )
     )
     try:

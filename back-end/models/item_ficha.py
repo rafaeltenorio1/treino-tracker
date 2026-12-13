@@ -21,8 +21,8 @@ class ItemFicha(Base):
         ForeignKey("exercicio.id_exercicio", deferrable=True, initially="DEFERRED")
     )
     ordem: Mapped[int] = mapped_column()
-    # Descanso entre as séries deste exercício (cronômetro do treino).
-    descanso_s: Mapped[int] = mapped_column(SmallInteger, default=90, server_default="90")
+    # Descanso próprio deste exercício. Nulo = segue ficha.descanso_padrao_s.
+    descanso_s: Mapped[int | None] = mapped_column(SmallInteger)
     # Bi-set: itens da mesma ficha com o mesmo número são feitos alternados, sem descanso
     # entre eles. Nulo = exercício feito sozinho.
     grupo: Mapped[int | None] = mapped_column(SmallInteger)

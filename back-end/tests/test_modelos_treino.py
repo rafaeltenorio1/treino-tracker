@@ -257,8 +257,9 @@ async def test_apagar_ficha_apaga_itens_dias_e_metas(db, ficha, item):
 # --- Item da ficha ---
 
 
-async def test_item_tem_descanso_padrao_de_90_segundos(item):
-    assert item.descanso_s == 90
+async def test_item_segue_o_descanso_padrao_da_ficha(db, ficha, item):
+    await db.refresh(ficha)
+    assert item.descanso_s is None and ficha.descanso_padrao_s == 90
 
 
 @pytest.mark.parametrize("campos", [{"descanso_s": -1}, {"descanso_s": 3601}, {"grupo": 0}])

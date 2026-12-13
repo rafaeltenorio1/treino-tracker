@@ -28,6 +28,7 @@ class ItemTreino(Base):
         ForeignKey("item_ficha.id_item_ficha", ondelete="SET NULL")
     )
     ordem: Mapped[int] = mapped_column()
+    # Sempre preenchido: na cópia, o padrão da ficha já entra no lugar do nulo.
     descanso_s: Mapped[int] = mapped_column(SmallInteger, default=90, server_default="90")
     grupo: Mapped[int | None] = mapped_column(SmallInteger)
     observacao: Mapped[str | None] = mapped_column(String(500))
