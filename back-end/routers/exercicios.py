@@ -199,6 +199,8 @@ async def excluir(
             # Passou a ser usado entre a conferência e o commit (a chave estrangeira,
             # conferida no commit, barrou): arquiva em vez de apagar.
             await db.rollback()
+            # O rollback invalida os objetos carregados; sem isto, ler o id do usuário daria erro.
+            await db.refresh(usuario)
             exercicio = await _buscar_proprio(db, id_exercicio, usuario)
 
     if exercicio.arquivado_em is None:

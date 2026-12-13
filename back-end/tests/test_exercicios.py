@@ -413,3 +413,26 @@ async def test_excluir_exige_csrf(logado, csrf):
     criado = await _criado(logado, csrf)
     resposta = await logado.delete(f"/exercicios/{criado['id_exercicio']}")
     assert resposta.status_code == 403
+
+
+async def test_exercicio_que_passou_a_ser_usado_durante_a_exclusao_e_arquivado(logado, csrf, monkeypatch):
+    """Corrida: a conferência diz que está livre, mas o commit esbarra na chave estrangeira."""
+    import routers.exercicios as rotas
+
+    headers = {"X-CSRF-Token": csrf}
+    exercicio = (
+        await logado.post(
+            "/exercicios",
+            json={"nome": "Meu", "tipo": "repeticoes", "musculos_principais": ["abdomen"]},
+            headers=headers,
+        )
+    ).json()
+    item = {"id_exercicio": exercicio["id_exercicio"], "series": [{"repeticoes": 10}]}
+    await logado.post("/fichas", json={"nome": "A", "itens": [item]}, headers=headers)
+
+    async def livre(*_):
+        return False
+
+    monkeypatch.setattr(rotas, "_em_uso", livre)
+    resposta = await logado.delete(f"/exercicios/{exercicio['id_exercicio']}", headers=headers)
+    assert resposta.status_code == 200 and resposta.json() == {"acao": "arquivado"}
