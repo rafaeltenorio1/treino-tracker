@@ -16,13 +16,22 @@ import uuid
 from collections import defaultdict
 from decimal import Decimal
 
-from sqlalchemy import case, func, select
+from sqlalchemy import and_, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.enums import TipoRecorde, TipoSerie
 from models.exercicio import Exercicio
 from models.serie import Serie
 from models.sessao_treino import SessaoTreino
+
+
+# As mesmas expressões servem à lista de recordes (routers/historico.py). A consulta precisa
+# ter Serie e Exercicio.
+VALOR = func.coalesce(Serie.repeticoes, Serie.duracao_s)
+_CARGA = func.coalesce(Serie.carga, 0)
+# Com o sinal trocado, 20 kg de ajuda (-20) supera 30 kg de ajuda (-30).
+CARGA_COMPARAVEL = case((Exercicio.carga_assistida, -_CARGA), else_=_CARGA)
+CONTA_COMO_MARCA = and_(Serie.tipo != TipoSerie.AQUECIMENTO, VALOR > 0)
 
 
 def _classificar(
@@ -45,15 +54,12 @@ async def calcular_recordes(
     """Percorre as séries da pessoa nesses exercícios, da mais antiga para a mais nova, e
     devolve as que foram recorde quando feitas. Corrigir ou apagar uma série se reflete
     sozinho na consulta seguinte: não há nada guardado para atualizar."""
-    valor = func.coalesce(Serie.repeticoes, Serie.duracao_s)
-    carga_feita = func.coalesce(Serie.carga, 0)
     consulta = (
         select(
             Serie.id_serie,
             Serie.id_exercicio,
-            # Com o sinal trocado, 20 kg de ajuda (-20) supera 30 kg de ajuda (-30).
-            case((Exercicio.carga_assistida, -carga_feita), else_=carga_feita),
-            valor,
+            CARGA_COMPARAVEL,
+            VALOR,
             Serie.duracao_s.is_not(None),
         )
         .join(SessaoTreino, SessaoTreino.id_sessao_treino == Serie.id_sessao_treino)
@@ -61,8 +67,7 @@ async def calcular_recordes(
         .where(
             SessaoTreino.id_usuario == id_usuario,
             Serie.id_exercicio.in_(ids_exercicios),
-            Serie.tipo != TipoSerie.AQUECIMENTO,
-            valor > 0,
+            CONTA_COMO_MARCA,
         )
         # `ordem` desempata séries do mesmo treino com o mesmo horário.
         .order_by(Serie.concluida_em, Serie.ordem, Serie.id_serie)

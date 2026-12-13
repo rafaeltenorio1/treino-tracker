@@ -7,8 +7,6 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import func, select
 
-from apoio import cadastrar, criar_cliente, login, obter_csrf
-
 
 def _agora():
     return datetime.now(timezone.utc)
@@ -21,73 +19,6 @@ def _ha(**delta):
 
 def _data(texto):
     return datetime.fromisoformat(texto)
-
-
-@pytest.fixture
-async def ex(db):
-    from models.exercicio import Exercicio
-
-    slugs = {
-        "supino": "supino-reto-barra",
-        "rosca": "rosca-direta-barra",
-        "barra": "barra-fixa-pronada",
-        "prancha": "prancha",
-        "assistida": "barra-fixa-assistida-maquina",
-    }
-    linhas = (await db.execute(select(Exercicio.slug, Exercicio.id_exercicio))).all()
-    por_slug = {slug: str(id_) for slug, id_ in linhas}
-    return {apelido: por_slug[slug] for apelido, slug in slugs.items()}
-
-
-class Api:
-    """Atalhos para as rotas, com o CSRF."""
-
-    def __init__(self, client, csrf):
-        self.client = client
-        self.headers = {"X-CSRF-Token": csrf}
-
-    async def pedir(self, metodo, caminho, corpo=None):
-        return await self.client.request(metodo, caminho, json=corpo, headers=self.headers)
-
-    async def ficha(self, *exercicios, nome="Treino A", series=None):
-        itens = [{"id_exercicio": e, "series": series or [{"repeticoes": 10}] * 2} for e in exercicios]
-        r = await self.pedir("POST", "/fichas", {"nome": nome, "itens": itens})
-        assert r.status_code == 201, r.text
-        return r.json()
-
-    async def iniciar(self, **dados):
-        r = await self.pedir("POST", "/treinos", dados)
-        assert r.status_code == 201, r.text
-        return r.json()
-
-    async def serie(self, treino, id_exercicio, **dados):
-        corpo = {"id_exercicio": id_exercicio, "carga": "60", "repeticoes": 10, **dados}
-        return await self.pedir("POST", f"/treinos/{treino['id_sessao_treino']}/series", corpo)
-
-    async def obter(self, treino):
-        r = await self.client.get(f"/treinos/{treino['id_sessao_treino']}")
-        assert r.status_code == 200, r.text
-        return r.json()
-
-    async def editar(self, treino, **dados):
-        return await self.pedir("PATCH", f"/treinos/{treino['id_sessao_treino']}", dados)
-
-    async def itens(self, treino, itens):
-        return await self.pedir("PUT", f"/treinos/{treino['id_sessao_treino']}/itens", {"itens": itens})
-
-
-@pytest.fixture
-async def api(logado):
-    return Api(logado, await obter_csrf(logado))
-
-
-@pytest.fixture
-async def outra():
-    """Outra pessoa, em outro navegador."""
-    async with criar_cliente() as c:
-        await cadastrar(c, email="bia@example.com", nome="Bia")
-        await login(c, email="bia@example.com")
-        yield Api(c, await obter_csrf(c))
 
 
 def _entrada(treino):
@@ -352,21 +283,110 @@ async def test_itens_invalidos_sao_recusados(api, outra, ex):
     assert len((await outra.obter(alheio))["itens"]) == 1
 
 
-async def test_editar_ou_apagar_a_ficha_mantem_o_treino(api, ex):
+async def test_tirar_o_exercicio_da_ficha_mantem_o_treino(api, ex):
     ficha = await api.ficha(ex["supino"])
     treino = await api.iniciar(id_ficha=ficha["id_ficha"])
     planejada = ficha["itens"][0]["series"][0]["id_serie_planejada"]
     r = await api.serie(treino, ex["supino"], id_serie_planejada=planejada)
     assert r.json()["id_serie_planejada"] == planejada
 
-    assert (await api.pedir("DELETE", f"/fichas/{ficha['id_ficha']}")).status_code == 204
+    r = await api.pedir("PUT", f"/fichas/{ficha['id_ficha']}/itens", {"itens": []})
+    assert r.status_code == 200
     depois = await api.obter(treino)
-    assert depois["id_ficha"] is None and depois["nome"] == "Treino A"
+    assert depois["itens"][0]["exercicio"]["id_exercicio"] == ex["supino"]
     assert depois["itens"][0]["series_planejadas"] == []
     assert depois["series"][0]["id_serie_planejada"] is None
     # Registro offline que ainda cita a meta apagada entra sem o vínculo.
     r = await api.serie(treino, ex["supino"], id_serie_planejada=planejada)
     assert r.status_code == 201 and r.json()["id_serie_planejada"] is None
+
+
+# --- "Nos próximos também": a mudança vai para a ficha ---
+
+
+async def _salvar_itens(api, treino, itens):
+    return await api.pedir(
+        "PUT",
+        f"/treinos/{treino['id_sessao_treino']}/itens",
+        {"itens": itens, "salvar_na_ficha": True},
+    )
+
+
+async def _exercicios_da_ficha(api, ficha):
+    r = await api.client.get(f"/fichas/{ficha['id_ficha']}")
+    return [i["exercicio"]["id_exercicio"] for i in r.json()["itens"]]
+
+
+async def test_substituicao_definitiva_leva_as_metas(api, ex):
+    metas = [{"repeticoes": 8, "repeticoes_max": 12}, {"tipo": "dropset", "repeticoes": 10, "extras": 2}]
+    ficha = await api.ficha(ex["supino"], ex["barra"], series=metas)
+    treino = await api.iniciar(id_ficha=ficha["id_ficha"])
+    supino, barra = _entrada(treino)
+    r = await _salvar_itens(api, treino, [{**supino, "id_exercicio": ex["rosca"], "descanso_s": 45}, barra])
+    assert r.status_code == 200, r.text
+    # O treino continua ligado às metas, agora as do item novo.
+    assert r.json()["itens"][0]["substituido"] is False
+    assert len(r.json()["itens"][0]["series_planejadas"]) == 2
+
+    nova = (await api.client.get(f"/fichas/{ficha['id_ficha']}")).json()
+    assert await _exercicios_da_ficha(api, ficha) == [ex["rosca"], ex["barra"]]
+    assert nova["itens"][0]["descanso_s"] == 45
+    sem_id = lambda series: [{k: v for k, v in s.items() if k != "id_serie_planejada"} for s in series]  # noqa: E731
+    assert sem_id(nova["itens"][0]["series"]) == sem_id(ficha["itens"][0]["series"])
+    assert nova["itens"][1] == ficha["itens"][1]
+
+
+async def test_so_a_mudanca_deste_pedido_vai_para_a_ficha(api, ex):
+    """Supino trocado por rosca "só hoje"; depois a barra sai em definitivo."""
+    ficha = await api.ficha(ex["supino"], ex["barra"], ex["assistida"])
+    treino = await api.iniciar(id_ficha=ficha["id_ficha"])
+    supino, barra, assistida = _entrada(treino)
+    trocado = {**supino, "id_exercicio": ex["rosca"]}
+    # Só hoje: troca o supino e muda a ordem.
+    assert (await api.itens(treino, [barra, trocado, assistida])).status_code == 200
+    # Nos próximos também: tira a barra.
+    assert (await _salvar_itens(api, treino, [trocado, assistida])).status_code == 200
+
+    assert await _exercicios_da_ficha(api, ficha) == [ex["supino"], ex["assistida"]]
+    depois = await api.obter(treino)
+    assert [i["exercicio"]["id_exercicio"] for i in depois["itens"]] == [ex["rosca"], ex["assistida"]]
+    assert depois["itens"][0]["substituido"] is True
+
+
+async def test_nova_ordem_definitiva_preserva_o_que_saiu_so_hoje(api, ex):
+    ficha = await api.ficha(ex["supino"], ex["rosca"], ex["barra"])
+    treino = await api.iniciar(id_ficha=ficha["id_ficha"])
+    supino, rosca, barra = _entrada(treino)
+    await api.itens(treino, [supino, barra])  # só hoje, sem rosca
+    assert (await _salvar_itens(api, treino, [barra, supino])).status_code == 200
+    # A rosca continua na ficha, logo depois do supino, como antes.
+    assert await _exercicios_da_ficha(api, ficha) == [ex["barra"], ex["supino"], ex["rosca"]]
+
+
+async def test_acrescentar_em_definitivo_cria_metas_padrao(api, ex):
+    ficha = await api.ficha(ex["supino"], ex["barra"])
+    treino = await api.iniciar(id_ficha=ficha["id_ficha"])
+    supino, barra = _entrada(treino)
+    r = await _salvar_itens(api, treino, [supino, {"id_exercicio": ex["prancha"]}, barra])
+    assert r.status_code == 200, r.text
+    assert [s["duracao_s"] for s in r.json()["itens"][1]["series_planejadas"]] == [30, 30, 30]
+    assert await _exercicios_da_ficha(api, ficha) == [ex["supino"], ex["prancha"], ex["barra"]]
+
+
+async def test_tirar_um_do_bi_set_desfaz_o_par(api, ex):
+    itens = [{"id_exercicio": e, "grupo": 1, "series": [{"repeticoes": 10}]} for e in (ex["supino"], ex["rosca"])]
+    ficha = (await api.pedir("POST", "/fichas", {"nome": "A", "itens": itens})).json()
+    treino = await api.iniciar(id_ficha=ficha["id_ficha"])
+    supino, _ = _entrada(treino)
+    assert (await _salvar_itens(api, treino, [{**supino, "grupo": None}])).status_code == 200
+    nova = (await api.client.get(f"/fichas/{ficha['id_ficha']}")).json()
+    assert [i["grupo"] for i in nova["itens"]] == [None]
+
+
+async def test_treino_livre_nao_tem_ficha_para_salvar(api, ex):
+    treino = await api.iniciar()
+    assert (await _salvar_itens(api, treino, [{"id_exercicio": ex["supino"]}])).status_code == 422
+    assert (await api.obter(treino))["itens"] == []
 
 
 async def test_exercicio_so_na_lista_do_treino_e_arquivado(api):

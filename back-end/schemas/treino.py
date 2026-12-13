@@ -66,6 +66,8 @@ class ItensTreinoIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     itens: list[ItemTreinoIn] = Field(max_length=MAXIMO_ITENS)
+    # False: a mudança vale só para este treino. True: vai também para a ficha.
+    salvar_na_ficha: bool = False
 
 
 class QuedaIn(BaseModel):

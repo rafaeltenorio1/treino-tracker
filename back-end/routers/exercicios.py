@@ -1,4 +1,5 @@
 import uuid
+from collections import defaultdict
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -13,11 +14,16 @@ from models.exercicio_musculo import ExercicioMusculo
 from models.item_ficha import ItemFicha
 from models.item_treino import ItemTreino
 from models.serie import Serie
+from models.sessao_treino import SessaoTreino
 from models.usuario import Usuario
 from schemas.exercicio import ExclusaoOut, ExercicioCreate, ExercicioOut, ExercicioUpdate
+from schemas.historico import ExercicioNoTreinoOut, MarcaOut
+from schemas.treino import SerieFeitaOut
 from utils.auth import get_usuario_atual
 from utils.busca import montar_busca
 from utils.csrf import verificar_csrf, verificar_origem
+from utils.historico import VOLUME, estimar_1rm, feitos_por
+from utils.recordes import CARGA_COMPARAVEL, CONTA_COMO_MARCA, VALOR, calcular_recordes
 
 router = APIRouter(
     prefix="/exercicios",
@@ -163,6 +169,67 @@ async def equivalentes(
         .limit(limit)
     )
     return (await db.scalars(consulta)).all()
+
+
+@router.get("/{id_exercicio}/historico", response_model=list[ExercicioNoTreinoOut])
+async def historico(
+    id_exercicio: uuid.UUID,
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    usuario: Usuario = Depends(get_usuario_atual),
+    db: AsyncSession = Depends(get_db),
+):
+    """A evolução no exercício, um item por treino finalizado, do mais novo para o mais antigo."""
+    exercicio = await _buscar_visivel(db, id_exercicio, usuario)
+    treinos = (
+        await db.scalars(
+            select(SessaoTreino)
+            .where(
+                feitos_por(usuario),
+                exists().where(
+                    Serie.id_sessao_treino == SessaoTreino.id_sessao_treino,
+                    Serie.id_exercicio == id_exercicio,
+                ),
+            )
+            .order_by(SessaoTreino.iniciada_em.desc(), SessaoTreino.id_sessao_treino)
+            .limit(limit)
+            .offset(offset)
+        )
+    ).all()
+    linhas = await db.execute(
+        select(Serie, VOLUME, CARGA_COMPARAVEL, VALOR, CONTA_COMO_MARCA)
+        .join(Exercicio, Exercicio.id_exercicio == Serie.id_exercicio)
+        .where(
+            Serie.id_exercicio == id_exercicio,
+            Serie.id_sessao_treino.in_([t.id_sessao_treino for t in treinos]),
+        )
+        .order_by(Serie.ordem)
+    )
+    por_treino = defaultdict(list)
+    for linha in linhas:
+        por_treino[linha[0].id_sessao_treino].append(linha)
+    recordes = await calcular_recordes(db, usuario.id_usuario, {id_exercicio})
+
+    saida = []
+    for treino in treinos:
+        feitas = por_treino[treino.id_sessao_treino]
+        marcas = [(carga, valor, serie) for serie, _, carga, valor, conta in feitas if conta]
+        melhor = max(marcas, key=lambda m: m[:2], default=None)
+        estimativas = [e for linha in feitas if (e := estimar_1rm(exercicio, linha[0])) is not None]
+        tipos = {tipo for linha in feitas for tipo in recordes.get(linha[0].id_serie, [])}
+        saida.append(
+            ExercicioNoTreinoOut(
+                id_sessao_treino=treino.id_sessao_treino,
+                nome_treino=treino.nome,
+                iniciada_em=treino.iniciada_em,
+                melhor_serie=MarcaOut.model_validate(melhor[2]) if melhor else None,
+                um_rm_estimado=max(estimativas, default=None),
+                volume=sum(linha[1] for linha in feitas),
+                recordes=sorted(tipos, key=lambda t: t.value),
+                series=[SerieFeitaOut.model_validate(linha[0]) for linha in feitas],
+            )
+        )
+    return saida
 
 
 @router.post("", status_code=201, response_model=ExercicioOut)

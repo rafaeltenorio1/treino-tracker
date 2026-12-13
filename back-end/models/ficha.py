@@ -8,7 +8,7 @@ from database import Base
 
 
 class Ficha(Base):
-    """Plano de treino (ex.: "Treino A"). Editar ou apagar uma ficha nunca altera
+    """Plano de treino (ex.: "Treino A"). Editar ou arquivar uma ficha nunca altera
     o histórico: as sessões guardam o próprio nome e as séries apontam para o exercício."""
 
     __tablename__ = "ficha"

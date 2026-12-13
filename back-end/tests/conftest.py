@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from testcontainers.community.postgres import PostgresContainer
 
-from apoio import ORIGEM_FRONT, CaixaDeSaida, cadastrar, criar_cliente, login
+from apoio import ORIGEM_FRONT, Api, CaixaDeSaida, cadastrar, criar_cliente, login, obter_csrf
 
 RAIZ_BACKEND = Path(__file__).resolve().parent.parent
 
@@ -118,3 +118,39 @@ async def logado(client):
     resposta = await login(client)
     assert resposta.status_code == 200, resposta.text
     return client
+
+
+# --- Treino ---
+
+
+@pytest.fixture
+async def ex(db):
+    """Ids de exercícios do catálogo, pelo apelido."""
+    from sqlalchemy import select
+
+    from models.exercicio import Exercicio
+
+    slugs = {
+        "supino": "supino-reto-barra",
+        "rosca": "rosca-direta-barra",
+        "barra": "barra-fixa-pronada",
+        "prancha": "prancha",
+        "assistida": "barra-fixa-assistida-maquina",
+    }
+    linhas = (await db.execute(select(Exercicio.slug, Exercicio.id_exercicio))).all()
+    por_slug = {slug: str(id_) for slug, id_ in linhas}
+    return {apelido: por_slug[slug] for apelido, slug in slugs.items()}
+
+
+@pytest.fixture
+async def api(logado):
+    return Api(logado, await obter_csrf(logado))
+
+
+@pytest.fixture
+async def outra():
+    """Outra pessoa, em outro navegador."""
+    async with criar_cliente() as c:
+        await cadastrar(c, email="bia@example.com", nome="Bia")
+        await login(c, email="bia@example.com")
+        yield Api(c, await obter_csrf(c))

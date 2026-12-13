@@ -72,6 +72,6 @@ class ExercicioUpdate(_MusculosValidados):
 
 
 class ExclusaoOut(BaseModel):
-    """O DELETE apaga o exercício nunca usado e arquiva o que está em uso."""
+    """O DELETE (de exercício e de ficha) apaga o que nunca foi usado e arquiva o que está em uso."""
 
     acao: str = Field(examples=["apagado", "arquivado"])

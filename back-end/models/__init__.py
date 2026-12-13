@@ -8,6 +8,7 @@ from .exercicio import Exercicio
 from .exercicio_musculo import ExercicioMusculo
 from .ficha import Ficha
 from .ficha_dia_semana import FichaDiaSemana
+from .programacao_ficha import ProgramacaoFicha
 from .item_ficha import ItemFicha
 from .serie_planejada import SeriePlanejada
 from .sessao_treino import SessaoTreino

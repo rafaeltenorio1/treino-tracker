@@ -214,11 +214,20 @@ async def test_apagar_ficha_mantem_os_treinos_feitos(logado, csrf, db, ex):
 
     resposta = await logado.delete(f"/fichas/{ficha['id_ficha']}", headers={"X-CSRF-Token": csrf})
 
-    assert resposta.status_code == 204
-    assert (await logado.get(f"/fichas/{ficha['id_ficha']}")).status_code == 404
+    # Ficha com treinos é arquivada: some da lista, mas o histórico continua ligado a ela.
+    assert resposta.json() == {"acao": "arquivado"}
+    assert (await logado.get("/fichas")).json() == []
+    assert (await logado.get(f"/fichas/{ficha['id_ficha']}")).json()["arquivada"] is True
     db.expire_all()
     restante = await db.get(SessaoTreino, id_sessao)
-    assert restante.id_ficha is None and restante.nome == "Treino A"
+    assert restante.id_ficha == uuid.UUID(ficha["id_ficha"])
+
+
+async def test_apaga_de_verdade_a_ficha_nunca_usada(logado, csrf, ex):
+    ficha = await _criada(logado, csrf, dias_semana=[1], itens=[_item(ex["supino"])])
+    resposta = await logado.delete(f"/fichas/{ficha['id_ficha']}", headers={"X-CSRF-Token": csrf})
+    assert resposta.json() == {"acao": "apagado"}
+    assert (await logado.get(f"/fichas/{ficha['id_ficha']}")).status_code == 404
 
 
 # --- Substituir itens (PUT) ---

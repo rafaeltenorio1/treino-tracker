@@ -75,3 +75,12 @@ class TipoRecorde(enum.Enum):
     CARGA = "carga"  # mais peso (ou menos ajuda) do que em qualquer série anterior
     REPETICOES = "repeticoes"  # mais repetições com um peso já usado
     DURACAO = "duracao"  # mais tempo com um peso já usado (exercícios de tempo)
+
+
+class SituacaoSemana(enum.Enum):
+    """Também só calculada, para a sequência (utils/historico.py)."""
+
+    CUMPRIDA = "cumprida"  # todas as fichas programadas foram feitas
+    NAO_CUMPRIDA = "nao_cumprida"
+    EM_ANDAMENTO = "em_andamento"  # a semana atual, ainda incompleta
+    SEM_PROGRAMACAO = "sem_programacao"  # férias: não soma nem quebra a sequência

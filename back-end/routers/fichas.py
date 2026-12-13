@@ -1,8 +1,8 @@
 import uuid
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from sqlalchemy import delete, func, select
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -10,11 +10,15 @@ from database import get_db
 from models.ficha import Ficha
 from models.ficha_dia_semana import FichaDiaSemana
 from models.item_ficha import ItemFicha
+from models.programacao_ficha import ProgramacaoFicha
+from models.sessao_treino import SessaoTreino
 from models.usuario import Usuario
+from schemas.exercicio import ExclusaoOut
 from schemas.ficha import FichaCreate, FichaOut, FichaResumoOut, FichaUpdate, ItensFichaIn
 from utils.auth import get_usuario_atual
 from utils.csrf import verificar_csrf, verificar_origem
 from utils.itens_ficha import aplicar_itens
+from utils.programacao import registrar_programacao, semana_atual
 
 router = APIRouter(
     prefix="/fichas",
@@ -139,6 +143,8 @@ async def criar(
     )
     db.add(ficha)
     await aplicar_itens(db, ficha, dados.itens, usuario)
+    await db.flush()
+    await registrar_programacao(db, ficha, usuario.fuso)
     await db.commit()
     return await _buscar(db, ficha.id_ficha, usuario)
 
@@ -160,6 +166,7 @@ async def editar(
         _definir_dias(ficha, alteracoes["dias_semana"])
     if "arquivada" in alteracoes:
         ficha.arquivada_em = datetime.now(timezone.utc) if alteracoes["arquivada"] else None
+    await registrar_programacao(db, ficha, usuario.fuso)
 
     await db.commit()
     return await _buscar(db, ficha.id_ficha, usuario)
@@ -180,18 +187,32 @@ async def substituir_itens(
     return await _buscar(db, ficha.id_ficha, usuario)
 
 
-@router.delete("/{id_ficha}", status_code=204)
+@router.delete("/{id_ficha}", response_model=ExclusaoOut)
 async def excluir(
     id_ficha: uuid.UUID,
     usuario: Usuario = Depends(get_usuario_atual),
     db: AsyncSession = Depends(get_db),
 ):
-    """Apaga a ficha (itens, metas e dias em cascata). Os treinos feitos com ela ficam
-    no histórico: a sessão guarda o nome e perde só o vínculo (ON DELETE SET NULL)."""
-    resultado = await db.execute(
-        delete(Ficha).where(Ficha.id_ficha == id_ficha, Ficha.id_usuario == usuario.id_usuario)
+    """Apaga a ficha nunca usada (itens, metas e dias em cascata); arquiva a que tem treinos
+    ou já valeu em semanas passadas, porque a sequência depende dela."""
+    # Com a ficha travada, um treino sendo iniciado com ela agora termina antes ou espera.
+    ficha = await _buscar(db, id_ficha, usuario, para_alterar=True)
+    segunda = await semana_atual(db, usuario.fuso)
+    em_uso = await db.scalar(
+        select(
+            exists().where(SessaoTreino.id_ficha == ficha.id_ficha)
+            | exists().where(
+                ProgramacaoFicha.id_ficha == ficha.id_ficha, ProgramacaoFicha.desde < segunda
+            )
+        )
     )
-    if resultado.rowcount == 0:
-        raise NAO_ENCONTRADA
-    await db.commit()
-    return Response(status_code=204)
+    if not em_uso:
+        await db.delete(ficha)
+        await db.commit()
+        return ExclusaoOut(acao="apagado")
+
+    if not ficha.arquivada:
+        ficha.arquivada_em = datetime.now(timezone.utc)
+        await registrar_programacao(db, ficha, usuario.fuso)
+        await db.commit()
+    return ExclusaoOut(acao="arquivado")

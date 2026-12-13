@@ -82,6 +82,46 @@ async def envelhecer_tokens(db, minutos):
     await db.commit()
 
 
+# --- Treino ---
+
+
+class Api:
+    """Atalhos para as rotas, com o CSRF."""
+
+    def __init__(self, client, csrf):
+        self.client = client
+        self.headers = {"X-CSRF-Token": csrf}
+
+    async def pedir(self, metodo, caminho, corpo=None):
+        return await self.client.request(metodo, caminho, json=corpo, headers=self.headers)
+
+    async def ficha(self, *exercicios, nome="Treino A", series=None):
+        itens = [{"id_exercicio": e, "series": series or [{"repeticoes": 10}] * 2} for e in exercicios]
+        r = await self.pedir("POST", "/fichas", {"nome": nome, "itens": itens})
+        assert r.status_code == 201, r.text
+        return r.json()
+
+    async def iniciar(self, **dados):
+        r = await self.pedir("POST", "/treinos", dados)
+        assert r.status_code == 201, r.text
+        return r.json()
+
+    async def serie(self, treino, id_exercicio, **dados):
+        corpo = {"id_exercicio": id_exercicio, "carga": "60", "repeticoes": 10, **dados}
+        return await self.pedir("POST", f"/treinos/{treino['id_sessao_treino']}/series", corpo)
+
+    async def obter(self, treino):
+        r = await self.client.get(f"/treinos/{treino['id_sessao_treino']}")
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    async def editar(self, treino, **dados):
+        return await self.pedir("PATCH", f"/treinos/{treino['id_sessao_treino']}", dados)
+
+    async def itens(self, treino, itens):
+        return await self.pedir("PUT", f"/treinos/{treino['id_sessao_treino']}/itens", {"itens": itens})
+
+
 # --- SMTP falso: captura os e-mails em vez de enviar ---
 
 

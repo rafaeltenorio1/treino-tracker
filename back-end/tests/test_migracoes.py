@@ -28,3 +28,31 @@ def test_ultima_migracao_desce_e_sobe():
     command.downgrade(cfg, "-1")
     command.upgrade(cfg, "head")
     command.check(cfg)
+
+
+async def test_migracao_programa_as_fichas_que_ja_existiam(api, db):
+    """Desce até antes da tabela programacao_ficha e sobe de novo, com fichas no banco."""
+    import asyncio
+
+    from alembic import command
+    from sqlalchemy import select
+
+    from models.programacao_ficha import ProgramacaoFicha
+
+    for corpo in (
+        {"nome": "A", "dias_semana": [1, 4]},
+        {"nome": "Sem dia"},
+        {"nome": "Arquivada", "dias_semana": [2]},
+    ):
+        ficha = (await api.pedir("POST", "/fichas", corpo)).json()
+    await api.pedir("PATCH", f"/fichas/{ficha['id_ficha']}", {"arquivada": True})
+    consulta = select(ProgramacaoFicha.id_ficha, ProgramacaoFicha.vezes, ProgramacaoFicha.desde, ProgramacaoFicha.ate)
+    antes = (await db.execute(consulta)).all()
+    await db.commit()  # solta a tabela para a migração poder apagá-la
+
+    cfg = _config()
+    await asyncio.to_thread(command.downgrade, cfg, "c340e5a07494")
+    await asyncio.to_thread(command.upgrade, cfg, "head")
+
+    assert len(antes) == 1
+    assert (await db.execute(consulta)).all() == antes

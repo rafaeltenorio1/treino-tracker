@@ -17,7 +17,8 @@ class SessaoTreino(Base):
     id_usuario: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("usuario.id_usuario", ondelete="CASCADE")
     )
-    # Opcional (treino livre). Se a ficha for apagada, o histórico fica e o vínculo some.
+    # Opcional (treino livre). Ficha com treinos é arquivada, não apagada (routers/fichas.py);
+    # o SET NULL é só a garantia do banco de que o histórico nunca some com ela.
     id_ficha: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("ficha.id_ficha", ondelete="SET NULL")
     )

@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import delete, func, select, tuple_
@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from database import get_db
+from models.exercicio import Exercicio
 from models.ficha import Ficha
 from models.item_ficha import ItemFicha
 from models.item_treino import ItemTreino
@@ -18,6 +19,7 @@ from models.serie_queda import SerieQueda
 from models.sessao_treino import SessaoTreino
 from models.usuario import Usuario
 from schemas.ficha import MAXIMO_ITENS, TIPOS_COM_EXTRAS
+from schemas.historico import TreinoResumoOut
 from schemas.treino import (
     ItensTreinoIn,
     QuedaIn,
@@ -32,8 +34,10 @@ from schemas.treino import (
 )
 from utils.auth import get_usuario_atual
 from utils.csrf import verificar_csrf, verificar_origem
+from utils.historico import VOLUME, feitos_por, no_periodo
 from utils.itens_ficha import exercicios_visiveis
 from utils.recordes import calcular_recordes
+from utils.salvar_na_ficha import fotografar, salvar_na_ficha
 from utils.treinos import (
     abandonado,
     aplicar_itens_treino,
@@ -205,6 +209,46 @@ async def iniciar(
     return await _montar_por_id(db, id_usuario, id_treino)
 
 
+@router.get("", response_model=list[TreinoResumoOut])
+async def listar(
+    inicio: date | None = Query(default=None, description="Dia do treino, no fuso da pessoa."),
+    fim: date | None = Query(default=None),
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    usuario: Usuario = Depends(get_usuario_atual),
+    db: AsyncSession = Depends(get_db),
+):
+    """Os treinos finalizados, do mais novo para o mais antigo. Os vazios ficam de fora."""
+    consulta = (
+        select(
+            SessaoTreino,
+            func.count(Serie.id_exercicio.distinct()),
+            func.count(Serie.id_serie),
+            func.sum(VOLUME),
+        )
+        .join(Serie, Serie.id_sessao_treino == SessaoTreino.id_sessao_treino)
+        .join(Exercicio, Exercicio.id_exercicio == Serie.id_exercicio)
+        .where(feitos_por(usuario), no_periodo(usuario, inicio, fim))
+        .group_by(SessaoTreino.id_sessao_treino)
+        .order_by(SessaoTreino.iniciada_em.desc(), SessaoTreino.id_sessao_treino)
+        .limit(limit)
+        .offset(offset)
+    )
+    return [
+        TreinoResumoOut(
+            id_sessao_treino=treino.id_sessao_treino,
+            id_ficha=treino.id_ficha,
+            nome=treino.nome,
+            iniciada_em=treino.iniciada_em,
+            finalizada_em=treino.finalizada_em,
+            quantidade_exercicios=exercicios,
+            quantidade_series=series,
+            volume=volume,
+        )
+        for treino, exercicios, series, volume in (await db.execute(consulta)).all()
+    ]
+
+
 # Antes de /{id_sessao_treino}: senão estes caminhos seriam lidos como um id.
 @router.get("/em-andamento", response_model=TreinoOut | None)
 async def em_andamento(
@@ -343,10 +387,13 @@ async def substituir_itens(
     usuario: Usuario = Depends(get_usuario_atual),
     db: AsyncSession = Depends(get_db),
 ):
-    """Reordena, substitui, acrescenta ou tira exercícios só deste treino. A ficha não muda e
-    as séries já feitas continuam, mesmo as de um exercício que saiu da lista."""
+    """Reordena, substitui, acrescenta ou tira exercícios deste treino. A ficha só muda com
+    `salvar_na_ficha`, e as séries já feitas continuam, mesmo as de um exercício que saiu."""
     treino = await _travar(db, id_sessao_treino, usuario.id_usuario, selectinload(SessaoTreino.itens))
+    antes = fotografar(treino)
     await aplicar_itens_treino(db, treino, dados.itens, usuario.id_usuario)
+    if dados.salvar_na_ficha:
+        await salvar_na_ficha(db, treino, antes)
     await db.commit()
     return await _montar_por_id(db, usuario.id_usuario, id_sessao_treino)
 
