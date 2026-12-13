@@ -7,6 +7,7 @@ from .log_solicitacao import LogSolicitacao
 from .exercicio import Exercicio
 from .exercicio_musculo import ExercicioMusculo
 from .ficha import Ficha
+from .compartilhamento import Compartilhamento
 from .ficha_dia_semana import FichaDiaSemana
 from .programacao_ficha import ProgramacaoFicha
 from .item_ficha import ItemFicha
