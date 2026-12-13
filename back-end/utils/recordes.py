@@ -1,0 +1,72 @@
+"""Recordes, calculados a partir das séries feitas (não ficam guardados).
+
+Uma série é recorde quando, comparada com as anteriores do mesmo exercício:
+- tem mais carga do que todas (CARGA); ou
+- repete um peso já usado e supera as repetições (ou a duração) de tudo o que já foi
+  feito com esse peso ou mais. Quem já fez 80×10 não bate recorde com 75×9.
+
+A primeira série de um exercício não é recorde: não havia marca para superar. Aquecimento e
+séries sem nenhuma repetição não contam. Sem carga vale como zero, então barra fixa com
+10 kg extras supera a barra fixa só com o peso do corpo. Em drop-set e rest-pause vale a
+primeira parte da série; as quedas ficam de fora.
+"""
+
+import uuid
+from collections import defaultdict
+from decimal import Decimal
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from models.enums import TipoRecorde, TipoSerie
+from models.serie import Serie
+from models.sessao_treino import SessaoTreino
+
+
+def _classificar(
+    carga: Decimal, valor: int, tempo: bool, melhores: dict[Decimal, int]
+) -> list[TipoRecorde]:
+    """`melhores`: para cada carga já usada, o máximo de repetições (ou de segundos)."""
+    if not melhores:
+        return []
+    if carga > max(melhores):
+        return [TipoRecorde.CARGA]
+    if carga in melhores and valor > max(v for c, v in melhores.items() if c >= carga):
+        return [TipoRecorde.DURACAO if tempo else TipoRecorde.REPETICOES]
+    return []
+
+
+async def calcular_recordes(
+    db: AsyncSession, id_usuario: uuid.UUID, ids_exercicios: set[uuid.UUID]
+) -> dict[uuid.UUID, list[TipoRecorde]]:
+    """Percorre as séries da pessoa nesses exercícios, da mais antiga para a mais nova, e
+    devolve as que foram recorde quando feitas. Corrigir ou apagar uma série se reflete
+    sozinho na consulta seguinte: não há nada guardado para atualizar."""
+    valor = func.coalesce(Serie.repeticoes, Serie.duracao_s)
+    consulta = (
+        select(
+            Serie.id_serie,
+            Serie.id_exercicio,
+            func.coalesce(Serie.carga, 0),
+            valor,
+            Serie.duracao_s.is_not(None),
+        )
+        .join(SessaoTreino, SessaoTreino.id_sessao_treino == Serie.id_sessao_treino)
+        .where(
+            SessaoTreino.id_usuario == id_usuario,
+            Serie.id_exercicio.in_(ids_exercicios),
+            Serie.tipo != TipoSerie.AQUECIMENTO,
+            valor > 0,
+        )
+        # `ordem` desempata séries do mesmo treino com o mesmo horário.
+        .order_by(Serie.concluida_em, Serie.ordem, Serie.id_serie)
+    )
+
+    recordes: dict[uuid.UUID, list[TipoRecorde]] = {}
+    melhores: dict[uuid.UUID, dict[Decimal, int]] = defaultdict(dict)
+    for id_serie, id_exercicio, carga, feito, tempo in (await db.execute(consulta)).all():
+        do_exercicio = melhores[id_exercicio]
+        if tipos := _classificar(carga, feito, tempo, do_exercicio):
+            recordes[id_serie] = tipos
+        do_exercicio[carga] = max(feito, do_exercicio.get(carga, 0))
+    return recordes

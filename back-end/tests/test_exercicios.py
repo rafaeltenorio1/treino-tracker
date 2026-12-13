@@ -1,5 +1,6 @@
 """Rotas de exercícios: catálogo (busca e filtros) e exercícios personalizados."""
 
+import uuid
 from datetime import datetime, timezone
 
 import pytest
@@ -413,6 +414,31 @@ async def test_excluir_exige_csrf(logado, csrf):
     criado = await _criado(logado, csrf)
     resposta = await logado.delete(f"/exercicios/{criado['id_exercicio']}")
     assert resposta.status_code == 403
+
+
+# --- Equivalentes ---
+
+
+async def test_equivalentes_tem_o_mesmo_tipo_e_musculo_principal(logado, csrf):
+    (supino,) = (await logado.get("/exercicios", params={"busca": "supino reto com barra", "limit": 1})).json()
+    resposta = await logado.get(f"/exercicios/{supino['id_exercicio']}/equivalentes", params={"limit": 100})
+    assert resposta.status_code == 200, resposta.text
+    opcoes = resposta.json()
+
+    assert opcoes
+    assert supino["id_exercicio"] not in [o["id_exercicio"] for o in opcoes]
+    principais = {m["musculo"] for m in supino["musculos"] if m["principal"]}
+    for opcao in opcoes:
+        assert opcao["tipo"] == supino["tipo"]
+        assert principais & {m["musculo"] for m in opcao["musculos"] if m["principal"]}
+    # Os que têm mais músculos em comum vêm primeiro.
+    todos = {m["musculo"] for m in supino["musculos"]}
+    em_comum = [len(todos & {m["musculo"] for m in o["musculos"]}) for o in opcoes]
+    assert em_comum[0] == max(em_comum)
+
+
+async def test_equivalentes_de_exercicio_inexistente(logado):
+    assert (await logado.get(f"/exercicios/{uuid.uuid4()}/equivalentes")).status_code == 404
 
 
 async def test_exercicio_que_passou_a_ser_usado_durante_a_exclusao_e_arquivado(logado, csrf, monkeypatch):

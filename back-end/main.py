@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from database import get_db
-from routers import auth, exercicios, fichas
+from routers import auth, exercicios, fichas, treinos
 from utils.cabecalhos import CabecalhosDeSeguranca
 from utils.config import settings
 from utils.email import aguardar_envios
@@ -51,6 +51,7 @@ def criar_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(exercicios.router)
     app.include_router(fichas.router)
+    app.include_router(treinos.router)
 
     # O último middleware adicionado é o mais externo: o ProxyHeaders corrige o IP
     # antes de tudo, e os cabeçalhos de segurança cobrem também as respostas do CORS.

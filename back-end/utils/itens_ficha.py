@@ -63,6 +63,23 @@ def _aplicar_series(item: ItemFicha, dados: list[SeriePlanejadaIn], tipo: TipoEx
     item.series = novas
 
 
+def validar_grupos(grupos: list[int | None]) -> None:
+    tamanhos = Counter(g for g in grupos if g is not None)
+    if any(qtd < 2 for qtd in tamanhos.values()):
+        raise HTTPException(status_code=422, detail="Um bi-set precisa de pelo menos dois exercícios.")
+
+
+async def exercicios_visiveis(
+    db: AsyncSession, ids: set[uuid.UUID], id_usuario: uuid.UUID
+) -> dict[uuid.UUID, Exercicio]:
+    """Dos ids pedidos, só os que a pessoa enxerga: o catálogo e os próprios."""
+    consulta = select(Exercicio).where(
+        Exercicio.id_exercicio.in_(ids),
+        or_(Exercicio.id_usuario.is_(None), Exercicio.id_usuario == id_usuario),
+    )
+    return {e.id_exercicio: e for e in await db.scalars(consulta)}
+
+
 async def aplicar_itens(db: AsyncSession, ficha: Ficha, dados: list[ItemFichaIn], usuario: Usuario) -> None:
     """Valida e aplica a lista na ficha, que precisa vir com itens e séries carregados.
     Não faz commit: se um item for recusado no meio do caminho, a exceção interrompe a
@@ -71,21 +88,9 @@ async def aplicar_itens(db: AsyncSession, ficha: Ficha, dados: list[ItemFichaIn]
     if len(ids_itens) != len(set(ids_itens)):
         raise HTTPException(status_code=422, detail="O mesmo item aparece duas vezes na lista.")
 
-    tamanhos = Counter(d.grupo for d in dados if d.grupo is not None)
-    if any(qtd < 2 for qtd in tamanhos.values()):
-        raise HTTPException(status_code=422, detail="Um bi-set precisa de pelo menos dois exercícios.")
+    validar_grupos([d.grupo for d in dados])
 
-    # Só exercícios que a pessoa enxerga: o catálogo e os próprios.
-    ids_exercicios = {d.id_exercicio for d in dados}
-    exercicios: dict[uuid.UUID, Exercicio] = {
-        e.id_exercicio: e
-        for e in await db.scalars(
-            select(Exercicio).where(
-                Exercicio.id_exercicio.in_(ids_exercicios),
-                or_(Exercicio.id_usuario.is_(None), Exercicio.id_usuario == usuario.id_usuario),
-            )
-        )
-    }
+    exercicios = await exercicios_visiveis(db, {d.id_exercicio for d in dados}, usuario.id_usuario)
 
     atuais = {i.id_item_ficha: i for i in ficha.itens}
     novos = []

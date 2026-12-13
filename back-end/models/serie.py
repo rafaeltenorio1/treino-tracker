@@ -11,7 +11,7 @@ from sqlalchemy import (
     SmallInteger,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 from models.enums import TipoSerie
@@ -41,6 +41,8 @@ class Serie(Base):
     # Posição na sessão; a ordem dos exercícios no treino sai daqui.
     ordem: Mapped[int] = mapped_column()
     tipo: Mapped[TipoSerie] = mapped_column(default=TipoSerie.NORMAL, server_default="NORMAL")
+    # Em drop-set e rest-pause, carga e repetições são as da primeira parte (o resto fica
+    # em serie_queda).
     # Em kg, com centavos de quilo (anilhas de 1,25 kg). Opcional em peso corporal e tempo.
     carga: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
     repeticoes: Mapped[int | None] = mapped_column(SmallInteger)
@@ -50,6 +52,15 @@ class Serie(Base):
     atualizado_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+    # Só no ORM. Quedas: poucas e sempre exibidas, carregam junto (selectin).
+    quedas: Mapped[list["SerieQueda"]] = relationship(  # noqa: F821
+        lazy="selectin",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="SerieQueda.ordem",
+    )
+    exercicio: Mapped["Exercicio"] = relationship(lazy="raise")  # noqa: F821
 
     __table_args__ = (
         CheckConstraint("carga IS NULL OR carga >= 0", name="check_serie_carga"),
@@ -65,3 +76,7 @@ class Serie(Base):
         Index("idx_serie_exercicio_concluida", "id_exercicio", "concluida_em"),
         Index("idx_serie_id_serie_planejada", "id_serie_planejada"),
     )
+
+    @property
+    def nome_exercicio(self) -> str:
+        return self.exercicio.nome

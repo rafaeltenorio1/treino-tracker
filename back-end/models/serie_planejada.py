@@ -26,7 +26,8 @@ class SeriePlanejada(Base):
     repeticoes_max: Mapped[int | None] = mapped_column(SmallInteger)
     # Só em exercícios de tempo (prancha, esteira), no lugar das repetições.
     duracao_s: Mapped[int | None] = mapped_column()
-    # Quedas (drop-set) ou pausas (rest-pause). Só instrução: a pessoa marca uma série.
+    # Quantas quedas (drop-set) ou pausas (rest-pause) fazer. É a meta; o que foi feito em
+    # cada uma fica em serie_queda.
     extras: Mapped[int | None] = mapped_column(SmallInteger)
     atualizado_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

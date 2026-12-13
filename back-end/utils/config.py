@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     SOLICITACOES_RETENCAO_DIAS: int = 30
     CADASTRO_NAO_VERIFICADO_DIAS: int = 7
 
+    # Treino sem nenhuma série nova por este tempo é fechado sozinho, com o horário da última.
+    TREINO_ABANDONADO_HORAS: int = 6
+
     # Links enviados por e-mail
     TOKEN_VERIFICACAO_HORAS: int = 24
     TOKEN_REDEFINIR_SENHA_MIN: int = 30

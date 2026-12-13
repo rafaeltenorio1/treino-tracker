@@ -63,14 +63,15 @@ class Musculo(enum.Enum):
 class TipoSerie(enum.Enum):
     NORMAL = "normal"
     AQUECIMENTO = "aquecimento"  # não conta para recordes
-    DROPSET = "dropset"  # uma série só; as quedas são instrução (serie_planejada.extras)
+    DROPSET = "dropset"  # uma série só; as quedas feitas ficam em serie_queda
     ATE_FALHA = "ate_falha"  # meta de repetições opcional
-    REST_PAUSE = "rest_pause"  # uma série só; as pausas são instrução (serie_planejada.extras)
+    REST_PAUSE = "rest_pause"  # uma série só; os blocos após cada pausa ficam em serie_queda
 
 
 class TipoRecorde(enum.Enum):
-    CARGA_MAXIMA = "carga_maxima"
-    UM_RM_ESTIMADO = "um_rm_estimado"  # fórmula de Epley: carga × (1 + repetições / 30)
-    VOLUME_SERIE = "volume_serie"  # carga × repetições numa série
-    REPETICOES_MAXIMAS = "repeticoes_maximas"
-    DURACAO_MAXIMA = "duracao_maxima"
+    """O que a série superou. Não fica no banco: é calculado a partir das séries
+    (utils/recordes.py)."""
+
+    CARGA = "carga"  # mais peso do que em qualquer série anterior
+    REPETICOES = "repeticoes"  # mais repetições com um peso já usado
+    DURACAO = "duracao"  # mais tempo com um peso já usado (exercícios de tempo)

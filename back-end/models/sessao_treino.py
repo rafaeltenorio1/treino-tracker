@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, func, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
 
@@ -29,6 +29,17 @@ class SessaoTreino(Base):
     observacao: Mapped[str | None] = mapped_column(String(1000))
     atualizado_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+    # Só no ORM, carregados quando a consulta pede (ver Ficha.itens).
+    itens: Mapped[list["ItemTreino"]] = relationship(  # noqa: F821
+        lazy="raise",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="ItemTreino.ordem",
+    )
+    series: Mapped[list["Serie"]] = relationship(  # noqa: F821
+        lazy="raise", passive_deletes=True, order_by="Serie.ordem"
     )
 
     __table_args__ = (

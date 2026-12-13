@@ -475,49 +475,43 @@ async def test_apagar_meta_da_ficha_mantem_a_serie_feita(db, sessao, exercicio, 
     assert restante.id_serie_planejada is None
 
 
-# --- Recorde pessoal ---
+# --- Quedas (drop-set e rest-pause) ---
 
 
-def _recorde(usuario, exercicio, serie, **campos):
-    from models.enums import TipoRecorde
-    from models.recorde_pessoal import RecordePessoal
-
-    padrao = {"tipo": TipoRecorde.CARGA_MAXIMA, "valor": Decimal("100"), "alcancado_em": AGORA}
-    return RecordePessoal(
-        id_usuario=usuario.id_usuario,
-        id_exercicio=exercicio.id_exercicio,
-        id_serie=serie.id_serie,
-        **{**padrao, **campos},
-    )
-
-
-async def test_um_recorde_por_usuario_exercicio_e_tipo(db, usuario, sessao, exercicio):
-    from models.enums import TipoRecorde
+@pytest.mark.parametrize("campos", [{"carga": Decimal("-1")}, {"repeticoes": -1}, {"repeticoes": None}])
+async def test_quedas_invalidas_sao_recusadas(db, sessao, exercicio, campos):
+    from models.serie_queda import SerieQueda
 
     serie = await _salvar(db, _serie(sessao, exercicio))
-    await _salvar(
-        db,
-        _recorde(usuario, exercicio, serie),
-        _recorde(usuario, exercicio, serie, tipo=TipoRecorde.VOLUME_SERIE),
-    )
-    await _recusado(db, _recorde(usuario, exercicio, serie, valor=Decimal("110")))
+    padrao = {"ordem": 1, "carga": Decimal("10"), "repeticoes": 8}
+    await _recusado(db, SerieQueda(id_serie=serie.id_serie, **{**padrao, **campos}))
 
 
-async def test_recorde_com_valor_zero_e_recusado(db, usuario, sessao, exercicio):
-    serie = await _salvar(db, _serie(sessao, exercicio))
-    await _recusado(db, _recorde(usuario, exercicio, serie, valor=Decimal("0")))
+# --- Lista de exercícios do treino ---
 
 
-async def test_apagar_serie_apaga_o_recorde_dela(db, usuario, sessao, exercicio):
-    from models.recorde_pessoal import RecordePessoal
-    from models.serie import Serie
+async def test_apagar_o_item_da_ficha_mantem_o_do_treino(db, sessao, item):
+    from models.item_ficha import ItemFicha
+    from models.item_treino import ItemTreino
 
-    serie = await _salvar(db, _serie(sessao, exercicio))
-    await _salvar(db, _recorde(usuario, exercicio, serie))
-    await db.execute(delete(Serie))
+    do_treino = await _salvar(db, _item_treino(sessao, item))
+    id_ = do_treino.id_item_treino
+    await db.execute(delete(ItemFicha))
     await db.commit()
 
-    assert await _contar(db, RecordePessoal) == 0
+    db.expire_all()
+    assert (await db.get(ItemTreino, id_)).id_item_ficha is None
+
+
+def _item_treino(sessao, item):
+    from models.item_treino import ItemTreino
+
+    return ItemTreino(
+        id_sessao_treino=sessao.id_sessao_treino,
+        id_exercicio=item.id_exercicio,
+        id_item_ficha=item.id_item_ficha,
+        ordem=1,
+    )
 
 
 # --- Exclusão da conta ---
@@ -530,24 +524,31 @@ async def test_excluir_usuario_apaga_todo_o_treino_e_mantem_o_catalogo(db, usuar
     from models.exercicio import Exercicio
     from models.ficha import Ficha
     from models.item_ficha import ItemFicha
-    from models.recorde_pessoal import RecordePessoal
+    from models.item_treino import ItemTreino
     from models.serie import Serie
+    from models.serie_queda import SerieQueda
     from models.sessao_treino import SessaoTreino
     from models.usuario import Usuario
 
     proprio = await _salvar(
         db, Exercicio(id_usuario=usuario.id_usuario, nome="Meu", tipo=TipoExercicio.CARGA_REPETICOES)
     )
-    await _salvar(db, ItemFicha(id_ficha=ficha.id_ficha, id_exercicio=proprio.id_exercicio, ordem=2))
-    serie_propria = await _salvar(db, _serie(sessao, proprio))
-    serie_global = await _salvar(db, _serie(sessao, exercicio, ordem=2))
-    await _salvar(db, _recorde(usuario, proprio, serie_propria), _recorde(usuario, exercicio, serie_global))
+    item_proprio = await _salvar(
+        db, ItemFicha(id_ficha=ficha.id_ficha, id_exercicio=proprio.id_exercicio, ordem=2)
+    )
+    serie = await _salvar(db, _serie(sessao, proprio))
+    await _salvar(
+        db,
+        _serie(sessao, exercicio, ordem=2),
+        _item_treino(sessao, item_proprio),
+        SerieQueda(id_serie=serie.id_serie, ordem=1, carga=Decimal("10"), repeticoes=8),
+    )
 
     id_usuario, id_global = usuario.id_usuario, exercicio.id_exercicio
     await db.execute(delete(Usuario).where(Usuario.id_usuario == id_usuario))
     await db.commit()
 
-    for model in (Ficha, ItemFicha, SessaoTreino, Serie, RecordePessoal):
+    for model in (Ficha, ItemFicha, SessaoTreino, ItemTreino, Serie, SerieQueda):
         assert await _contar(db, model) == 0, model.__name__
     assert await _contar(db, Exercicio, Exercicio.id_usuario.is_not(None)) == 0
     # O exercício global continua no catálogo.

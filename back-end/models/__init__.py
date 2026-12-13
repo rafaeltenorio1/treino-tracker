@@ -11,5 +11,6 @@ from .ficha_dia_semana import FichaDiaSemana
 from .item_ficha import ItemFicha
 from .serie_planejada import SeriePlanejada
 from .sessao_treino import SessaoTreino
+from .item_treino import ItemTreino
 from .serie import Serie
-from .recorde_pessoal import RecordePessoal
+from .serie_queda import SerieQueda

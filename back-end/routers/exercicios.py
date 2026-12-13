@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import delete, exists, or_, select
+from sqlalchemy import delete, exists, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -11,6 +11,7 @@ from models.enums import Equipamento, Musculo, TipoExercicio
 from models.exercicio import Exercicio
 from models.exercicio_musculo import ExercicioMusculo
 from models.item_ficha import ItemFicha
+from models.item_treino import ItemTreino
 from models.serie import Serie
 from models.usuario import Usuario
 from schemas.exercicio import ExclusaoOut, ExercicioCreate, ExercicioOut, ExercicioUpdate
@@ -62,6 +63,7 @@ async def _em_uso(db: AsyncSession, id_exercicio: uuid.UUID) -> bool:
     return await db.scalar(
         select(
             exists().where(ItemFicha.id_exercicio == id_exercicio)
+            | exists().where(ItemTreino.id_exercicio == id_exercicio)
             | exists().where(Serie.id_exercicio == id_exercicio)
         )
     )
@@ -118,6 +120,49 @@ async def obter(
 ):
     # Arquivados continuam acessíveis por id: o histórico de treino aponta para eles.
     return await _buscar_visivel(db, id_exercicio, usuario)
+
+
+@router.get("/{id_exercicio}/equivalentes", response_model=list[ExercicioOut])
+async def equivalentes(
+    id_exercicio: uuid.UUID,
+    limit: int = Query(default=20, ge=1, le=100),
+    usuario: Usuario = Depends(get_usuario_atual),
+    db: AsyncSession = Depends(get_db),
+):
+    """Opções para substituir o exercício no treino do dia: mesmo tipo de registro (as metas
+    continuam valendo) e ao menos um músculo principal em comum. Os mais parecidos primeiro."""
+    exercicio = await _buscar_visivel(db, id_exercicio, usuario)
+    principais = [m.musculo for m in exercicio.musculos if m.principal]
+    todos = [m.musculo for m in exercicio.musculos]
+
+    em_comum = (
+        select(
+            ExercicioMusculo.id_exercicio,
+            func.count()
+            .filter(ExercicioMusculo.principal.is_(True), ExercicioMusculo.musculo.in_(principais))
+            .label("principais"),
+            func.count().label("total"),
+        )
+        .where(ExercicioMusculo.musculo.in_(todos))
+        .group_by(ExercicioMusculo.id_exercicio)
+        .subquery()
+    )
+    consulta = (
+        select(Exercicio)
+        .join(em_comum, em_comum.c.id_exercicio == Exercicio.id_exercicio)
+        .where(
+            _visivel(usuario),
+            Exercicio.arquivado_em.is_(None),
+            Exercicio.tipo == exercicio.tipo,
+            Exercicio.id_exercicio != exercicio.id_exercicio,
+            em_comum.c.principais > 0,
+        )
+        .order_by(
+            em_comum.c.principais.desc(), em_comum.c.total.desc(), Exercicio.nome, Exercicio.id_exercicio
+        )
+        .limit(limit)
+    )
+    return (await db.scalars(consulta)).all()
 
 
 @router.post("", status_code=201, response_model=ExercicioOut)

@@ -14,6 +14,7 @@ from models.token_email import TokenEmail
 from models.usuario import Usuario
 from utils.auth import inatividade_maxima
 from utils.config import settings
+from utils.treinos import fechar_abandonados
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,7 @@ class ResultadoLimpeza(NamedTuple):
     tokens: int
     contas_nao_verificadas: int
     solicitacoes: int
+    treinos_fechados: int
 
 
 async def limpar_dados_vencidos(db: AsyncSession, agora: datetime) -> ResultadoLimpeza:
@@ -49,10 +51,16 @@ async def limpar_dados_vencidos(db: AsyncSession, agora: datetime) -> ResultadoL
             LogSolicitacao.ocorrida_em < agora - timedelta(days=settings.SOLICITACOES_RETENCAO_DIAS)
         )
     )
+    treinos = await fechar_abandonados(db, agora)
     await db.commit()
 
     return ResultadoLimpeza(
-        sessoes.rowcount, tentativas.rowcount, tokens.rowcount, contas.rowcount, solicitacoes.rowcount
+        sessoes.rowcount,
+        tentativas.rowcount,
+        tokens.rowcount,
+        contas.rowcount,
+        solicitacoes.rowcount,
+        treinos,
     )
 
 
