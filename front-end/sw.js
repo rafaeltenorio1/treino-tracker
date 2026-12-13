@@ -1,6 +1,6 @@
 // Guarda só os arquivos do app, nunca respostas da API: dados da pessoa ficam no IndexedDB (js/banco.js).
 // tests/test_front_arquivos.py confere a lista e a versão, e diz o que colocar aqui.
-const VERSAO = "7758ceddfab4";
+const VERSAO = "31669e9189b8";
 const ARQUIVOS = [
   "/",
   "/css/app.css",
@@ -8,6 +8,7 @@ const ARQUIVOS = [
   "/css/base.css",
   "/css/figuras.css",
   "/css/tokens.css",
+  "/css/treino.css",
   "/fontes/red-hat-display-800.woff2",
   "/fontes/red-hat-text.woff2",
   "/img/icones.svg",
@@ -20,10 +21,18 @@ const ARQUIVOS = [
   "/js/app.js",
   "/js/avisos.js",
   "/js/banco.js",
+  "/js/componentes/arrastar.js",
+  "/js/componentes/corpo.js",
+  "/js/componentes/figura.js",
+  "/js/componentes/folha.js",
+  "/js/componentes/menu.js",
+  "/js/componentes/roda.js",
+  "/js/componentes/rodape.js",
   "/js/config.js",
   "/js/dev.js",
   "/js/dom.js",
   "/js/figuras.js",
+  "/js/formatos.js",
   "/js/instalar.js",
   "/js/marca.js",
   "/js/rotas.js",
@@ -35,8 +44,19 @@ const ARQUIVOS = [
   "/js/telas/login.js",
   "/js/telas/perfil.js",
   "/js/telas/redefinir-senha.js",
+  "/js/telas/treino/cardio.js",
+  "/js/telas/treino/como-fazer.js",
+  "/js/telas/treino/escolher.js",
+  "/js/telas/treino/exercicio.js",
+  "/js/telas/treino/opcoes.js",
+  "/js/telas/treino/serie.js",
+  "/js/telas/treino.js",
   "/js/telas/verificar-email.js",
   "/js/tema.js",
+  "/js/treino/dados.js",
+  "/js/treino/edicao.js",
+  "/js/treino/nomes.js",
+  "/js/treino/resumo.js",
   "/manifest.webmanifest",
 ];
 

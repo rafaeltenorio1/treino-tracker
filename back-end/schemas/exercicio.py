@@ -16,12 +16,13 @@ class MusculoOut(BaseModel):
 
 
 class ExercicioOut(BaseModel):
-    """Exercício como o front recebe. Sem `slug` e sem `apelidos`: o slug é detalhe
-    interno das migrações e os apelidos servem só para a busca."""
+    """Exercício como o front recebe. Sem `apelidos`, que servem só para a busca."""
 
     model_config = ConfigDict(from_attributes=True)
 
     id_exercicio: uuid.UUID
+    # Chave do desenho no front (js/figuras.js). Nulo nos personalizados.
+    slug: str | None
     nome: str
     tipo: TipoExercicio
     equipamento: Equipamento | None

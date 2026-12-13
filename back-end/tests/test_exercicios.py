@@ -78,7 +78,7 @@ async def test_saida_tem_os_campos_do_front_e_nada_interno(logado):
     [rosca] = await _listar(logado, busca="rosca direta com halteres", limit=1)
 
     assert set(rosca) == {
-        "id_exercicio", "nome", "tipo", "equipamento", "imagem", "video_url",
+        "id_exercicio", "slug", "nome", "tipo", "equipamento", "imagem", "video_url",
         "carga_assistida", "personalizado", "arquivado", "musculos",
     }
     assert rosca["tipo"] == "carga_repeticoes"
@@ -111,6 +111,13 @@ async def test_obter_por_id(logado, db):
 async def test_id_inexistente_responde_404(logado):
     resposta = await logado.get("/exercicios/00000000-0000-0000-0000-000000000000")
     assert resposta.status_code == 404
+
+
+async def test_catalogo_devolve_o_slug_e_o_personalizado_nao_tem(logado, csrf):
+    """O front acha o desenho do exercício pelo slug."""
+    (prancha,) = [e for e in await _listar(logado, busca="prancha") if e["nome"] == "Prancha"]
+    assert prancha["slug"] == "prancha"
+    assert (await _criado(logado, csrf))["slug"] is None
 
 
 # --- Busca ---

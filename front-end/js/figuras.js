@@ -50,11 +50,11 @@ function frente(E,t){const A=E.a,B={...A,...E.b},g=k=>mix(A[k],B[k],t),y=g('y')?
   s+=ln([h,k],'b',9)+ln([k,p],'b',7)+ln([p,[p[0]+d*3.5,p[1]+1]],'b',5);if(E.m==='quad')s+=ln([meio(h,k,.2),meio(h,k,.85)],'m',5);if(E.m==='glut'||E.m==='abdu')s+=ci([h[0]+d*2,h[1]+1],4.6,'m');if(E.m==='pant')s+=ln([meio(k,p,.15),meio(k,p,.6)],'m',4.5);
   let c,m=V(g('m'));if(A.cx)c=V(g('cx'));else if(E.arc){const O=Y=>[X+d*9.5,Y+1.5];[c,m]=arco(O(A.y??24),V(A.m),O(B.y??24),V(B.m),o,t,BR,(A.c??1)*d)}else[c,m]=junta(o,m,BR,BR,(A.c??1)*d);P[d<0?'me':'md']=m;P[d<0?'ce':'cd']=c;
   fr+=ln([o,c,m],'ha',9.5)+ln([o,c,m],'b',6.8);if(E.m==='bic'||E.m==='tri')fr+=ln([meio(o,c,.15),meio(o,c,.9)],'m',4.4);if(E.m==='ombro')fr+=ci(o,4.8,'m')}
- s+=`<path class="b" stroke-width="6" d="M${X-8} ${n1(y+2)}L${X+8} ${n1(y+2)}L${X+5} ${n1(q)}L${X-5} ${n1(q)}z" style="fill:var(--fb)"/>`+ci([X,y-11],6.8,'b');
- if(E.m==='peito')s+=[-1,1].map(d=>`<rect class="m" x="${X+(d<0?-8.5:.8)}" y="${n1(y+3)}" width="7.7" height="8.5" rx="3" style="fill:var(--fm);stroke:none"/>`).join('');
- if(E.m==='costas')s+=`<path d="M${X-9} ${n1(y+5)}L${X-1} ${n1(y+8)}V${n1(y+21)}zM${X+9} ${n1(y+5)}L${X+1} ${n1(y+8)}V${n1(y+21)}z" style="fill:var(--fm);stroke:var(--fm);stroke-width:2;stroke-linejoin:round"/>`;
- if(E.m==='trap')s+=`<path d="M${X-8} ${n1(y+.5)}L${X} ${n1(y-4)}L${X+8} ${n1(y+.5)}L${X} ${n1(y+11)}z" style="fill:var(--fm);stroke:var(--fm);stroke-width:2;stroke-linejoin:round"/>`;
- if(E.m==='abd')s+=`<rect x="${X-4}" y="${n1(y+10)}" width="8" height="15" rx="3" style="fill:var(--fm)"/>`;
+ s+=`<path class="b cheio" stroke-width="6" d="M${X-8} ${n1(y+2)}L${X+8} ${n1(y+2)}L${X+5} ${n1(q)}L${X-5} ${n1(q)}z"/>`+ci([X,y-11],6.8,'b');
+ if(E.m==='peito')s+=[-1,1].map(d=>`<rect class="mf" x="${X+(d<0?-8.5:.8)}" y="${n1(y+3)}" width="7.7" height="8.5" rx="3"/>`).join('');
+ if(E.m==='costas')s+=`<path class="mf contorno" d="M${X-9} ${n1(y+5)}L${X-1} ${n1(y+8)}V${n1(y+21)}zM${X+9} ${n1(y+5)}L${X+1} ${n1(y+8)}V${n1(y+21)}z"/>`;
+ if(E.m==='trap')s+=`<path class="mf contorno" d="M${X-8} ${n1(y+.5)}L${X} ${n1(y-4)}L${X+8} ${n1(y+.5)}L${X} ${n1(y+11)}z"/>`;
+ if(E.m==='abd')s+=`<rect class="mf" x="${X-4}" y="${n1(y+10)}" width="8" height="15" rx="3"/>`;
  return s+(E.f?.(P)||'')+fr+(E.g?.(P)||'')}
 const EM={q:[44,50],t:0,p:[44,90]},DEIT={q:[58,60],t:-90,p:[78,88],m:[33,52]},SF={y:44,alt:22,jx:[13,70],p:[13,89]};
 const supDe=(n,a,b,x)=>({n,v:'l',m:'peito',a:{...DEIT,...a},b,...x});

@@ -5,3 +5,4 @@
 .fg polyline.b{stroke:var(--fb)}.fg circle.b{fill:var(--fb)}.fg path.b{stroke:var(--fb)}.fg .b2{stroke:var(--fb2)}.fg .ha{stroke:var(--tile)}
 .fg polyline.m{stroke:var(--fm)}.fg circle.m{fill:var(--fm)}
 .fg .el{stroke:var(--fe)}.fg .ek{stroke:var(--fe)}.fg .ep{stroke:var(--fp)}.fg .ec,.fg .ef{fill:var(--fe)}.fg .ec2,.fg .ep2{fill:var(--fp)}.fg .ev{stroke:var(--tile)}.fg .ed{stroke:var(--fe);stroke-width:4;fill:var(--tile)}
+.fg .cheio{fill:var(--fb)}.fg .mf{fill:var(--fm)}.fg .contorno{stroke:var(--fm);stroke-width:2}

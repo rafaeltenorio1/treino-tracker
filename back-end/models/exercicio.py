@@ -20,7 +20,7 @@ class Exercicio(Base):
     )
     nome: Mapped[str] = mapped_column(String(100))
     # Identificador estável dos globais (ex.: "rosca-direta-halteres"): referência das
-    # migrações de dados e nome do arquivo da imagem. Personalizados não têm.
+    # migrações de dados e dos desenhos no front. Personalizados não têm.
     slug: Mapped[str | None] = mapped_column(String(100), unique=True)
     # Outros nomes do exercício ("pulldown, puxada alta"). Só para a busca: não é exibido,
     # para o nome na tela continuar limpo.

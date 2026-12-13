@@ -1,0 +1,121 @@
+// Mudanças na ficha fora do treino. Valem na hora na tela e seguem para o servidor; se ele
+// recusar (ou sem internet), a ficha volta ao que estava salvo e a pessoa é avisada.
+import { api } from "../api.js";
+import { avisar } from "../avisos.js";
+import { guardar } from "./dados.js";
+import { pesoDaSerie } from "./resumo.js";
+
+const COM_EXTRAS = new Set(["dropset", "rest_pause"]);
+
+/** A lista no formato da API. Id que o servidor não conhece (item apagado e trazido de volta) vira item novo. */
+function corpo(itens, salvos) {
+  const conhecidos = new Map(salvos.map((item) => [item.id_item_ficha, new Set(item.series.map((serie) => serie.id_serie_planejada))]));
+  return {
+    itens: itens.map((item) => {
+      const series = conhecidos.get(item.id_item_ficha);
+      return {
+        id_item_ficha: series ? item.id_item_ficha : null,
+        id_exercicio: item.exercicio.id_exercicio,
+        descanso_s: item.descanso_s,
+        grupo: item.grupo,
+        observacao: item.observacao,
+        series: item.series.map((serie) => ({
+          id_serie_planejada: series?.has(serie.id_serie_planejada) ? serie.id_serie_planejada : null,
+          tipo: serie.tipo,
+          repeticoes: serie.repeticoes,
+          repeticoes_max: serie.repeticoes_max,
+          duracao_s: serie.duracao_s,
+          extras: COM_EXTRAS.has(serie.tipo) ? serie.extras : null,
+        })),
+      };
+    }),
+  };
+}
+
+/** Bi-set que ficou com um exercício só deixa de ser bi-set. */
+function semGrupoSozinho(itens) {
+  return itens.map((item) => (item.grupo && itens.filter((outro) => outro.grupo === item.grupo).length < 2 ? { ...item, grupo: null } : item));
+}
+
+/**
+ * dados: { fichas, ultima, pesos }, alterado no lugar.
+ * aoMudar(): redesenha a tela.
+ */
+export function criarEdicao({ usuario, dados, aoMudar }) {
+  const salvas = new Map(); // id → a ficha como está no servidor
+  const pendentes = new Map(); // id → { itens: true, descanso: segundos }, o que falta enviar
+  let envio = null;
+
+  const ficha = (id) => dados.fichas.find((outra) => outra.id_ficha === id);
+
+  function trocar(id, mudancas) {
+    dados.fichas = dados.fichas.map((outra) => (outra.id_ficha === id ? { ...outra, ...mudancas } : outra));
+  }
+
+  function marcar(id, mudancas, tarefa) {
+    if (!salvas.has(id)) salvas.set(id, ficha(id));
+    trocar(id, mudancas);
+    pendentes.set(id, { ...pendentes.get(id), ...tarefa });
+    aoMudar();
+    envio ??= enviar().finally(() => (envio = null));
+    return envio;
+  }
+
+  /** Um pedido por vez. Mudanças feitas enquanto ele anda se juntam no seguinte. */
+  async function enviar() {
+    while (pendentes.size) {
+      const [id, tarefa] = pendentes.entries().next().value;
+      pendentes.delete(id);
+      try {
+        if (tarefa.descanso !== undefined) {
+          salvas.set(id, await api.patch(`/fichas/${id}`, { descanso_padrao_s: tarefa.descanso, descanso_em_todos: true }));
+        }
+        if (tarefa.itens) {
+          // A lista de agora, e não a da tarefa: o descanso de todos pode ter mudado depois dela.
+          salvas.set(id, await api.put(`/fichas/${id}/itens`, corpo(ficha(id).itens, salvas.get(id).itens)));
+        }
+        // Sem redesenhar: só os ids são novos.
+        if (!pendentes.has(id)) trocar(id, salvas.get(id));
+      } catch (erro) {
+        if (!("status" in erro)) throw erro;
+        pendentes.delete(id);
+        trocar(id, salvas.get(id));
+        aoMudar();
+        if (erro.status !== 401) avisar(erro.semConexao ? "A ficha não mudou: editar precisa de internet." : `A ficha não mudou. ${erro.message}`);
+      }
+    }
+    await guardar(usuario, dados);
+  }
+
+  function guardarPesos({ exercicio }, cargas) {
+    dados.pesos = { ...dados.pesos, [exercicio.id_exercicio]: { cargas, em: Date.now() } };
+    guardar(usuario, dados);
+  }
+
+  const salvarItens = (id, itens) => {
+    const lista = semGrupoSozinho(itens);
+    return marcar(id, { itens: lista }, { itens: true });
+  };
+
+  return {
+    dados,
+    ficha,
+    mexeu: () => salvas.size > 0,
+    salvarItens,
+    salvarItem: (id, posicao, mudancas) => salvarItens(id, ficha(id).itens.map((item, i) => (i === posicao ? { ...item, ...mudancas } : item))),
+    descansoEmTodos: (id, segundos) =>
+      marcar(id, { descanso_padrao_s: segundos, itens: ficha(id).itens.map((item) => ({ ...item, descanso_s: null })) }, { descanso: segundos }),
+    escolherPesos(id, posicao, carga, quais) {
+      const item = ficha(id).itens[posicao];
+      guardarPesos(item, item.series.map((serie, i) => (quais(serie, i) ? carga : (pesoDaSerie(item, i, dados) ?? "0"))));
+      aoMudar();
+    },
+    tirarSerie(id, posicao, indice) {
+      const item = ficha(id).itens[posicao];
+      const fica = (_, i) => i !== indice;
+      // Os pesos são por posição: sem isto, os das séries seguintes andariam uma casa.
+      if (dados.pesos[item.exercicio.id_exercicio]) guardarPesos(item, item.series.map((_, i) => pesoDaSerie(item, i, dados) ?? "0").filter(fica));
+      salvarItens(id, ficha(id).itens.map((outro, i) => (i === posicao ? { ...outro, series: outro.series.filter(fica) } : outro)));
+    },
+  };
+}

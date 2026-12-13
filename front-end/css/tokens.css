@@ -19,6 +19,7 @@
   --campo: #1d3fd1;
   --no-campo: #ffffff;
   --campo-apoio: #4564e4;
+  --campo-claro: #a8b6f7;
   --acao: #ffd23f;
   --no-acao: #14225c;
 
@@ -30,7 +31,11 @@
   --recorde: #0a5c3f;
   --recorde-fundo: #c5f2dc;
   --perigo: #b3122b;
-  --veu: #101a4599;
+  --aquece: #6b5200;
+  --aquece-fundo: #fff0bd;
+  --intensa: #98102a;
+  --intensa-fundo: #fde3e6;
+  --quadro: #eef1fc; /* fundo das ilustrações */
 
   --fonte: "Red Hat Text", system-ui, sans-serif;
   --fonte-titulo: "Red Hat Display", system-ui, sans-serif;
@@ -52,5 +57,9 @@
   --recorde: #8df0c8;
   --recorde-fundo: #10402f;
   --perigo: #ff9aa6;
-  --veu: #03061ab8;
+  --aquece: #ffe08a;
+  --aquece-fundo: #40380f;
+  --intensa: #ffb0ba;
+  --intensa-fundo: #4a1a35;
+  --quadro: #c3cffb;
 }

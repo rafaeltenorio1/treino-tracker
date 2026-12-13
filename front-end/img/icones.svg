@@ -12,4 +12,29 @@
   <symbol id="fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="sair" viewBox="0 0 24 24"><path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8M11 12h10M17.5 8.5 21 12l-3.5 3.5"/></symbol>
   <symbol id="baixar" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16"/></symbol>
+  <symbol id="descanso" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/></symbol>
+  <symbol id="como" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  <symbol id="pontos" viewBox="0 0 24 24"><path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3.2"/></symbol>
+  <symbol id="pontos-h" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/></symbol>
+  <symbol id="seta" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+  <symbol id="seta-baixo" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="biset" viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2.5"/><path d="M19 9v8a2 2 0 0 1-2 2H9"/></symbol>
+  <symbol id="cardio" viewBox="0 0 24 24"><path d="M12.2 2.8c.4 3.7 6.3 6 6.3 11.7a6.5 6.5 0 0 1-13 0c0-2.5 1.2-4.4 2.7-5.8.2 1.7.9 2.7 2 3.1-.6-3.3.2-6.6 2-9z"/></symbol>
+  <symbol id="ficha-opcoes" viewBox="0 0 24 24"><path d="M5 12h.01M19 12h.01" stroke-width="3.6"/><path d="M12 12h.01" stroke="#ffd23f" stroke-width="6.4"/></symbol>
+  <symbol id="lapis" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
+  <symbol id="nota" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM9 9h6M9 13h3"/></symbol>
+  <symbol id="pega" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
+  <symbol id="mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="troca" viewBox="0 0 24 24"><path d="M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4"/></symbol>
+  <symbol id="trocar" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9M4 4.5V9h4.5M4 13a8 8 0 0 0 14.5 3.5L20 15M20 19.5V15h-4.5"/></symbol>
+  <symbol id="feito" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="lixo" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></symbol>
+  <!-- Equipamentos: no lugar da imagem de exercícios sem desenho. -->
+  <symbol id="eq-barra" viewBox="0 0 24 24"><path d="M1 12h22M5 6.5v11M7.5 8.5v7M19 6.5v11M16.5 8.5v7"/></symbol>
+  <symbol id="eq-halter" viewBox="0 0 24 24"><path d="M8.5 12h7M4 9v6M6.5 7v10M17.5 7v10M20 9v6"/></symbol>
+  <symbol id="eq-maquina" viewBox="0 0 24 24"><path d="M4 21V3.5h6.5V21M2.5 21h19M4 7h6.5M4 10.5h6.5M4 14h6.5M10.5 5H15M13.5 17h7M17 17v4M19.5 17V8.5"/></symbol>
+  <symbol id="eq-polia" viewBox="0 0 24 24"><path d="M4 21.5V3h12M2 21.5h6M16 6.5v8M12 17.5l4-3 4 3z"/><circle cx="16" cy="4.5" r="2"/></symbol>
+  <symbol id="eq-kettlebell" viewBox="0 0 24 24"><path d="M8.5 10C6.5 4 9 3 12 3s5.5 1 3.5 7"/><path d="M8.5 10a6.5 6.5 0 0 0-.5 10.5h8A6.5 6.5 0 0 0 15.5 10z"/></symbol>
+  <symbol id="eq-elastico" viewBox="0 0 24 24"><path d="M3 8.5v7M21 8.5v7M3 12c3 0 3-4 6-4s3 8 6 8 3-4 6-4"/></symbol>
+  <symbol id="eq-corpo" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="2"/><path d="M4.5 9.5h15M12 9.5V15M12 15l-3.5 6M12 15l3.5 6"/></symbol>
 </svg>

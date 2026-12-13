@@ -1,0 +1,41 @@
+// O que a aba Treino mostra: as fichas e as cargas da última vez. Fica guardado no aparelho,
+// para abrir na hora e sem internet, e é atualizado quando dá.
+import { api } from "../api.js";
+import * as banco from "../banco.js";
+
+// pesos: o peso escolhido fora do treino, por série de cada exercício. A ficha não guarda peso, então ele fica só
+// neste aparelho e vale até o próximo treino com o exercício.
+const VAZIO = { fichas: null, ultima: {}, pesos: {} };
+// Limite de ids por pedido em GET /treinos/ultima-vez.
+const IDS_POR_PEDIDO = 30;
+
+const chave = (usuario) => `treino:${usuario.id_usuario}`;
+
+/** O que está no aparelho. fichas null = nunca carregou. */
+export async function doAparelho(usuario) {
+  return { ...VAZIO, ...(await banco.ler(chave(usuario)).catch(() => null)) };
+}
+
+async function ultimaVez(fichas) {
+  const ids = [...new Set(fichas.flatMap((ficha) => ficha.itens.map((item) => item.exercicio.id_exercicio)))];
+  const pedidos = [];
+  for (let i = 0; i < ids.length; i += IDS_POR_PEDIDO) {
+    const consulta = new URLSearchParams(ids.slice(i, i + IDS_POR_PEDIDO).map((id) => ["id_exercicio", id]));
+    pedidos.push(api.get(`/treinos/ultima-vez?${consulta}`));
+  }
+  const respostas = (await Promise.all(pedidos)).flat();
+  return Object.fromEntries(respostas.map((vez) => [vez.id_exercicio, vez.series]));
+}
+
+/** Busca tudo no servidor. Sem internet, falha com ErroApi. */
+export async function doServidor(usuario, pesos) {
+  const resumos = await api.get("/fichas");
+  const fichas = await Promise.all(resumos.map((ficha) => api.get(`/fichas/${ficha.id_ficha}`)));
+  return { fichas, ultima: await ultimaVez(fichas), pesos };
+}
+
+export function guardar(usuario, { fichas, ultima, pesos }) {
+  return banco.gravar(chave(usuario), { fichas, ultima, pesos }).catch((erro) => console.warn("As fichas não ficaram guardadas no aparelho.", erro));
+}
+
+export const esquecer = (usuario) => banco.apagar(chave(usuario));

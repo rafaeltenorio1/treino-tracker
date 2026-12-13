@@ -1,0 +1,255 @@
+/* Aba Treino: o cabeçalho fica parado e só a lista rola. */
+.conteudo-fixo { display: flex; flex-direction: column; overflow: clip; padding: 0; }
+.rolagem {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px max(20px, (100% - var(--largura)) / 2 + 20px) calc(var(--rodape, 60px) + 14px);
+}
+.rolagem > .vazio { min-height: 60%; }
+
+.ficha-topo { flex: none; padding: calc(8px + env(safe-area-inset-top)) 0 16px; background: var(--campo); color: var(--no-campo); }
+.ficha-centro { max-width: var(--largura); margin: 0 auto; padding: 0 20px; }
+.ficha-espera { height: 190px; }
+.abas { display: flex; justify-content: space-between; gap: 4px; margin: 0 -20px 6px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 20px; }
+.abas::-webkit-scrollbar { display: none; }
+.abas button { flex: none; display: grid; align-items: center; min-height: 44px; font-weight: 500; white-space: nowrap; }
+.abas span { padding: 6px 14px; border-radius: 17px; }
+.abas button:focus-visible { outline-offset: -3px; }
+.abas [aria-pressed="true"] span { background: var(--acao); color: var(--no-acao); font-weight: 700; }
+@media (hover: hover) { .abas [aria-pressed="false"]:hover span { background: var(--campo-apoio); } }
+.ficha-capa { display: flex; align-items: center; gap: 12px; min-height: 112px; }
+.ficha-capa > div { flex: 1; min-width: 0; }
+.ficha-capa h1 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 25px;
+  line-height: 1.1;
+}
+/* Tempo estimado do treino */
+.tempo-total { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 5px 13px 5px 9px; border-radius: 17px; background: rgb(10 22 92 / 0.38); font-size: 14px; }
+.tempo-total .ic { width: 19px; height: 19px; color: var(--acao); }
+.tempo-total strong { font: 800 18px/1.2 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.corpo { flex: none; width: auto; height: 112px; fill: var(--campo-apoio); }
+.corpo .principal { fill: var(--acao); }
+.corpo .secundario { fill: var(--campo-claro); }
+
+.lista-titulo { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+.lista-titulo h2 { font-size: 19px; }
+.lista-exercicios { padding: 0; list-style: none; }
+.lista-exercicios li { position: relative; display: flex; align-items: center; border-radius: var(--raio); background: var(--fundo); }
+.lista-abre { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 72px; text-align: left; }
+.lista-exercicios button:focus-visible { outline-color: var(--texto); outline-offset: -2px; border-radius: var(--raio); }
+/* Os três pontos alinham com a margem da tela, mesmo com a área de toque maior que o desenho. */
+.opcoes, .alca { flex: none; width: 44px; height: 56px; margin-right: -11px; display: grid; place-items: center; color: var(--texto-suave); }
+.opcoes .ic { width: 18px; height: 18px; }
+/* Botão dentro de um círculo. */
+.redondo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--linha); border-radius: 50%; color: var(--texto-suave); }
+.redondo .ic { width: 20px; height: 20px; }
+/* O da ficha: cheio, com o ponto do meio maior, para não parecer o dos exercícios. */
+button.redondo { border: 0; background: var(--campo); color: var(--no-campo); }
+button.redondo .ic { width: 26px; height: 26px; }
+button.redondo[aria-expanded="true"] { background: var(--campo-apoio); }
+button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; }
+@media (hover: hover) { .opcoes:hover { color: var(--texto); } }
+
+/* Arrastar: segurar a linha não pode selecionar o texto nem abrir o menu do aparelho. */
+.rolagem .lista-exercicios { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.alca { touch-action: none; cursor: grab; }
+.arrastando li { transition: transform 0.16s; }
+.arrastando .na-mao { z-index: 1; margin: 0 -10px; padding: 0 10px; background: var(--superficie); box-shadow: 0 8px 20px rgb(0 0 0 / 0.2); transition: none; cursor: grabbing; }
+.lista-texto { flex: 1; min-width: 0; }
+.lista-texto strong { display: block; font-size: 15.5px; font-weight: 500; line-height: 1.25; }
+.lista-texto small { font-size: 13.5px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .lista-exercicios .lista-abre[type]:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* A lista da ficha: imagem grande com a parte do corpo no canto. */
+.rolagem .lista-abre { min-height: 110px; gap: 18px; }
+.retrato { flex: none; position: relative; }
+.retrato .figura { width: 74px; height: 82px; border-radius: 18px; }
+.selo-musculo { position: absolute; right: -8px; bottom: -4px; width: 34px; height: 34px; border: 2px solid var(--fundo); border-radius: 11px; background: var(--campo); fill: var(--campo-apoio); }
+.selo-musculo .principal { fill: var(--acao); }
+.selo-musculo .secundario { fill: var(--campo-claro); }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.etiqueta { padding: 2px 8px; border-radius: 7px; background: var(--superficie); font-size: 12px; font-weight: 700; line-height: 1.35; color: var(--texto-suave); }
+.etiqueta.aquecimento { background: var(--aquece-fundo); color: var(--aquece); }
+:is(.dropset, .ate_falha, .rest_pause).etiqueta { background: var(--intensa-fundo); color: var(--intensa); }
+.rolagem .lista-texto strong { font-size: 16px; font-weight: 700; }
+.rolagem .lista-texto small { display: block; margin-top: 3px; font-size: 14px; }
+.fim-lista { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--linha); }
+.fim-lista .adicionar { width: 100%; margin: 0; gap: 18px; font-weight: 500; color: var(--texto-suave); }
+.fim-lista .adicionar span { width: 40px; height: 40px; margin: 0 17px; }
+.fim-lista .adicionar:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
+@media (hover: hover) { .fim-lista .adicionar:hover { color: var(--texto); } }
+.lista-espera { display: flex; align-items: center; gap: 14px; min-height: 72px; }
+.lista-espera > span:last-child { width: 55%; height: 14px; border-radius: 7px; background: var(--superficie); }
+
+/* Imagem do exercício */
+.figura { flex: none; display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: var(--raio); background: var(--tile); }
+.figura .ic { width: 30px; height: 30px; stroke-width: 1.6; color: var(--texto-suave); }
+.figura img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+/* O fundo branco da ilustração some na multiplicação e aparece a cor do quadro. */
+.figura.ilustrada { background: var(--quadro); isolation: isolate; }
+.cena { width: min(250px, 64vw); height: auto; aspect-ratio: 1; margin: 6px auto 8px; border-radius: 24px; }
+.cena .ic { width: 96px; height: 96px; stroke-width: 1.2; }
+.credito { text-align: center; font-size: 13px; color: var(--texto-suave); }
+.musculos { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 14px 0 4px; font-size: 14.5px; }
+.musculos dt { color: var(--texto-suave); }
+.musculos dd { margin: 0; }
+
+/* Folha que sobe. Uma por cima da outra: a de trás escurece. */
+.folha {
+  --folha: cubic-bezier(0.32, 0.72, 0, 1);
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: var(--largura);
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--fundo);
+  color: var(--texto);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px var(--linha); /* no escuro, separa a folha do fundo */
+  animation: folha-sobe 0.42s var(--folha);
+}
+.folha::backdrop { background: rgb(5 9 30 / 0.66); animation: veu-entra 0.32s ease-out; }
+.folha.saindo::backdrop { opacity: 0; transition: opacity 0.3s; }
+.folha[open] { display: flex; flex-direction: column; }
+.folha.cheia { min-height: 82dvh; }
+.folha.alta { height: 90dvh; }
+@keyframes folha-sobe { from { transform: translateY(100%); } }
+@keyframes veu-entra { from { opacity: 0; } }
+.folha-alca { position: relative; z-index: 1; flex: none; align-self: center; width: 96px; height: 26px; display: grid; place-items: center; touch-action: none; cursor: grab; }
+.folha-alca::before { content: ""; width: 40px; height: 4px; border-radius: 2px; background: var(--texto-suave); opacity: 0.6; }
+/* A área de toque passa da alça: 44px de altura. */
+.folha-alca::after { content: ""; position: absolute; inset: 0 0 -18px; }
+.folha-alca:focus-visible { outline-color: var(--texto); outline-offset: -4px; border-radius: 12px; }
+.folha-conteudo { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.folha-topo { flex: none; display: flex; align-items: center; gap: 16px; padding: 6px 20px 12px; }
+.folha-topo > div { flex: 1; min-width: 0; }
+.folha-topo h2 { font-size: 20px; }
+.folha-topo p { margin-top: 2px; font-size: 14px; color: var(--texto-suave); }
+.folha-topo.centro { text-align: center; }
+.folha-topo.centro:has(.figura) { flex-direction: column; gap: 12px; }
+.folha-topo.centro .figura { width: 112px; height: 112px; border-radius: 26px; }
+.folha-topo:not(.centro) .figura { width: 76px; height: 76px; border-radius: 18px; }
+.folha-corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }
+.folha-corpo h3 { margin: 18px 0 4px; font-size: 16px; }
+.folha-pe { flex: none; padding: 10px 20px calc(16px + env(safe-area-inset-bottom)); }
+.folha-pe .btn { min-height: 54px; border-radius: 27px; }
+.folha-ajuda { margin: 4px 0; text-align: center; font-size: 14px; color: var(--texto-suave); }
+.folha .avisos { bottom: calc(92px + env(safe-area-inset-bottom)); }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.perigo { color: var(--perigo); }
+
+/* Folha do exercício. Os atalhos rolam de lado até a borda da tela. */
+.atalhos { display: flex; gap: 8px; margin: 0 -20px; padding: 4px 20px; overflow-x: auto; scrollbar-width: none; }
+.atalhos::-webkit-scrollbar { display: none; }
+.atalho { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 14px; border-radius: 22px; background: var(--superficie); font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.atalho .ic { width: 18px; height: 18px; color: var(--texto-suave); }
+.atalho.perigo .ic { color: inherit; }
+.atalho:focus-visible { outline-color: var(--texto); outline-offset: -3px; border-radius: 22px; }
+.nota { display: block; width: 100%; min-height: 48px; margin: 8px 0; padding: 8px 0; text-align: left; font-size: 15.5px; color: var(--texto-suave); }
+.nota.escrita { color: var(--texto); }
+.nota:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
+
+.serie, .serie-titulos { display: grid; grid-template-columns: 1fr 1.8fr 2fr; gap: 8px; }
+.sem-peso { grid-template-columns: 1fr 3.8fr; }
+.serie-titulos { margin-bottom: 8px; text-align: center; font-size: 14px; font-weight: 700; color: var(--texto-suave); }
+.lista-series { display: grid; gap: 8px; padding: 0; list-style: none; }
+.celula { display: grid; place-content: center; min-width: 0; min-height: 52px; border-radius: 26px; background: var(--superficie); font-size: 18px; font-weight: 500; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.celula small { font-size: 12.5px; font-weight: 400; color: var(--texto-suave); }
+.celula:first-child { font-weight: 700; }
+.celula:focus-visible { outline-color: var(--texto); outline-offset: -3px; border-radius: 26px; }
+/* Série que não é normal: a letra num selo. */
+.letra { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--acao); color: var(--no-acao); font-size: 15px; }
+.adicionar { display: flex; align-items: center; gap: 14px; min-height: 52px; margin-top: 8px; font-size: 15.5px; font-weight: 700; }
+.adicionar span { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--texto-suave); border-radius: 50%; }
+.adicionar .ic { width: 20px; height: 20px; }
+@media (hover: hover) { :is(.atalho, .celula):hover { filter: brightness(0.96); } [data-tema="escuro"] :is(.atalho, .celula):hover { filter: brightness(1.15); } .nota:hover { color: var(--texto); } }
+
+/* Rodas: a faixa do meio marca o escolhido, e os outros somem aos poucos. */
+.rodas { --linha-roda: 50px; position: relative; display: flex; align-items: center; justify-content: center; margin: 6px 0 10px; text-align: center; transition: opacity 0.25s; }
+.rodas.apagada { opacity: 0.35; }
+.rodas::before { content: ""; position: absolute; inset: calc(var(--linha-roda) * 2) 0; border-radius: 25px; background: var(--superficie); }
+.rodas > * { position: relative; }
+.rodas > span { margin-right: 16px; font-size: 14px; color: var(--texto-suave); }
+.rodas > span:last-child { margin-right: 0; }
+.rodas > .virgula { margin: 0; font-size: 22px; font-weight: 700; color: var(--texto); }
+.roda {
+  width: 68px;
+  height: calc(var(--linha-roda) * 5);
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  font-variant-numeric: tabular-nums;
+  mask-image: linear-gradient(transparent, #000 42%, #000 58%, transparent);
+}
+.roda::-webkit-scrollbar { display: none; }
+.roda:focus-visible { outline: none; }
+.rodas:has(.roda:focus-visible)::before { box-shadow: inset 0 0 0 1px var(--texto-suave); }
+.roda:focus-visible .escolhido { text-decoration: underline 3px; text-underline-offset: 5px; }
+.roda.estreita { width: 46px; }
+.roda div { height: var(--linha-roda); line-height: var(--linha-roda); scroll-snap-align: center; font-size: 19px; color: var(--texto-suave); cursor: pointer; transition: font-size 0.15s; }
+.roda .escolhido { font-size: 27px; font-weight: 700; color: var(--texto); }
+.roda::before, .roda::after { content: ""; display: block; height: calc(var(--linha-roda) * 2); }
+
+/* Chave de ligar e desligar */
+.linha-chave { display: flex; align-items: center; justify-content: space-between; min-height: 56px; margin: 0 -20px 8px; padding: 0 20px; border-bottom: 1px solid var(--linha); font-size: 18px; font-weight: 500; cursor: pointer; }
+.chave { appearance: none; flex: none; position: relative; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: var(--texto-suave); cursor: pointer; transition: background 0.22s; }
+.chave::before { content: ""; position: absolute; inset: 3px auto auto 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform 0.22s var(--suave), background 0.22s; }
+.chave:checked { background: var(--acao); }
+.chave:checked::before { background: var(--no-acao); transform: translateX(22px); }
+.chave:focus-visible { border-radius: 16px; outline-color: var(--texto); }
+
+/* Escolher um exercício */
+.trocando { display: grid; justify-items: center; gap: 2px; padding: 4px 0; text-align: center; }
+.trocando .figura { width: 72px; height: 72px; margin-bottom: 8px; border-radius: 18px; }
+.trocando strong { font-size: 17px; }
+.trocando > span:last-child { font-size: 14.5px; color: var(--texto-suave); }
+.separada li + li { border-top: 1px solid var(--linha); border-radius: 0; }
+.separada .lista-abre { min-height: 88px; }
+.separada .figura { width: 68px; height: 68px; border-radius: 16px; }
+.separada .lista-abre > .ic { width: 20px; height: 20px; margin-left: 4px; color: var(--texto-suave); }
+
+/* Menu suspenso: desce do canto do botão. */
+.menu { position: fixed; inset: auto; min-width: 248px; max-width: calc(100vw - 40px); margin: 0; padding: 6px; border: 0; border-radius: 22px; background: var(--fundo); color: var(--texto); box-shadow: 0 0 0 1px var(--linha), 0 14px 40px rgb(5 9 30 / 0.28); transform-origin: calc(100% - 22px) 0; }
+[data-tema="escuro"] .menu { background: var(--superficie); }
+.menu::backdrop { background: none; }
+.menu button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 50px; padding: 0 14px; border-radius: 16px; text-align: left; font-size: 16px; font-weight: 500; white-space: nowrap; }
+.menu .ic { flex: none; width: 20px; height: 20px; color: var(--texto-suave); }
+.menu small { margin-left: auto; padding-left: 8px; font-size: 14px; font-weight: 400; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.menu button:focus-visible { outline-color: var(--texto); outline-offset: -3px; border-radius: 16px; }
+@media (hover: hover) { .menu button:hover { background: var(--superficie); } [data-tema="escuro"] .menu button:hover { background: var(--linha); } }
+
+/* Menu do exercício */
+.lista-opcoes { padding: 0; list-style: none; }
+.opcao { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 50px; text-align: left; font-size: 16px; }
+.opcao .ic { width: 20px; height: 20px; color: var(--texto-suave); }
+.opcao .redondo { width: 40px; height: 40px; }
+.opcao.perigo .ic { color: inherit; }
+.opcao:has(.redondo) { min-height: 60px; font-weight: 500; }
+.opcao:has(.redondo) > .ic { width: 18px; height: 18px; margin-left: auto; transition: transform 0.25s var(--suave); }
+.opcao:has(.redondo) > small + .ic { margin-left: 0; }
+.opcao[aria-expanded="true"] > .ic { transform: rotate(180deg); }
+li + li > .opcao:has(.redondo), #mais-opcoes .opcao { border-top: 1px solid var(--linha); }
+.opcao[aria-pressed="true"] { font-weight: 700; }
+.opcao[aria-pressed="true"] .ic { margin-left: auto; color: var(--texto); }
+.selo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--superficie); font-size: 15px; font-weight: 700; }
+.opcao small { margin-left: auto; font-size: 14.5px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.opcao:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
+@media (hover: hover) { .opcao:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.marcar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; font-size: 15px; cursor: pointer; }
+.marcar input { appearance: none; flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin: 0; border: 2px solid var(--texto-suave); border-radius: 7px; cursor: pointer; }
+.marcar input:checked { border-color: var(--acao); background: var(--acao); }
+.marcar input:checked::before { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid var(--no-acao); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.marcar input:focus-visible { outline-color: var(--texto); }
+.filtros { flex: none; display: grid; grid-template-columns: 1fr 136px; gap: 8px; padding: 2px 20px 8px; }
+.recado:not(:empty) { display: grid; gap: 12px; padding: 24px 0; text-align: center; }

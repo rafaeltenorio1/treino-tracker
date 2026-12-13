@@ -9,7 +9,8 @@ let versao = 0;
 
 /**
  * publica: abre sem login. soDeslogado: quem já entrou vai para o início.
- * carregar: import da tela, que exporta montar(raiz, { parametros }).
+ * topoCobalto: a barra de status do celular acompanha o cabeçalho azul.
+ * carregar: import da tela, que exporta montar(raiz, { parametros, rodape }).
  */
 export function registrar(caminho, rota) {
   rotas.set(caminho, rota);
@@ -60,8 +61,8 @@ async function desenhar() {
   if (minha !== versao) return;
 
   document.title = `${rota.titulo} | ${NOME_DO_APP}`;
-  const raiz = montarLayout(caminho, rota);
-  tela.montar(raiz, { parametros });
+  const { raiz, rodape } = montarLayout(caminho, rota);
+  tela.montar(raiz, { parametros, rodape });
   focar(raiz);
 }
 

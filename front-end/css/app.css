@@ -1,15 +1,23 @@
 /* Estrutura das telas com a pessoa logada: conteúdo que rola e barra inferior opaca. */
-.app { height: 100dvh; display: flex; flex-direction: column; }
-.conteudo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: env(safe-area-inset-top); }
+/* clip, e não hidden: com hidden, focar um item perto da borda ainda rolaria a tela inteira. */
+.app { position: relative; height: 100dvh; overflow: clip; display: flex; flex-direction: column; }
+.conteudo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: env(safe-area-inset-top) 0 var(--rodape, 60px); }
 .tela { width: 100%; max-width: var(--largura); margin: 0 auto; padding: 22px 20px 28px; }
 
 .pular { position: absolute; left: 12px; top: -80px; z-index: 5; width: auto; }
 .pular:focus { top: 12px; }
 
-.nav {
-  flex: none;
-  border-top: 1px solid var(--linha);
+.rodape {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
   background: var(--fundo);
+  --t: 0.52s;
+  --cai: cubic-bezier(0.45, 0.05, 0.2, 1);
+  --mola: cubic-bezier(0.22, 1.35, 0.4, 1);
+}
+.nav {
+  border-top: 1px solid var(--linha);
   padding: 2px 8px calc(6px + env(safe-area-inset-bottom));
 }
 .nav ul { display: flex; max-width: var(--largura); margin: 0 auto; padding: 0; list-style: none; }
@@ -31,6 +39,31 @@
 .vazio { min-height: 100%; display: grid; place-content: center; gap: 8px; padding: 32px; text-align: center; }
 .vazio p { max-width: 34ch; color: var(--texto-suave); }
 .vazio .btn { margin-top: 12px; }
+
+/* Botão principal acima da barra. O símbolo é um só: parado, ocupa o lugar do ícone "Treino"
+   da barra; recolhido, fica ao lado do botão. As medidas vêm de js/componentes/rodape.js. */
+.rodape-acao { position: relative; display: flex; max-width: var(--largura); margin: 0 auto; padding: 10px 20px 12px; }
+.rodape-acao .btn { flex: 1; width: auto; }
+.rodape-acao + .nav li:first-child .ic { visibility: hidden; }
+.simbolo { position: absolute; left: 20px; bottom: 12px; z-index: 1; width: 48px; height: 48px; display: grid; place-items: center; transform: translate(var(--dx, 0), var(--dy, 0)); }
+.simbolo::before { content: ""; position: absolute; inset: 0; border-radius: var(--raio); background: var(--superficie); opacity: 0; transform: scale(0.45); }
+.simbolo .ic { position: relative; width: 24px; height: 24px; transform: scale(0.917); }
+.recolhido { transform: translateY(var(--nav)); }
+.recolhido :is(.simbolo, .simbolo::before, .simbolo .ic) { transform: none; }
+.recolhido .simbolo::before { opacity: 1; transform: none; }
+.recolhido .rodape-acao .btn { margin-left: 58px; }
+.recolhido .nav li { transform: translateY(34px); opacity: 0; }
+.recolhido .rodape-acao { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+
+.viva { transition: transform var(--t) var(--cai); }
+.viva .simbolo { transition: transform calc(var(--t) + 0.06s) var(--mola); }
+.viva .simbolo .ic { transition: transform var(--t) var(--mola); }
+.viva .simbolo::before { transition: transform var(--t) var(--mola) 0.08s, opacity 0.25s 0.08s; }
+/* Ao recolher, o botão abre espaço antes de o símbolo chegar; ao voltar, espera ele sair. */
+.viva .rodape-acao .btn { transition: margin var(--t) var(--cai) 0.12s; }
+.viva.recolhido .rodape-acao .btn { transition: margin 0.2s ease-out; }
+.viva.recolhido .simbolo { transition-delay: 0.11s; }
+.viva .nav li { transition: transform 0.38s var(--cai), opacity 0.3s; }
 
 /* Perfil */
 .perfil { display: grid; gap: 26px; }

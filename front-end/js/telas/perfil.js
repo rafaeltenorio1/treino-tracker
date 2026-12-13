@@ -1,4 +1,5 @@
 import { avisar } from "../avisos.js";
+import { escolherImagens, haIlustracoes, imagens, prepararFiguras } from "../componentes/figura.js";
 import { el, icone, ocupar } from "../dom.js";
 import { aoMudarInstalacao, estadoDaInstalacao, instalar } from "../instalar.js";
 import { navegar } from "../rotas.js";
@@ -62,6 +63,17 @@ export function montar(raiz) {
     }
   });
 
+  const opcaoDeImagens = escolha({
+    titulo: "Imagens dos exercícios",
+    nome: "imagens",
+    opcoes: { ilustracoes: "Ilustrações", desenhos: "Desenhos" },
+    atual: imagens(),
+    aoEscolher: escolherImagens,
+  });
+  // Sem ilustrações, não há o que escolher.
+  opcaoDeImagens.hidden = !haIlustracoes();
+  prepararFiguras().then(() => (opcaoDeImagens.hidden = !haIlustracoes()));
+
   raiz.append(
     el(
       "div",
@@ -81,6 +93,7 @@ export function montar(raiz) {
         atual: window.tema.animacoes(),
         aoEscolher: window.tema.escolherAnimacoes,
       }),
+      opcaoDeImagens,
       instalacao(),
       botaoSair,
     ),
