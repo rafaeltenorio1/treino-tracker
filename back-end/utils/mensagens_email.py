@@ -9,13 +9,13 @@ from html import escape
 from utils.config import settings
 from utils.email import ConteudoEmail
 
-MARCA = "Treino"
-COR_FUNDO = "#F5F1EA"
+MARCA = "Anilha"
+COR_FUNDO = "#EEF1FC"
 COR_SUPERFICIE = "#FFFFFF"
-COR_BORDA = "#E3DACB"
-COR_TEXTO = "#1C2427"
-COR_TEXTO_SECUNDARIO = "#5E6B70"
-COR_PRINCIPAL = "#0B7D6D"
+COR_BORDA = "#DFE4F6"
+COR_TEXTO = "#101A45"
+COR_TEXTO_SECUNDARIO = "#4F5882"
+COR_PRINCIPAL = "#1D3FD1"
 COR_TEXTO_PRINCIPAL = "#FFFFFF"
 
 AVISO_NAO_FOI_VOCE = "Se não foi você, troque sua senha imediatamente."
@@ -74,7 +74,7 @@ def verificacao_email(link: str) -> ConteudoEmail:
         "Confirme seu e-mail",
         None,
         [
-            f"Confirme que este endereço é seu para começar a usar o {MARCA}. "
+            f"Confirme que este endereço é seu para começar a usar a {MARCA}. "
             f"O link vale por {settings.TOKEN_VERIFICACAO_HORAS} horas.",
             "Se você não criou uma conta, ignore este e-mail: cadastros não confirmados "
             f"são apagados em {settings.CADASTRO_NAO_VERIFICADO_DIAS} dias.",
@@ -88,7 +88,7 @@ def tentativa_de_cadastro(nome: str) -> ConteudoEmail:
         "Tentativa de cadastro com seu e-mail",
         nome,
         [
-            f"Alguém tentou criar uma conta no {MARCA} com este e-mail, que já está cadastrado. "
+            f"Alguém tentou criar uma conta na {MARCA} com este e-mail, que já está cadastrado. "
             "Nenhuma conta nova foi criada e nada mudou na sua.",
             f"Se foi você, é só entrar: {_link_front('entrar')}",
             "Se você não lembra a senha, ou se não reconhece esta conta, redefina a senha pelo "

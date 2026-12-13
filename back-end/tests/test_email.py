@@ -20,7 +20,7 @@ async def test_monta_mensagem_com_texto_e_html():
     assert mensagem["Subject"] == "Sua senha foi alterada"
     assert "Olá, Ana." in corpo_texto(mensagem)
     assert "203.0.113.7" in corpo_texto(mensagem)
-    assert corpo_texto(mensagem).rstrip().endswith("Treino")
+    assert corpo_texto(mensagem).rstrip().endswith("Anilha")
     assert "<h1" in corpo_html(mensagem)
 
 

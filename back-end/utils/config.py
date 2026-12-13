@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     SMTP_USUARIO: str = ""
     SMTP_SENHA: str = ""
     SMTP_TIMEOUT_S: int = 10
-    EMAIL_REMETENTE: str = "Treino <nao-responda@localhost>"
+    EMAIL_REMETENTE: str = "Anilha <nao-responda@localhost>"
 
     # Endereço do front-end, usado nos links enviados por e-mail.
     FRONT_URL: str = "http://localhost:5501"

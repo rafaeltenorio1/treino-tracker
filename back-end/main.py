@@ -39,7 +39,7 @@ def criar_app() -> FastAPI:
     # Em produção, a documentação some: não expõe o mapa das rotas.
     documentacao = settings.AMBIENTE == "desenvolvimento"
     app = FastAPI(
-        title="Treino",
+        title="Anilha",
         version="0.1.0",
         lifespan=lifespan,
         docs_url="/docs" if documentacao else None,
