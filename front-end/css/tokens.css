@@ -23,6 +23,12 @@
   --acao: #ffd23f;
   --no-acao: #14225c;
 
+  /* Letra de cada tipo de série: a mesma família de cor da etiqueta na lista */
+  --letra-aquecimento: #ffd23f;
+  --letra-dropset: #ff9aa6;
+  --letra-falha: #c9a9ff;
+  --letra-pausa: #8ad4ff;
+
   --fundo: #ffffff;
   --superficie: #eef1fc;
   --linha: #dfe4f6;
@@ -35,6 +41,10 @@
   --aquece-fundo: #fff0bd;
   --intensa: #98102a;
   --intensa-fundo: #fde3e6;
+  --falha: #55209c;
+  --falha-fundo: #ebe0ff;
+  --pausa: #0a4a75;
+  --pausa-fundo: #d6eeff;
   --quadro: #eef1fc; /* fundo das ilustrações */
 
   --fonte: "Red Hat Text", system-ui, sans-serif;
@@ -61,5 +71,9 @@
   --aquece-fundo: #40380f;
   --intensa: #ffb0ba;
   --intensa-fundo: #4a1a35;
+  --falha: #d5c0ff;
+  --falha-fundo: #3c2570;
+  --pausa: #a6deff;
+  --pausa-fundo: #11406b;
   --quadro: #c3cffb;
 }

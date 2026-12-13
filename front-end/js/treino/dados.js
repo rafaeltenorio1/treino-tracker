@@ -5,7 +5,8 @@ import * as banco from "../banco.js";
 
 // pesos: o peso escolhido fora do treino, por série de cada exercício. A ficha não guarda peso, então ele fica só
 // neste aparelho e vale até o próximo treino com o exercício.
-const VAZIO = { fichas: null, ultima: {}, pesos: {} };
+// metas: quando as repetições de cada exercício foram mudadas na ficha (ver metaMudou em resumo.js).
+const VAZIO = { fichas: null, ultima: {}, pesos: {}, metas: {} };
 // Limite de ids por pedido em GET /treinos/ultima-vez.
 const IDS_POR_PEDIDO = 30;
 
@@ -28,14 +29,14 @@ async function ultimaVez(fichas) {
 }
 
 /** Busca tudo no servidor. Sem internet, falha com ErroApi. */
-export async function doServidor(usuario, pesos) {
+export async function doServidor() {
   const resumos = await api.get("/fichas");
   const fichas = await Promise.all(resumos.map((ficha) => api.get(`/fichas/${ficha.id_ficha}`)));
-  return { fichas, ultima: await ultimaVez(fichas), pesos };
+  return { fichas, ultima: await ultimaVez(fichas) };
 }
 
-export function guardar(usuario, { fichas, ultima, pesos }) {
-  return banco.gravar(chave(usuario), { fichas, ultima, pesos }).catch((erro) => console.warn("As fichas não ficaram guardadas no aparelho.", erro));
+export function guardar(usuario, { fichas, ultima, pesos, metas }) {
+  return banco.gravar(chave(usuario), { fichas, ultima, pesos, metas }).catch((erro) => console.warn("As fichas não ficaram guardadas no aparelho.", erro));
 }
 
 export const esquecer = (usuario) => banco.apagar(chave(usuario));

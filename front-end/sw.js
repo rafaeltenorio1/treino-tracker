@@ -1,6 +1,6 @@
 // Guarda só os arquivos do app, nunca respostas da API: dados da pessoa ficam no IndexedDB (js/banco.js).
 // tests/test_front_arquivos.py confere a lista e a versão, e diz o que colocar aqui.
-const VERSAO = "31669e9189b8";
+const VERSAO = "9c769d308e40";
 const ARQUIVOS = [
   "/",
   "/css/app.css",
@@ -22,6 +22,7 @@ const ARQUIVOS = [
   "/js/avisos.js",
   "/js/banco.js",
   "/js/componentes/arrastar.js",
+  "/js/componentes/contagem.js",
   "/js/componentes/corpo.js",
   "/js/componentes/figura.js",
   "/js/componentes/folha.js",
@@ -46,16 +47,21 @@ const ARQUIVOS = [
   "/js/telas/redefinir-senha.js",
   "/js/telas/treino/cardio.js",
   "/js/telas/treino/como-fazer.js",
+  "/js/telas/treino/concluir.js",
   "/js/telas/treino/escolher.js",
   "/js/telas/treino/exercicio.js",
   "/js/telas/treino/opcoes.js",
+  "/js/telas/treino/registrar.js",
   "/js/telas/treino/serie.js",
   "/js/telas/treino.js",
   "/js/telas/verificar-email.js",
   "/js/tema.js",
+  "/js/treino/alarme.js",
   "/js/treino/dados.js",
   "/js/treino/edicao.js",
+  "/js/treino/fila.js",
   "/js/treino/nomes.js",
+  "/js/treino/registro.js",
   "/js/treino/resumo.js",
   "/manifest.webmanifest",
 ];

@@ -44,8 +44,8 @@
 .lista-abre { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; min-height: 72px; text-align: left; }
 .lista-exercicios button:focus-visible { outline-color: var(--texto); outline-offset: -2px; border-radius: var(--raio); }
 /* Os três pontos alinham com a margem da tela, mesmo com a área de toque maior que o desenho. */
-.opcoes, .alca { flex: none; width: 44px; height: 56px; margin-right: -11px; display: grid; place-items: center; color: var(--texto-suave); }
-.opcoes .ic { width: 18px; height: 18px; }
+.tres-pontos, .alca { flex: none; width: 44px; height: 56px; margin-right: -11px; display: grid; place-items: center; color: var(--texto-suave); }
+.tres-pontos .ic { width: 18px; height: 18px; }
 /* Botão dentro de um círculo. */
 .redondo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--linha); border-radius: 50%; color: var(--texto-suave); }
 .redondo .ic { width: 20px; height: 20px; }
@@ -54,7 +54,7 @@ button.redondo { border: 0; background: var(--campo); color: var(--no-campo); }
 button.redondo .ic { width: 26px; height: 26px; }
 button.redondo[aria-expanded="true"] { background: var(--campo-apoio); }
 button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; }
-@media (hover: hover) { .opcoes:hover { color: var(--texto); } }
+@media (hover: hover) { .tres-pontos:hover { color: var(--texto); } }
 
 /* Arrastar: segurar a linha não pode selecionar o texto nem abrir o menu do aparelho. */
 .rolagem .lista-exercicios { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -76,7 +76,9 @@ button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; 
 .etiquetas { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
 .etiqueta { padding: 2px 8px; border-radius: 7px; background: var(--superficie); font-size: 12px; font-weight: 700; line-height: 1.35; color: var(--texto-suave); }
 .etiqueta.aquecimento { background: var(--aquece-fundo); color: var(--aquece); }
-:is(.dropset, .ate_falha, .rest_pause).etiqueta { background: var(--intensa-fundo); color: var(--intensa); }
+.etiqueta.dropset { background: var(--intensa-fundo); color: var(--intensa); }
+.etiqueta.ate_falha { background: var(--falha-fundo); color: var(--falha); }
+.etiqueta.rest_pause { background: var(--pausa-fundo); color: var(--pausa); }
 .rolagem .lista-texto strong { font-size: 16px; font-weight: 700; }
 .rolagem .lista-texto small { display: block; margin-top: 3px; font-size: 14px; }
 .fim-lista { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--linha); }
@@ -146,6 +148,7 @@ button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; 
 .folha-ajuda { margin: 4px 0; text-align: center; font-size: 14px; color: var(--texto-suave); }
 .folha .avisos { bottom: calc(92px + env(safe-area-inset-bottom)); }
 .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dupla .btn { padding: 0 8px; font-size: 16.5px; }
 .perigo { color: var(--perigo); }
 
 /* Folha do exercício. Os atalhos rolam de lado até a borda da tela. */
@@ -243,6 +246,11 @@ li + li > .opcao:has(.redondo), #mais-opcoes .opcao { border-top: 1px solid var(
 .opcao[aria-pressed="true"] { font-weight: 700; }
 .opcao[aria-pressed="true"] .ic { margin-left: auto; color: var(--texto); }
 .selo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--superficie); font-size: 15px; font-weight: 700; }
+:is(.letra, .selo):is(.aquecimento, .dropset, .ate_falha, .rest_pause) { color: var(--no-acao); }
+:is(.letra, .selo).aquecimento { background: var(--letra-aquecimento); }
+:is(.letra, .selo).dropset { background: var(--letra-dropset); }
+:is(.letra, .selo).ate_falha { background: var(--letra-falha); }
+:is(.letra, .selo).rest_pause { background: var(--letra-pausa); }
 .opcao small { margin-left: auto; font-size: 14.5px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 .opcao:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
 @media (hover: hover) { .opcao:hover { text-decoration: underline; text-underline-offset: 3px; } }
@@ -253,3 +261,69 @@ li + li > .opcao:has(.redondo), #mais-opcoes .opcao { border-top: 1px solid var(
 .marcar input:focus-visible { outline-color: var(--texto); }
 .filtros { flex: none; display: grid; grid-template-columns: 1fr 136px; gap: 8px; padding: 2px 20px 8px; }
 .recado:not(:empty) { display: grid; gap: 12px; padding: 24px 0; text-align: center; }
+
+/* Treino em andamento: cabeçalho */
+.andamento { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.andamento strong { font: 800 18px/1 var(--fonte-titulo); }
+.andamento button { min-height: 44px; margin-right: -12px; padding: 0 12px; font-size: 15.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.progresso { height: 5px; margin-bottom: 6px; border-radius: 3px; background: rgb(10 22 92 / 0.38); overflow: hidden; }
+.progresso span { display: block; height: 100%; border-radius: 3px; background: var(--acao); transform-origin: 0 0; }
+.feitas { flex: none; display: grid; place-items: center; min-width: 40px; height: 34px; font-size: 15px; font-weight: 700; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.pronto .feitas { width: 34px; min-width: 34px; margin: 0 3px; border-radius: 50%; background: var(--acao); color: var(--no-acao); }
+.pronto .feitas .ic { width: 20px; height: 20px; stroke-width: 2.6; }
+.recado-fila { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin-bottom: 4px; padding: 8px 14px; border-radius: var(--raio); background: var(--superficie); text-align: left; font-size: 14.5px; }
+.recado-fila .ic { flex: none; width: 20px; height: 20px; color: var(--texto-suave); }
+.recado-fila span { flex: 1; }
+button.recado-fila { font-weight: 700; }
+button.recado-fila:focus-visible { outline-color: var(--texto); outline-offset: -3px; }
+.btn-descanso { background: var(--campo); color: var(--no-campo); font-variant-numeric: tabular-nums; }
+.btn-descanso .ic { width: 20px; height: 20px; color: var(--acao); }
+/* O descanso acabou: o botão cresce e volta. */
+.chama { animation: chama 0.5s var(--suave) 2; }
+@keyframes chama { 40% { transform: scale(1.04); } }
+
+/* Folha do exercício durante o treino */
+.registro { display: grid; grid-template-columns: 52px 1fr 1.15fr 56px; gap: 8px; align-items: center; }
+.serie-titulos.registro { margin-top: 12px; }
+.registro.sem-peso { grid-template-columns: 52px 1fr 56px; }
+.visto { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 2px; border: 2px solid var(--linha); border-radius: 50%; color: var(--texto-suave); transition: background 0.18s, border-color 0.18s; }
+.visto .ic { width: 24px; height: 24px; stroke-width: 2.4; opacity: 0.45; }
+.da-vez .visto { border-color: var(--texto-suave); color: var(--texto); }
+.da-vez .visto .ic { opacity: 1; }
+.feita .visto { border-color: var(--acao); background: var(--acao); color: var(--no-acao); }
+.feita .visto .ic { opacity: 1; animation: marcou 0.3s var(--suave); }
+@keyframes marcou { from { transform: scale(0.4); } 60% { transform: scale(1.15); } }
+.visto:focus-visible { outline-color: var(--texto); border-radius: 50%; }
+.registro-extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; padding-left: 60px; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.recorde { padding: 4px 11px; border-radius: 13px; background: var(--recorde-fundo); color: var(--recorde); font-size: 13.5px; font-weight: 700; }
+.partes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; }
+.partes button { min-width: 44px; min-height: 44px; text-decoration: underline; text-decoration-color: var(--texto-suave); text-underline-offset: 4px; }
+.mais-queda { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding-right: 8px; font-weight: 700; }
+.mais-queda .ic { width: 17px; height: 17px; }
+:is(.partes button, .mais-queda):focus-visible { outline-color: var(--texto); outline-offset: -3px; }
+
+/* Descanso, ou série de tempo valendo */
+.contagem { position: relative; overflow: hidden; padding: 17px 10px 12px; border-radius: 26px; background: var(--campo); color: var(--no-campo); text-align: center; font-variant-numeric: tabular-nums; }
+.barra-tempo { position: absolute; inset: 0 0 auto; height: 5px; background: rgb(10 22 92 / 0.38); }
+.barra-tempo span { display: block; height: 100%; background: var(--acao); transform-origin: 0 0; }
+.contagem p, .contagem-depois { padding: 0 10px; font-size: 15px; }
+.contagem-depois { display: inline-flex; max-width: 100%; align-items: center; gap: 4px; min-height: 44px; margin: -8px 0; font-weight: 700; }
+.contagem-depois span, .proximo span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.proximo { display: grid; min-width: 0; line-height: 1.2; }
+.proximo small { font-size: 13px; font-weight: 500; }
+.contagem-depois .ic { flex: none; width: 16px; height: 16px; }
+.contagem > div:last-child { display: flex; align-items: center; justify-content: space-between; }
+.contagem > div:last-child button { min-width: 62px; min-height: 46px; padding: 0 10px; border: 1.5px solid var(--campo-claro); border-radius: 23px; font-size: 15.5px; font-weight: 700; }
+.contagem > div:last-child [data-chave="principal"] { border-color: var(--no-campo); background: var(--no-campo); color: var(--campo); }
+.contagem .relogio { font: 800 36px/1.2 var(--fonte-titulo); }
+.contagem button:focus-visible { outline-color: var(--no-campo); outline-offset: -3px; border-radius: 26px; }
+
+/* Concluir e resumo */
+.numeros { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 8px 0 12px; text-align: center; }
+.numeros div { display: flex; flex-direction: column-reverse; padding: 14px 6px; border-radius: 18px; background: var(--superficie); }
+.numeros dt { font-size: 14px; color: var(--texto-suave); }
+.numeros dd { margin: 0; font: 800 20px/1.25 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.recordes { margin: 4px 0 8px; padding: 14px 18px; border-radius: 18px; background: var(--recorde-fundo); color: var(--recorde); }
+.recordes h3 { margin: 0 0 6px; }
+.recordes ul { display: grid; gap: 6px; padding: 0; list-style: none; font-size: 15px; }
+.recordes li { display: grid; }

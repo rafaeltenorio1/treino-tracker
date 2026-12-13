@@ -4,6 +4,7 @@ import { el } from "./dom.js";
 import { iniciarInstalacao } from "./instalar.js";
 import { enderecoAtual, iniciarRotas, navegar, registrar } from "./rotas.js";
 import { encerrarLocalmente, usuarioAtual } from "./sessao.js";
+import { carregar as carregarRegistro, ouvir } from "./treino/registro.js";
 
 const ABAS = [
   { caminho: "/", titulo: "Treino", icone: "treino" },
@@ -36,6 +37,7 @@ function layout(caminho, rota) {
     return { raiz: principal };
   }
   principal.className = "conteudo";
+  carregarRegistro(usuarioAtual()); // em qualquer aba, o que falta enviar do treino continua indo
   const pular = el("button", { type: "button", class: "btn btn-acao pular", texto: "Pular para o conteúdo", onclick: () => principal.focus() });
   const rodape = criarRodape(ABAS, caminho);
   app.replaceChildren(el("div", { class: "app" }, pular, principal, rodape.elemento));
@@ -48,6 +50,11 @@ addEventListener("sessao-expirada", async () => {
   const { caminho } = enderecoAtual();
   navegar(caminho === "/" ? "/entrar" : `/entrar?volta=${encodeURIComponent(caminho)}`, { substituir: true });
   avisar("Sua sessão expirou. Entre de novo para continuar.");
+});
+
+// Fora da aba Treino, o fim do descanso precisa aparecer de outro jeito.
+ouvir(({ fimDoDescanso }) => {
+  if (fimDoDescanso && enderecoAtual().caminho !== "/") avisar("Descanso terminado.", { acao: { texto: "Voltar ao treino", executar: () => navegar("/") } });
 });
 
 iniciarInstalacao();

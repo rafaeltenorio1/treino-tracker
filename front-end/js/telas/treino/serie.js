@@ -35,8 +35,8 @@ function ultimaVez({ edicao, ...alvo }) {
 }
 
 /** Muda esta série e, se a pessoa marcar, as seguintes do mesmo tipo. */
-const daquiEmDiante = (series, indice, seguintes) => (serie, i) => i === indice || (seguintes && i > indice && serie.tipo === series[indice].tipo);
-const temSeguintes = (series, indice) => series.some((serie, i) => i > indice && serie.tipo === series[indice].tipo);
+const daquiEmDiante = (series, indice, seguintes) => (serie, i) => i === indice || (seguintes && i > indice && serie.tipo === series[indice].tipo && !serie.feita);
+const temSeguintes = (series, indice) => series.some((serie, i) => i > indice && serie.tipo === series[indice].tipo && !serie.feita);
 
 export function vistaTipo(alvo) {
   return (folha) => {
@@ -65,7 +65,7 @@ export function vistaTipo(alvo) {
           el(
             "li",
             {},
-            el("button", { type: "button", class: "opcao", "aria-pressed": String(tipo === atual.tipo), onclick: () => escolher(tipo) }, el("span", { class: "selo", "aria-hidden": "true", texto: letra || "1" }), nome, tipo === atual.tipo && icone("feito")),
+            el("button", { type: "button", class: "opcao", "aria-pressed": String(tipo === atual.tipo), onclick: () => escolher(tipo) }, el("span", { class: `selo ${tipo}`, "aria-hidden": "true", texto: letra || "1" }), nome, tipo === atual.tipo && icone("feito")),
           ),
         ),
         series.length > 1 && el("li", {}, el("button", { type: "button", class: "opcao perigo", onclick: remover }, icone("lixo"), "Remover série")),
@@ -82,7 +82,8 @@ export function vistaMeta(alvo) {
     const serie = series[indice];
     const deTempo = exercicio.tipo === "tempo";
     const seguintes = caixa("Usar nas próximas séries também");
-    let mudanca = null;
+    // Sem repetições definidas (até a falha), o que a roda mostra já vale.
+    let mudanca = alvo.emTreino && !deTempo && !serie.repeticoes ? { repeticoes: 10 } : null;
     const mudar = (novo) => (mudanca = { ...mudanca, ...novo });
     return {
       titulo: deTempo ? "Tempo" : "Repetições",
@@ -121,6 +122,8 @@ export function vistaPeso(alvo) {
     const inicial = pesoDaSerie(item, alvo.indice, alvo.edicao.dados) ?? "0";
     const seguintes = caixa("Usar nas próximas séries também");
     let novo = inicial;
+    // Se as próximas tinham o mesmo peso, o mais provável é que ele mude em todas.
+    seguintes.campo.checked = Boolean(alvo.emTreino) && series.every((_, i) => !daquiEmDiante(series, alvo.indice, true)(series[i], i) || Number(pesoDaSerie(item, i, alvo.edicao.dados)) === Number(inicial));
     return {
       titulo: exercicio.carga_assistida ? "Ajuda da máquina" : "Peso",
       sub: `${alvo.nome}, ${exercicio.nome}`,
@@ -128,7 +131,7 @@ export function vistaPeso(alvo) {
       corpo: [
         el("div", { class: "rodas" }, rodasDePeso({ carga: inicial, aoMudar: (valor) => (novo = valor) }), el("span", { texto: "kg" })),
         el("p", { class: "folha-ajuda", texto: ultimaVez(alvo) }),
-        el("p", { class: "folha-ajuda", texto: "O peso fica neste aparelho, para o próximo treino." }),
+        !alvo.emTreino && el("p", { class: "folha-ajuda", texto: "O peso fica neste aparelho, para o próximo treino." }),
         temSeguintes(series, alvo.indice) && seguintes.elemento,
       ],
       pe: pronto(folha),

@@ -38,8 +38,16 @@ function pesosEscolhidos({ exercicio }, { pesos, ultima }) {
   return feita && Date.parse(feita) > escolha.em ? null : escolha.cargas;
 }
 
+/** A pessoa mudou as repetições (ou o tempo) na ficha depois da última vez que fez o exercício? */
+export function metaMudou({ exercicio: { id_exercicio: id } }, { metas, ultima }) {
+  const feita = ultima[id]?.at(-1)?.concluida_em;
+  return Boolean(metas[id] && (!feita || metas[id] > Date.parse(feita)));
+}
+
 /** O peso de uma série em texto decimal, ou null: o escolhido ou o da última vez. */
 export function pesoDaSerie(item, indice, dados) {
+  // No treino em andamento, cada série já tem o seu (registro.js).
+  if ("carga" in item.series[indice]) return Number(item.series[indice].carga) ? item.series[indice].carga : null;
   const escolhidos = pesosEscolhidos(item, dados);
   // Série criada depois da escolha: repete a última.
   const carga = escolhidos ? (escolhidos[indice] ?? escolhidos.at(-1)) : anterior(item.series, indice, dados.ultima[item.exercicio.id_exercicio])?.carga;

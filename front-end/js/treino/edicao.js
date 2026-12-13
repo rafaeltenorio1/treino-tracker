@@ -37,8 +37,10 @@ function semGrupoSozinho(itens) {
   return itens.map((item) => (item.grupo && itens.filter((outro) => outro.grupo === item.grupo).length < 2 ? { ...item, grupo: null } : item));
 }
 
+const mesmaMeta = (a, b) => a?.repeticoes === b?.repeticoes && a?.repeticoes_max === b?.repeticoes_max && a?.duracao_s === b?.duracao_s;
+
 /**
- * dados: { fichas, ultima, pesos }, alterado no lugar.
+ * dados: { fichas, ultima, pesos, metas }, alterado no lugar.
  * aoMudar(): redesenha a tela.
  */
 export function criarEdicao({ usuario, dados, aoMudar }) {
@@ -102,7 +104,13 @@ export function criarEdicao({ usuario, dados, aoMudar }) {
     ficha,
     mexeu: () => salvas.size > 0,
     salvarItens,
-    salvarItem: (id, posicao, mudancas) => salvarItens(id, ficha(id).itens.map((item, i) => (i === posicao ? { ...item, ...mudancas } : item))),
+    salvarItem(id, posicao, mudancas) {
+      const { exercicio, series } = ficha(id).itens[posicao];
+      if (mudancas.series?.some((serie, i) => series[i] && !mesmaMeta(serie, series[i]))) dados.metas = { ...dados.metas, [exercicio.id_exercicio]: Date.now() };
+      return salvarItens(id, ficha(id).itens.map((item, i) => (i === posicao ? { ...item, ...mudancas } : item)));
+    },
+    /** Espera o envio em andamento, se houver. */
+    terminar: () => envio,
     descansoEmTodos: (id, segundos) =>
       marcar(id, { descanso_padrao_s: segundos, itens: ficha(id).itens.map((item) => ({ ...item, descanso_s: null })) }, { descanso: segundos }),
     escolherPesos(id, posicao, carga, quais) {

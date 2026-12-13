@@ -1,6 +1,7 @@
 import { api, esquecerCsrf } from "./api.js";
 import * as banco from "./banco.js";
 import { esquecer } from "./treino/dados.js";
+import { esquecer as esquecerRegistro } from "./treino/registro.js";
 
 const CHAVE = "usuario";
 
@@ -61,6 +62,6 @@ export async function sair() {
     if (erro.status !== 401) throw erro; // 401 = a sessão já não existia
   }
   // Saiu de propósito: os treinos guardados saem junto. Se a sessão só expirou, eles ficam.
-  await esquecer(usuario).catch(() => {});
+  await Promise.all([esquecer(usuario), esquecerRegistro(usuario)]).catch(() => {});
   await encerrarLocalmente();
 }

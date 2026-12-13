@@ -4,16 +4,21 @@ import { miniatura } from "../../componentes/figura.js";
 import { el, icone } from "../../dom.js";
 import { carga, tempo } from "../../formatos.js";
 import { TIPOS_DE_SERIE } from "../../treino/nomes.js";
+import { treinoAtual } from "../../treino/registro.js";
 import { descansoDoItem, ehAquecimento, falado, meta, pesoDaSerie } from "../../treino/resumo.js";
 import { vistaComoFazer } from "./como-fazer.js";
 import { vistaDescanso, vistaNota, vistaRemover, vistaSubstituir } from "./opcoes.js";
+import { vistaRegistrar } from "./registrar.js";
 import { textoExtras, vistaMeta, vistaPeso, vistaTipo } from "./serie.js";
 
 const MAXIMO_SERIES = 20;
 
 /** alvo: { edicao, idFicha, posicao, iniciar }. iniciar: ação do botão principal. */
 export function vistaDoExercicio(alvo) {
+  const registrar = vistaRegistrar({ posicao: alvo.posicao, dados: alvo.edicao.dados });
   return (folha) => {
+    // "Iniciar treino" transforma esta mesma folha na de registrar as séries.
+    if (treinoAtual()) return registrar(folha);
     const { edicao, idFicha, posicao, iniciar } = alvo;
     const ficha = edicao.ficha(idFicha);
     const item = ficha.itens[posicao];
@@ -38,7 +43,7 @@ export function vistaDoExercicio(alvo) {
       return el(
         "li",
         { class: deTempo ? "serie sem-peso" : "serie" },
-        celula(`tipo-${i}`, qual, vistaTipo(alvoDaSerie), el("span", { class: letra && "letra", texto: letra || numero })),
+        celula(`tipo-${i}`, qual, vistaTipo(alvoDaSerie), el("span", { class: letra && `letra ${serie.tipo}`, texto: letra || numero })),
         celula(`meta-${i}`, `${qual}, ${falado(meta(serie))}${deTempo ? "" : " repetições"}`, vistaMeta(alvoDaSerie), meta(serie), serie.extras && el("small", { texto: textoExtras(serie) })),
         !deTempo && celula(`peso-${i}`, `${qual}, ${kg ? `${carga(kg)} quilos` : "sem peso"}`, vistaPeso(alvoDaSerie), kg ? carga(kg) : "–"),
       );

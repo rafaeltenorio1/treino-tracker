@@ -35,7 +35,7 @@ function opcao(nomeDoIcone, texto, aoTocar, { detalhe, perigo, simbolo = "seta",
   );
 }
 
-export const botaoOpcoes = (rotulo, aoTocar) => el("button", { type: "button", class: "opcoes", "aria-label": rotulo, onclick: aoTocar }, icone("pontos"));
+export const botaoOpcoes = (rotulo, aoTocar) => el("button", { type: "button", class: "tres-pontos", "aria-label": rotulo, onclick: aoTocar }, icone("pontos"));
 
 /** editarOrdem(): põe a lista da tela no modo de arrastar. */
 export function vistaOpcoesDoExercicio(alvo, { editarOrdem }) {

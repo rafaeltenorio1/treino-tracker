@@ -40,7 +40,7 @@ export function atualizarFolhas() {
  *   topo: elemento ao lado do título. centro: título no meio. antes: fica parado acima do corpo.
  *   classe: "cheia" (quase a tela toda) ou "alta" (altura fixa, para listas que mudam de tamanho).
  *   aoSair(fica): ao fechar; fica = true quando a folha só vai ser redesenhada.
- * folha: { abrir(vista), voltar(depois), fechar(depois), redesenhar() }. voltar fecha só a da
+ * folha: { abrir(vista), voltar(depois), fechar(depois), redesenhar(), naFrente() }. voltar fecha só a da
  *   frente; fechar, todas. depois() roda com elas já fora da tela.
  */
 export function abrirFolha(vista) {
@@ -97,6 +97,7 @@ export function abrirFolha(vista) {
     voltar: (depois) => pedirFechamento(false, depois),
     fechar: (depois) => pedirFechamento(true, depois),
     redesenhar,
+    naFrente: () => !pedido && pilha.at(-1) === folha,
   };
   const folha = {
     sair,

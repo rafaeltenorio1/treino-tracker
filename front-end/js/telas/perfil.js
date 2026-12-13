@@ -1,9 +1,11 @@
 import { avisar } from "../avisos.js";
 import { escolherImagens, haIlustracoes, imagens, prepararFiguras } from "../componentes/figura.js";
+import { abrirFolha } from "../componentes/folha.js";
 import { el, icone, ocupar } from "../dom.js";
 import { aoMudarInstalacao, estadoDaInstalacao, instalar } from "../instalar.js";
 import { navegar } from "../rotas.js";
 import { sair, usuarioAtual } from "../sessao.js";
+import { enviar, pendentes } from "../treino/registro.js";
 
 /** Grupo de opções em que só uma vale, aplicada na hora. */
 function escolha({ titulo, nome, opcoes, atual, aoEscolher }) {
@@ -49,10 +51,37 @@ function instalacao() {
   return bloco;
 }
 
+/** Sair apaga do aparelho o que o servidor ainda não recebeu. */
+function vistaSairComPendencias(sairDeVez) {
+  return (folha) => ({
+    titulo: "Sair e perder registros?",
+    centro: true,
+    corpo: el("p", { class: "folha-ajuda", texto: "Parte do seu treino ainda não foi enviada e só existe neste aparelho. Se sair agora, ela se perde. Conecte-se à internet e espere o envio para não perder nada." }),
+    pe: el(
+      "div",
+      { class: "dupla" },
+      el("button", { type: "button", class: "btn btn-perigo", texto: "Sair e perder", onclick: () => folha.fechar(sairDeVez) }),
+      el("button", { type: "button", class: "btn btn-acao", texto: "Ficar", onclick: () => folha.voltar() }),
+    ),
+  });
+}
+
 export function montar(raiz) {
   const { nome, email } = usuarioAtual();
   const botaoSair = el("button", { class: "btn btn-perigo", type: "button" }, icone("sair"), "Sair da conta");
   botaoSair.addEventListener("click", async () => {
+    const liberar = ocupar(botaoSair, "Saindo…");
+    try {
+      await enviar();
+      if (pendentes()) {
+        liberar();
+        abrirFolha(vistaSairComPendencias(sairDeVez));
+      } else await sairDeVez();
+    } finally {
+      liberar();
+    }
+  });
+  async function sairDeVez() {
     const liberar = ocupar(botaoSair, "Saindo…");
     try {
       await sair();
@@ -61,7 +90,7 @@ export function montar(raiz) {
       liberar();
       avisar(erro.semConexao ? "Para sair da conta, é preciso estar com internet." : erro.message);
     }
-  });
+  }
 
   const opcaoDeImagens = escolha({
     titulo: "Imagens dos exercícios",

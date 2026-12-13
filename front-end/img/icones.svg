@@ -21,6 +21,7 @@
   <symbol id="biset" viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="2.5"/><path d="M19 9v8a2 2 0 0 1-2 2H9"/></symbol>
   <symbol id="cardio" viewBox="0 0 24 24"><path d="M12.2 2.8c.4 3.7 6.3 6 6.3 11.7a6.5 6.5 0 0 1-13 0c0-2.5 1.2-4.4 2.7-5.8.2 1.7.9 2.7 2 3.1-.6-3.3.2-6.6 2-9z"/></symbol>
   <symbol id="ficha-opcoes" viewBox="0 0 24 24"><path d="M5 12h.01M19 12h.01" stroke-width="3.6"/><path d="M12 12h.01" stroke="#ffd23f" stroke-width="6.4"/></symbol>
+  <symbol id="sem-rede" viewBox="0 0 24 24"><path d="M7.5 18.5h9.3a3.9 3.9 0 0 0 1.8-7.3M8.6 7.2a5.6 5.6 0 0 1 8.6 3.2M6 10.4a4.1 4.1 0 0 0-.2 7.8M4 4l16 16"/></symbol>
   <symbol id="lapis" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
   <symbol id="nota" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM9 9h6M9 13h3"/></symbol>
   <symbol id="pega" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>

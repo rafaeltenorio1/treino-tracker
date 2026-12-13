@@ -1,18 +1,23 @@
 // Aba Treino: a ficha do dia, com os músculos e a lista de exercícios.
+import { api } from "../api.js";
 import { avisar, fecharAviso } from "../avisos.js";
 import { tornarArrastavel } from "../componentes/arrastar.js";
 import { corpo, seloDoMusculo } from "../componentes/corpo.js";
 import { miniatura, prepararFiguras } from "../componentes/figura.js";
+import { decorrido, relogio } from "../componentes/contagem.js";
 import { abrirFolha, atualizarFolhas } from "../componentes/folha.js";
 import { el, icone } from "../dom.js";
 import { diaDeHoje, duracaoLonga } from "../formatos.js";
 import { usuarioAtual } from "../sessao.js";
 import { doAparelho, doServidor, guardar } from "../treino/dados.js";
 import { criarEdicao } from "../treino/edicao.js";
+import * as registro from "../treino/registro.js";
 import { etiquetas, falado, fichaDoDia, minutos, resumoDoItem } from "../treino/resumo.js";
 import { vistaCardio } from "./treino/cardio.js";
+import { vistaConcluir, vistaConflito } from "./treino/concluir.js";
 import { vistaDoExercicio } from "./treino/exercicio.js";
 import { botaoDaFicha, botaoOpcoes, vistaAdicionar, vistaOpcoesDoExercicio } from "./treino/opcoes.js";
+import { vistaRegistrar } from "./treino/registrar.js";
 
 // A ficha que a pessoa abriu por último continua aberta ao voltar para a aba.
 let escolhida = null;
@@ -20,19 +25,21 @@ let escolhida = null;
 export async function montar(raiz, { rodape }) {
   raiz.classList.add("conteudo-fixo");
   const usuario = usuarioAtual();
-  const dados = { fichas: null, ultima: {}, pesos: {} };
+  const dados = { fichas: null, ultima: {}, pesos: {}, metas: {} };
   const edicao = criarEdicao({ usuario, dados, aoMudar: atualizar });
   let ordenando = false;
   let partes = null; // { topo, rolagem } da ficha na tela
+  let acabou = false; // o descanso acabou de terminar: o botão principal chama a atenção uma vez
 
-  const fichaAtual = () => dados.fichas.find((ficha) => ficha.id_ficha === escolhida) ?? dados.fichas[fichaDoDia(dados.fichas, diaDeHoje(usuario.fuso))];
+  /** A ficha aberta, ou undefined se não houver nenhuma. */
+  const fichaAtual = () => dados.fichas?.find((ficha) => ficha.id_ficha === escolhida) ?? dados.fichas?.[fichaDoDia(dados.fichas, diaDeHoje(usuario.fuso))];
 
   function desenhar() {
-    if (!dados.fichas.length) return mostrarVazio();
-    const ficha = fichaAtual();
+    const ficha = registro.treinoAtual() ?? fichaAtual();
+    if (!ficha) return mostrarVazio();
     partes = { topo: cabecalho(ficha), rolagem: el("div", { class: "rolagem" }, exercicios(ficha)) };
     raiz.replaceChildren(partes.topo, partes.rolagem);
-    partes.topo.querySelector('.abas [aria-pressed="true"]').scrollIntoView({ block: "nearest", inline: "nearest" });
+    partes.topo.querySelector('.abas [aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
     rodape.acompanhar(partes.rolagem);
     botaoPrincipal(ficha);
   }
@@ -40,7 +47,8 @@ export async function montar(raiz, { rodape }) {
   /** Depois de uma edição: troca o conteúdo sem perder a rolagem. */
   function atualizar() {
     if (!raiz.isConnected || !partes) return;
-    const ficha = fichaAtual();
+    const ficha = registro.treinoAtual() ?? fichaAtual();
+    if (!ficha) return desenhar();
     const topo = cabecalho(ficha);
     partes.topo.replaceWith(topo);
     partes.topo = topo;
@@ -53,7 +61,9 @@ export async function montar(raiz, { rodape }) {
 
   function botaoPrincipal(ficha) {
     rodape.fixar(ordenando);
-    if (ordenando) rodape.definirAcao(el("button", { type: "button", class: "btn btn-acao", texto: "Pronto", onclick: () => ordenar(false) }));
+    const treino = registro.treinoAtual();
+    if (treino) rodape.definirAcao(botaoDoTreino(treino));
+    else if (ordenando) rodape.definirAcao(el("button", { type: "button", class: "btn btn-acao", texto: "Pronto", onclick: () => ordenar(false) }));
     else rodape.definirAcao(ficha.itens.length ? botaoIniciar() : null);
   }
 
@@ -64,7 +74,48 @@ export async function montar(raiz, { rodape }) {
     if (sim) partes.rolagem.querySelector(".alca")?.focus({ preventScroll: true });
   }
 
+  /** Durante o treino, o botão leva à próxima série; no descanso, mostra quanto falta. */
+  function botaoDoTreino(treino) {
+    const proxima = registro.proxima();
+    const abrir = () => abrirFolha(vistaRegistrar({ posicao: treino.contagem?.tipo === "serie" ? treino.contagem.posicao : proxima.posicao, dados }));
+    if (treino.contagem) return el("button", { type: "button", class: "btn btn-descanso", onclick: abrir }, icone("descanso"), treino.contagem.tipo === "serie" ? "Valendo" : "Descanso", relogio(treino.contagem));
+    if (!proxima) return el("button", { type: "button", class: "btn btn-acao", texto: "Concluir treino", onclick: () => abrirFolha(vistaConcluir(dados)) });
+    return el("button", { type: "button", class: acabou ? "btn btn-acao chama" : "btn btn-acao", texto: "Continuar treino", onclick: abrir });
+  }
+
+  function cabecalhoDoTreino(treino) {
+    const total = treino.itens.reduce((soma, item) => soma + item.series.length, 0);
+    const feitas = registro.feitas().length;
+    const barra = el("span");
+    barra.style.transform = `scaleX(${feitas / total})`;
+    return el(
+      "header",
+      { class: "ficha-topo" },
+      el(
+        "div",
+        { class: "ficha-centro" },
+        el("div", { class: "andamento" }, el("p", {}, el("strong", { texto: `${feitas} de ${total}` }), " séries"), el("button", { type: "button", texto: "Concluir treino", onclick: () => abrirFolha(vistaConcluir(dados)) })),
+        el("div", { class: "progresso", "aria-hidden": "true" }, barra),
+        el(
+          "div",
+          { class: "ficha-capa" },
+          el("div", {}, el("h1", { texto: treino.nome }), el("p", { class: "tempo-total" }, icone("descanso"), decorrido(treino.iniciadaEm), "de treino")),
+          corpo(treino.itens),
+        ),
+      ),
+    );
+  }
+
+  /** Só aparece quando há algo parado na fila. */
+  function recadoDaFila() {
+    if (registro.parada() === "conflito") return el("button", { type: "button", class: "recado-fila", onclick: () => abrirFolha(vistaConflito()) }, icone("erro"), el("span", { texto: "Já havia outro treino aberto. Toque para resolver." }), icone("seta"));
+    if (registro.parada() !== "conexao" || !registro.pendentes()) return null;
+    const n = registro.seriesPendentes();
+    return el("p", { class: "recado-fila", role: "status" }, icone("sem-rede"), el("span", { texto: n ? `Sem conexão. ${n} ${n === 1 ? "série guardada" : "séries guardadas"} neste aparelho.` : "Sem conexão. O treino está guardado neste aparelho." }));
+  }
+
   function cabecalho(ficha) {
+    if (registro.treinoAtual()) return cabecalhoDoTreino(ficha);
     return el(
       "header",
       { class: "ficha-topo" },
@@ -141,7 +192,33 @@ export async function montar(raiz, { rodape }) {
     return el("li", {}, el("div", { class: "lista-abre" }, conteudo), alca);
   }
 
+  function linhaDoTreino(item, i) {
+    const feitas = item.series.filter((serie) => serie.feita).length;
+    const total = item.series.length;
+    const marcas = etiquetas(item);
+    const resumo = resumoDoItem(item, dados);
+    return el(
+      "li",
+      { class: feitas === total ? "pronto" : null },
+      el(
+        "button",
+        { type: "button", class: "lista-abre", onclick: () => abrirFolha(vistaRegistrar({ posicao: i, dados })) },
+        el("span", { class: "retrato" }, miniatura(item.exercicio), seloDoMusculo(item.exercicio)),
+        el(
+          "span",
+          { class: "lista-texto" },
+          marcas.length > 0 && el("span", { class: "etiquetas" }, marcas.map(({ tipo, texto }) => el("span", { class: `etiqueta ${tipo}`, texto }))),
+          el("strong", { texto: item.exercicio.nome }),
+          el("small", { "aria-hidden": "true", texto: resumo }),
+          el("span", { class: "sr", texto: `${falado(resumo)}. ${feitas} de ${total} feitas` }),
+        ),
+        el("span", { class: "feitas", "aria-hidden": "true" }, feitas === total ? icone("feito") : `${feitas}/${total}`),
+      ),
+    );
+  }
+
   function exercicios(ficha) {
+    if (registro.treinoAtual()) return [recadoDaFila(), el("ul", { class: "lista-exercicios em-treino" }, ficha.itens.map(linhaDoTreino))].filter(Boolean);
     const total = ficha.itens.length;
     const alvo = { edicao, idFicha: ficha.id_ficha };
     if (!total) {
@@ -156,6 +233,7 @@ export async function montar(raiz, { rodape }) {
     const lista = el("ul", { class: "lista-exercicios" }, ficha.itens.map((item, i) => linha(ficha, item, i)));
     tornarArrastavel(lista, { fim: () => rodape.elemento.getBoundingClientRect().top, aoSoltar: mover });
     return [
+      recadoDaFila(),
       el(
         "div",
         { class: "lista-titulo" },
@@ -168,9 +246,31 @@ export async function montar(raiz, { rodape }) {
   }
   const acrescentar = (nomeDoIcone, texto, vista) => el("button", { type: "button", class: "adicionar", onclick: () => abrirFolha(vista()) }, el("span", {}, icone(nomeDoIcone)), texto);
 
-  // Etapa 2: inicia o treino de verdade.
-  const iniciar = () => avisar("O registro das séries chega na próxima etapa.");
-  const botaoIniciar = () => el("button", { type: "button", class: "btn btn-acao", texto: "Iniciar treino", onclick: iniciar });
+  // Se uma mudança na ficha ainda está indo, o treino espera: o servidor copia a lista dela.
+  async function iniciar() {
+    await edicao.terminar();
+    if (!registro.treinoAtual()) registro.iniciar(fichaAtual(), dados);
+  }
+  const botaoIniciar = () =>
+    el("button", {
+      type: "button",
+      class: "btn btn-acao",
+      texto: "Iniciar treino",
+      onclick: async () => {
+        await iniciar();
+        abrirFolha(vistaRegistrar({ posicao: registro.proxima().posicao, dados }));
+      },
+    });
+
+  const parar = registro.ouvir(({ recusada, fimDoDescanso, esquecido }) => {
+    if (!raiz.isConnected) return parar();
+    acabou = Boolean(fimDoDescanso);
+    if (partes || registro.treinoAtual()) (partes ? atualizar : desenhar)();
+    if (fimDoDescanso) anuncio.textContent = "Descanso terminado.";
+    else if (anuncio.textContent) anuncio.textContent = "";
+    if (recusada) avisar(recusada, { duracao: null });
+    if (esquecido) avisar("O treino anterior ficou parado e foi concluído no horário da última série.", { duracao: null });
+  });
 
   function mostrarVazio() {
     partes = null;
@@ -207,22 +307,32 @@ export async function montar(raiz, { rodape }) {
 
   async function carregar() {
     await prepararFiguras();
+    await registro.carregar(usuario);
     Object.assign(dados, await doAparelho(usuario));
-    if (dados.fichas) desenhar();
+    if (!raiz.isConnected) return;
+    if (dados.fichas || registro.treinoAtual()) desenhar();
     else mostrarCarregando();
     try {
-      const novos = await doServidor(usuario, dados.pesos);
-      // Se a pessoa já mexeu na ficha, a resposta pode ser de antes da mudança: fica para a próxima.
-      if (!raiz.isConnected || edicao.mexeu()) return;
+      await registro.enviar(); // o que está na fila muda a "última vez"
+      const novos = await doServidor();
+      const aberto = registro.treinoAtual() || registro.pendentes() ? null : await api.get("/treinos/em-andamento");
+      if (!raiz.isConnected) return;
+      // Se a pessoa já mexeu na ficha ou treinou, a resposta pode ser de antes: fica para a próxima.
       // Sem mudança, não redesenha: a pessoa pode estar no meio da lista.
-      if (JSON.stringify(novos.fichas) === JSON.stringify(dados.fichas) && JSON.stringify(novos.ultima) === JSON.stringify(dados.ultima)) return;
-      dados.fichas = novos.fichas;
-      dados.ultima = novos.ultima;
-      await guardar(usuario, dados);
-      desenhar();
+      const igual = JSON.stringify(novos.fichas) === JSON.stringify(dados.fichas) && JSON.stringify(novos.ultima) === JSON.stringify(dados.ultima);
+      if (!igual && !edicao.mexeu() && !registro.pendentes()) {
+        Object.assign(dados, novos);
+        await guardar(usuario, dados);
+        if (partes) atualizar();
+        else desenhar();
+      }
+      if (aberto) {
+        registro.adotar(aberto, dados);
+        avisar("Você tem um treino em andamento. Ele continua aqui.");
+      }
     } catch (erro) {
       if (!("status" in erro)) throw erro;
-      if (raiz.isConnected && !dados.fichas) mostrarErro(erro);
+      if (raiz.isConnected && !dados.fichas && !registro.treinoAtual()) mostrarErro(erro);
     }
   }
 

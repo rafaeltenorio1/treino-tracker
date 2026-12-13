@@ -73,7 +73,7 @@ export function tornarArrastavel(lista, { fim, aoSoltar }) {
 
   lista.addEventListener("pointerdown", (evento) => {
     const linha = evento.target.closest("li");
-    if (!linha || evento.button !== 0 || g || evento.target.closest(".opcoes")) return;
+    if (!linha || evento.button !== 0 || g || evento.target.closest(".tres-pontos")) return;
     const mouse = evento.pointerType === "mouse";
     g = { linha, id: evento.pointerId, x0: evento.clientX, y0: evento.clientY, y: evento.clientY, mouse, ativo: false };
     if (evento.target.closest(".alca")) {
