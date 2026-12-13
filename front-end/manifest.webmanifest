@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Anilha",
+  "short_name": "Anilha",
+  "description": "Suas fichas, suas séries e sua evolução na academia.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1d3fd1",
+  "theme_color": "#1d3fd1",
+  "categories": ["fitness", "health"],
+  "icons": [
+    { "src": "img/pwa/icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "img/pwa/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/pwa/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/pwa/icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

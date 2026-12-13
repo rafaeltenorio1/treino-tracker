@@ -1,0 +1,7 @@
+/* Cores dos desenhos de exercícios (js/figuras.js). Tema claro e escuro. */
+:root{--tile:#eef1fc;--fb:#101a45;--fb2:#5a659a;--fm:#ffc400;--fe:#4c65d4;--fp:#b3c0f1}
+:root[data-tema=escuro]{--tile:#18214f;--fb:#f1f3ff;--fb2:#8f9ad0;--fm:#ffd23f;--fe:#8a9ef5;--fp:#3b4b9c}
+.fg{display:block;width:100%;height:100%}.fg *{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fg polyline.b{stroke:var(--fb)}.fg circle.b{fill:var(--fb)}.fg path.b{stroke:var(--fb)}.fg .b2{stroke:var(--fb2)}.fg .ha{stroke:var(--tile)}
+.fg polyline.m{stroke:var(--fm)}.fg circle.m{fill:var(--fm)}
+.fg .el{stroke:var(--fe)}.fg .ek{stroke:var(--fe)}.fg .ep{stroke:var(--fp)}.fg .ec,.fg .ef{fill:var(--fe)}.fg .ec2,.fg .ep2{fill:var(--fp)}.fg .ev{stroke:var(--tile)}.fg .ed{stroke:var(--fe);stroke-width:4;fill:var(--tile)}

@@ -1,0 +1,56 @@
+/* Paleta Cobalto. Toda cor do app sai daqui: os componentes só usam os papéis. */
+@font-face {
+  font-family: "Red Hat Display";
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fontes/red-hat-display-800.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Red Hat Text";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fontes/red-hat-text.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+
+  /* Iguais nos dois temas */
+  --campo: #1d3fd1;
+  --no-campo: #ffffff;
+  --campo-apoio: #4564e4;
+  --acao: #ffd23f;
+  --no-acao: #14225c;
+
+  --fundo: #ffffff;
+  --superficie: #eef1fc;
+  --linha: #dfe4f6;
+  --texto: #101a45;
+  --texto-suave: #4f5882;
+  --recorde: #0a5c3f;
+  --recorde-fundo: #c5f2dc;
+  --perigo: #b3122b;
+  --veu: #101a4599;
+
+  --fonte: "Red Hat Text", system-ui, sans-serif;
+  --fonte-titulo: "Red Hat Display", system-ui, sans-serif;
+
+  --raio: 14px;
+  --raio-folha: 22px;
+  --largura: 560px;
+  --suave: cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --fundo: #0c1233;
+  --superficie: #18214f;
+  --linha: #232d62;
+  --texto: #f1f3ff;
+  --texto-suave: #adb6e2;
+  --recorde: #8df0c8;
+  --recorde-fundo: #10402f;
+  --perigo: #ff9aa6;
+  --veu: #03061ab8;
+}

@@ -1,0 +1,158 @@
+*,
+*::before,
+*::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: fine) { html { overscroll-behavior: none; } }
+
+/* Celular deitado: nada embaixo do recorte da câmera. */
+#app { padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+
+body {
+  min-height: 100dvh;
+  font: 400 15px/1.45 var(--fonte);
+  background: var(--fundo);
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+h1, h2 { font-family: var(--fonte-titulo); font-weight: 800; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 24px; }
+h2 { font-size: 17px; }
+
+[hidden] { display: none !important; }
+a { color: inherit; }
+svg, img { display: block; }
+button, input { font: inherit; color: inherit; }
+button { padding: 0; border: 0; background: none; cursor: pointer; }
+a, button, input, label { touch-action: manipulation; }
+fieldset { min-width: 0; padding: 0; border: 0; }
+
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; border-radius: 6px; }
+/* Títulos recebem o foco ao trocar de tela só para o leitor de tela anunciar. */
+[tabindex="-1"]:focus { outline: none; }
+
+.suave { color: var(--texto-suave); }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Botões */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--raio);
+  background: var(--superficie);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.btn:focus-visible { border-radius: var(--raio); outline-color: var(--texto); }
+.btn-acao { background: var(--acao); color: var(--no-acao); }
+.btn-perigo { color: var(--perigo); }
+.btn:disabled { cursor: progress; opacity: 0.75; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { filter: brightness(0.96); }
+  [data-tema="escuro"] .btn:hover:not(:disabled) { filter: brightness(1.08); }
+}
+
+.girando {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(1turn); } }
+
+/* Campos. Letra de 16px: com menos, o iPhone dá zoom ao focar. */
+.campo { display: grid; gap: 6px; }
+.campo label { font-size: 14px; font-weight: 600; }
+.campo-ajuda { font-size: 13.5px; color: var(--texto-suave); }
+.campo-erro { font-size: 13.5px; font-weight: 600; color: var(--perigo); }
+.campo-erro:empty { display: none; }
+.entrada {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--texto-suave);
+  border-radius: 12px;
+  background: var(--fundo);
+  font-size: 16px;
+}
+.entrada:focus-visible { outline: 2px solid var(--texto); outline-offset: 0; border-color: var(--texto); border-radius: 12px; }
+.entrada[aria-invalid="true"] { border-color: var(--perigo); box-shadow: inset 0 0 0 1px var(--perigo); }
+.entrada-com-botao { position: relative; }
+.entrada-com-botao .entrada { padding-right: 52px; }
+.entrada-com-botao button {
+  position: absolute;
+  inset: 2px 2px auto auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--texto-suave);
+}
+
+/* Mensagem dentro da tela */
+.mensagem { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--superficie); font-size: 14.5px; }
+.mensagem:empty { display: none; }
+.mensagem .ic { width: 20px; height: 20px; }
+.mensagem-erro { color: var(--perigo); font-weight: 600; }
+
+/* Aviso flutuante */
+.avisos {
+  position: fixed;
+  inset: auto 0 calc(76px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  justify-items: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 420px;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--raio);
+  background: var(--texto);
+  color: var(--fundo);
+  font-size: 14.5px;
+  pointer-events: auto;
+  animation: aviso-entra 0.25s var(--suave);
+}
+.aviso button { min-width: 44px; min-height: 44px; padding: 0 12px; font-weight: 700; display: grid; place-items: center; }
+.aviso .ic { width: 18px; height: 18px; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(10px); } }
+
+/* Animações reduzidas, escolhidas no Perfil (js/tema.js): por padrão nada se move. Quem tem uma versão calma usa
+   .calmo-ok e a define no próprio CSS, em vez de sumir e parecer quebrado. */
+[data-calmo] :is(*, ::before, ::after):not(.calmo-ok) { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+[data-calmo] .girando { animation-duration: 1.6s; }

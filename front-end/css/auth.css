@@ -1,0 +1,62 @@
+/* Entrada: o nome na barra em cima, o formulário na folha de baixo. */
+.auth { min-height: 100dvh; display: flex; flex-direction: column; background: var(--campo); }
+.auth-campo {
+  flex: none;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  height: calc(148px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 20px 0;
+  color: var(--no-campo);
+}
+
+/* Medidas em em: a marca inteira acompanha o tamanho da letra. */
+.marca { position: relative; font: 800 62px/1 var(--fonte-titulo); letter-spacing: -0.02em; }
+/* Barra de aço: luz em cima, sombra embaixo. As mesmas cores do trecho em js/marca.js. */
+.marca::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% + 0.06em) -100vw auto;
+  height: 0.14em;
+  transform: translateY(-50%);
+  background: linear-gradient(#8ea3f4 0 25%, #5f7cec 25% 75%, #3753cf 75%);
+}
+.marca-letras { position: relative; display: flex; align-items: center; }
+.anilha { position: relative; top: 0.06em; flex: none; height: 1.466em; overflow: visible; animation: anilha-entra 0.7s var(--suave) 0.25s backwards; }
+.anilha-menor { z-index: 1; width: 0.397em; margin: 0 0.02em 0 0.07em; }
+.anilha-maior { width: 0.509em; margin-right: 0.07em; animation-delay: 0.45s; }
+/* Entram pela ponta direita da barra, de fora da tela. */
+@keyframes anilha-entra { from { transform: translateX(100vw); } }
+[data-calmo] .anilha { animation-name: anilha-entra-calma; }
+@keyframes anilha-entra-calma { from { transform: translateX(14px); opacity: 0; } }
+
+.auth-folha {
+  flex: 1;
+  padding: 26px 20px calc(28px + env(safe-area-inset-bottom));
+  border-radius: var(--raio-folha) var(--raio-folha) 0 0;
+  background: var(--fundo);
+}
+.auth-caixa { display: grid; gap: 18px; width: 100%; max-width: 400px; margin: 0 auto; }
+.auth-caixa form { display: grid; gap: 16px; }
+.auth-caixa h1 + p { margin-top: -10px; color: var(--texto-suave); }
+.auth-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-underline-offset: 3px; }
+@media (hover: hover) { .auth-link:hover { text-decoration-thickness: 2px; } }
+.auth-esqueci { justify-self: start; margin: -10px 0 -6px; font-size: 14.5px; }
+.auth-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; color: var(--texto-suave); }
+.auth-rodape .auth-link { color: var(--texto); }
+.auth-dev { justify-self: start; gap: 8px; margin-top: -14px; font-size: 14px; color: var(--texto-suave); text-decoration: underline; }
+.auth-destaque { font-weight: 700; color: var(--texto); overflow-wrap: anywhere; }
+.auth-acoes { display: grid; gap: 10px; }
+.auth-espera { display: flex; align-items: center; gap: 12px; }
+
+@media (min-width: 900px) {
+  .auth { flex-direction: row; }
+  .auth-campo { flex: 1; height: auto; padding: 48px; }
+  .marca { font-size: clamp(96px, 11vw, 168px); }
+  .auth-folha { flex: 1; display: grid; align-items: center; border-radius: 0; padding: 48px; }
+}
+/* Celular deitado ou teclado aberto: o formulário tem prioridade. */
+@media (max-height: 520px) and (max-width: 899px) {
+  .auth-campo { height: 64px; }
+  .marca { font-size: 34px; }
+}

@@ -1,0 +1,52 @@
+/* Estrutura das telas com a pessoa logada: conteúdo que rola e barra inferior opaca. */
+.app { height: 100dvh; display: flex; flex-direction: column; }
+.conteudo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: env(safe-area-inset-top); }
+.tela { width: 100%; max-width: var(--largura); margin: 0 auto; padding: 22px 20px 28px; }
+
+.pular { position: absolute; left: 12px; top: -80px; z-index: 5; width: auto; }
+.pular:focus { top: 12px; }
+
+.nav {
+  flex: none;
+  border-top: 1px solid var(--linha);
+  background: var(--fundo);
+  padding: 2px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.nav ul { display: flex; max-width: var(--largura); margin: 0 auto; padding: 0; list-style: none; }
+.nav li { flex: 1; min-width: 0; }
+.nav a {
+  min-height: 50px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--texto-suave);
+  text-decoration: none;
+}
+.nav a:focus-visible { outline-offset: -3px; }
+@media (hover: hover) { .nav a:hover { color: var(--texto); } }
+.nav [aria-current="page"] { color: var(--texto); font-weight: 700; }
+
+.vazio { min-height: 100%; display: grid; place-content: center; gap: 8px; padding: 32px; text-align: center; }
+.vazio p { max-width: 34ch; color: var(--texto-suave); }
+.vazio .btn { margin-top: 12px; }
+
+/* Perfil */
+.perfil { display: grid; gap: 26px; }
+.perfil-quem p { color: var(--texto-suave); overflow-wrap: anywhere; }
+.perfil section { display: grid; gap: 10px; }
+.perfil fieldset legend { padding: 0; margin-bottom: 10px; font: 800 17px/1.15 var(--fonte-titulo); }
+.opcoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.opcoes label {
+  position: relative;
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--raio);
+  background: var(--superficie);
+  cursor: pointer;
+}
+.opcoes input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.opcoes label:has(:checked) { background: var(--texto); color: var(--fundo); font-weight: 700; }
+.opcoes label:has(:focus-visible) { outline: 3px solid var(--texto); outline-offset: 2px; }

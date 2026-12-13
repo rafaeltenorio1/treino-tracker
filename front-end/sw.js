@@ -1,0 +1,88 @@
+// Guarda só os arquivos do app, nunca respostas da API: dados da pessoa ficam no IndexedDB (js/banco.js).
+// tests/test_front_arquivos.py confere a lista e a versão, e diz o que colocar aqui.
+const VERSAO = "7758ceddfab4";
+const ARQUIVOS = [
+  "/",
+  "/css/app.css",
+  "/css/auth.css",
+  "/css/base.css",
+  "/css/figuras.css",
+  "/css/tokens.css",
+  "/fontes/red-hat-display-800.woff2",
+  "/fontes/red-hat-text.woff2",
+  "/img/icones.svg",
+  "/img/pwa/apple-touch-icon.png",
+  "/img/pwa/icone-192.png",
+  "/img/pwa/icone-512.png",
+  "/img/pwa/icone-mascara-512.png",
+  "/img/pwa/icone.svg",
+  "/js/api.js",
+  "/js/app.js",
+  "/js/avisos.js",
+  "/js/banco.js",
+  "/js/config.js",
+  "/js/dev.js",
+  "/js/dom.js",
+  "/js/figuras.js",
+  "/js/instalar.js",
+  "/js/marca.js",
+  "/js/rotas.js",
+  "/js/sessao.js",
+  "/js/telas/auth-comum.js",
+  "/js/telas/cadastro.js",
+  "/js/telas/em-breve.js",
+  "/js/telas/esqueci-senha.js",
+  "/js/telas/login.js",
+  "/js/telas/perfil.js",
+  "/js/telas/redefinir-senha.js",
+  "/js/telas/verificar-email.js",
+  "/js/tema.js",
+  "/manifest.webmanifest",
+];
+
+const CACHE = `treino-${VERSAO}`;
+const DESENVOLVIMENTO = self.location.hostname === "localhost";
+
+self.addEventListener("install", (evento) => {
+  // cache: "reload" ignora o cache comum do navegador, que poderia ter um arquivo antigo.
+  const pedidos = ARQUIVOS.map((arquivo) => new Request(arquivo, { cache: "reload" }));
+  evento.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(pedidos)));
+});
+
+self.addEventListener("activate", (evento) => {
+  evento.waitUntil(
+    caches
+      .keys()
+      .then((nomes) => Promise.all(nomes.filter((nome) => nome !== CACHE).map((nome) => caches.delete(nome))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// A versão nova espera a pessoa tocar em "Atualizar" (js/instalar.js).
+self.addEventListener("message", (evento) => {
+  if (evento.data === "ativar") self.skipWaiting();
+});
+
+self.addEventListener("fetch", (evento) => {
+  const { request: pedido } = evento;
+  const { origin, pathname } = new URL(pedido.url);
+  // O resto (API, outros sites) passa direto, sem o service worker tocar.
+  if (pedido.method !== "GET" || origin !== self.location.origin || !ARQUIVOS.includes(pathname)) return;
+
+  evento.respondWith(DESENVOLVIMENTO ? daRede(pathname) : doCache(pathname));
+});
+
+// No aparelho: abre do cache, sem esperar a rede da academia.
+async function doCache(caminho) {
+  const cache = await caches.open(CACHE);
+  return (await cache.match(caminho)) ?? fetch(caminho);
+}
+
+// Programando: sempre o arquivo mais novo; o cache só entra sem conexão.
+async function daRede(caminho) {
+  try {
+    return await fetch(caminho, { cache: "no-cache" });
+  } catch {
+    return (await (await caches.open(CACHE)).match(caminho)) ?? Response.error();
+  }
+}
