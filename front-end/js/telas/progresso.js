@@ -5,6 +5,7 @@ import { miniatura } from "../componentes/figura.js";
 import { abrirFolha } from "../componentes/folha.js";
 import { desenharFogo, fogo, paraMudarDeCor } from "../componentes/fogo.js";
 import { graficoPequeno } from "../componentes/grafico.js";
+import { subirAoTopo } from "../componentes/rodape.js";
 import { desenharSemanas, QUANTAS } from "../componentes/semanas.js";
 import { el, icone } from "../dom.js";
 import { carga, dataTexto, dia, diaDaSemana, diaIso, duracao, duracaoLonga, segundaDe, somarDias } from "../formatos.js";
@@ -51,6 +52,7 @@ export function montar(raiz, { parametros, rodape }) {
   const rolagem = el("div", { class: "rolagem" });
   raiz.replaceChildren(el("header", { class: "ficha-topo" }, el("div", { class: "ficha-centro" }, el("div", { class: "fichas-titulo" }, el("h1", { texto: "Progresso" }), lugarDoFogo), lugarDasSemanas, abas)), rolagem);
   rodape.acompanhar(rolagem);
+  rodape.soSimbolo(() => subirAoTopo(rolagem));
 
   function desenharAbas() {
     const foco = abas.contains(document.activeElement);

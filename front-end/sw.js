@@ -1,7 +1,7 @@
 // Guarda os arquivos do app e as ilustrações já vistas. Nunca outra resposta da API: dados da pessoa
 // ficam no IndexedDB (js/banco.js).
 // tests/test_front_arquivos.py confere a lista e a versão, e diz o que colocar aqui.
-const VERSAO = "14ca5e275dd4";
+const VERSAO = "2e2bfcff79b6";
 const ARQUIVOS = [
   "/",
   "/css/app.css",

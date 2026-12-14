@@ -4,6 +4,7 @@ import { api } from "../api.js";
 import { corpo, seloDoMusculo } from "../componentes/corpo.js";
 import { miniatura } from "../componentes/figura.js";
 import { abrirFolha, atualizarFolhas, puxarParaFechar } from "../componentes/folha.js";
+import { subirAoTopo } from "../componentes/rodape.js";
 import { el, icone } from "../dom.js";
 import { usuarioAtual } from "../sessao.js";
 import { atualizarPersonalizados, catalogoVazio, combina, prepararCatalogo, procurar, temPersonalizados } from "../treino/catalogo.js";
@@ -87,9 +88,8 @@ export function montar(raiz, { rodape }) {
     rodape.acompanhar(grade);
     rodape.acompanhar(rolagem, { voltaNoTopo: false });
     rodape.soSimbolo(() => {
-      const behavior = document.documentElement.hasAttribute("data-calmo") ? "auto" : "smooth";
       const lista = aba.inert ? grade : rolagem;
-      if (lista.scrollTop) lista.scrollTo({ top: 0, behavior });
+      if (lista.scrollTop) subirAoTopo(lista);
       else rodape.recolher(false); // na aba, chegar ao topo não traz a barra: só um toque com a lista já no começo
     });
     desenharGrade();

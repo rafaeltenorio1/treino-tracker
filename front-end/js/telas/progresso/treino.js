@@ -6,6 +6,7 @@ import { seloDoMusculo } from "../../componentes/corpo.js";
 import { miniatura } from "../../componentes/figura.js";
 import { abrirFolha } from "../../componentes/folha.js";
 import { rodaDeNumeros, rodasDePeso, rodasDeTempo } from "../../componentes/roda.js";
+import { subirAoTopo } from "../../componentes/rodape.js";
 import { el, icone, mensagem, ocupar } from "../../dom.js";
 import { duracaoLonga } from "../../formatos.js";
 import { usuarioAtual } from "../../sessao.js";
@@ -47,6 +48,7 @@ export function montar(raiz, { parametros, rodape }) {
   const temAnterior = entrar();
   const voltar = () => botaoVoltar("/progresso?aba=treinos", temAnterior);
   let rolagem = null;
+  rodape.soSimbolo(() => subirAoTopo(rolagem));
 
   function moldura(topo, ...filhos) {
     const rolada = rolagem?.scrollTop ?? 0;
@@ -55,6 +57,7 @@ export function montar(raiz, { parametros, rodape }) {
     raiz.replaceChildren(el("header", { class: "ficha-topo" }, el("div", { class: "ficha-centro" }, topo)), rolagem);
     rodape.acompanhar(rolagem);
     rolagem.scrollTop = rolada;
+    if (!rolagem.scrollTop) rodape.recolher(false); // a lista nova pode ter ficado curta demais para rolar
     if (foco) rolagem.querySelector(`[data-chave="${foco}"]`)?.focus({ preventScroll: true });
   }
 

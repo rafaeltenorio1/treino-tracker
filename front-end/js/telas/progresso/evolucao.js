@@ -1,6 +1,7 @@
 // A evolução num exercício: um gráfico de uma medida por vez e, embaixo, cada treino.
 import { miniatura } from "../../componentes/figura.js";
 import { graficoDeLinha } from "../../componentes/grafico.js";
+import { subirAoTopo } from "../../componentes/rodape.js";
 import { el, icone } from "../../dom.js";
 import { carga, dia, duracao } from "../../formatos.js";
 import { usuarioAtual } from "../../sessao.js";
@@ -45,6 +46,7 @@ export function montar(raiz, { parametros, rodape }) {
   const rolagem = el("div", { class: "rolagem" }, carregando("Carregando a evolução…"));
   raiz.replaceChildren(el("header", { class: "ficha-topo" }, el("div", { class: "ficha-centro" }, el("div", { class: "fichas-titulo" }, voltar, pilula), capa)), rolagem);
   rodape.acompanhar(rolagem);
+  rodape.soSimbolo(() => subirAoTopo(rolagem));
 
   const desde = (meses) => {
     const inicio = new Date();

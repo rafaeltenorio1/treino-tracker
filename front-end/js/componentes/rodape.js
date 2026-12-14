@@ -5,6 +5,9 @@ import { el, icone } from "../dom.js";
 
 const ROLAGEM_PARA_RECOLHER = 8;
 
+/** Leva uma lista ao começo, deslizando (ou direto, com as animações reduzidas). */
+export const subirAoTopo = (lista) => lista.scrollTo({ top: 0, behavior: document.documentElement.hasAttribute("data-calmo") ? "auto" : "smooth" });
+
 export function criarRodape(abas, atual) {
   const nav = el(
     "nav",
