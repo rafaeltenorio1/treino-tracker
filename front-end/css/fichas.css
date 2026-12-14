@@ -1,0 +1,68 @@
+/* Aba Fichas, ficha aberta e ficha compartilhada. O cabeçalho e as listas são os de treino.css. */
+.fichas-titulo { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.fichas-titulo .tres-pontos { color: inherit; }
+.voltar { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; }
+:is(.voltar, .fichas-titulo .tres-pontos):focus-visible { outline-offset: -3px; }
+/* 38px de altura à vista, 44px de toque. */
+.nova-ficha { position: relative; isolation: isolate; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; color: var(--no-acao); font-size: 15px; font-weight: 700; }
+.nova-ficha::before { content: ""; position: absolute; inset: 3px 0; z-index: -1; border-radius: 19px; background: var(--acao); }
+.nova-ficha .ic { width: 18px; height: 18px; stroke-width: 2.4; }
+.nova-ficha:focus-visible { outline-color: var(--no-campo); border-radius: 22px; }
+
+/* A semana: o número da ficha de cada dia */
+.semana { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 8px; padding: 0; list-style: none; text-align: center; font-size: 13.5px; }
+.semana li { position: relative; display: grid; justify-items: center; gap: 6px; padding-bottom: 8px; }
+.semana b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--campo-sombra); font: 800 17px/1 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+@media (max-width: 350px) { .semana b { width: 36px; height: 36px; font-size: 15px; } }
+.semana .tem b { background: var(--acao); color: var(--no-acao); }
+.semana .hoje { font-weight: 700; }
+.semana .hoje::after { content: ""; position: absolute; bottom: 0; width: 18px; height: 3px; border-radius: 2px; background: currentColor; }
+
+.lista-fichas { padding: 0; list-style: none; }
+.lista-fichas li { position: relative; display: flex; align-items: center; background: var(--fundo); }
+.lista-fichas li + li { border-top: 1px solid var(--linha); }
+.ficha-linha { flex: 1; min-width: 0; display: flex; align-items: center; gap: 18px; min-height: 120px; padding: 12px 0; text-decoration: none; }
+.ficha-linha:focus-visible { outline-color: var(--texto); outline-offset: -2px; border-radius: var(--raio); }
+.ficha-linha .corpo { height: 88px; fill: var(--corpo); }
+.ficha-linha .corpo .principal { fill: var(--corpo-principal); }
+.ficha-linha .corpo .secundario { fill: var(--corpo-secundario); }
+.ficha-texto { flex: 1; min-width: 0; }
+.ficha-texto strong { display: block; font: 800 18px/1.2 var(--fonte-titulo); }
+.ficha-texto small { display: block; margin-top: 4px; font-size: 14px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.ficha-dias { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-bottom: 6px; font-size: 14px; font-weight: 500; color: var(--texto-suave); }
+.selo-dia { flex: none; padding: 2px 9px; border-radius: 8px; background: var(--acao); color: var(--no-acao); font-size: 12.5px; font-weight: 700; }
+@media (hover: hover) { a.ficha-linha:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
+.ordem-titulo { min-height: 40px; font-size: 19px; line-height: 40px; }
+.ver-arquivadas { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; border-top: 1px solid var(--linha); font-weight: 500; color: var(--texto-suave); }
+.ver-arquivadas .ic { width: 18px; height: 18px; }
+.ver-arquivadas:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
+/* Reordenando: o símbolo "Treino" do rodapé não é a aba aberta. */
+.rodape:has(.nav li:not(:first-child) [aria-current]) .simbolo { color: var(--texto-suave); }
+
+/* Dias que ligam e desligam */
+.escolher-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.escolher-dias button { min-height: 44px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--texto-suave); font-size: 14px; font-weight: 600; }
+.escolher-dias [aria-pressed="true"] { background: var(--acao); color: var(--no-acao); box-shadow: none; font-weight: 700; }
+.escolher-dias button:focus-visible { border-radius: 22px; }
+.ficha-topo .escolher-dias { margin-top: 10px; }
+.ficha-topo .escolher-dias [aria-pressed="false"] { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.5); }
+
+.form-ficha { display: grid; gap: 18px; }
+.rotulo { font-size: 14px; font-weight: 600; }
+.arquivadas { padding: 0; list-style: none; }
+.arquivadas li { display: flex; align-items: center; gap: 12px; min-height: 68px; }
+.arquivadas li + li { border-top: 1px solid var(--linha); }
+.arquivadas li > span { flex: 1; min-width: 0; }
+.arquivadas strong { display: block; font-size: 16px; }
+.arquivadas small { font-size: 14px; color: var(--texto-suave); }
+.link-da-ficha { margin: 4px 0 12px; padding: 12px 14px; border-radius: var(--raio); background: var(--superficie); font-size: 14.5px; overflow-wrap: anywhere; user-select: all; }
+
+/* Quem recebe o link */
+.compartilhada .rolagem { padding-bottom: 14px; }
+.compartilhada .vazio { flex: 1; }
+.de-quem { min-height: 34px; line-height: 34px; font-size: 15px; font-weight: 500; }
+.compartilhada-pe { flex: none; width: 100%; max-width: var(--largura); margin: 0 auto; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); }
+.compartilhada-pe p { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--texto-suave); }
+.compartilhada-pe .auth-link { color: var(--texto); }
+.descanso-da-linha { flex: none; display: flex; align-items: center; gap: 5px; font-size: 14px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.descanso-da-linha .ic { width: 16px; height: 16px; }

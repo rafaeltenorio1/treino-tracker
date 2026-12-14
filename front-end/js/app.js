@@ -22,7 +22,9 @@ registrar("/esqueci-senha", { titulo: "Esqueci a senha", publica: true, carregar
 registrar("/redefinir-senha", { titulo: "Criar senha nova", publica: true, carregar: () => import("./telas/redefinir-senha.js") });
 registrar("/verificar-email", { titulo: "Confirmar e-mail", publica: true, carregar: () => import("./telas/verificar-email.js") });
 registrar("/", { titulo: "Treino", topoCobalto: true, carregar: () => import("./telas/treino.js") });
-registrar("/fichas", { titulo: "Fichas", carregar: emBreve });
+registrar("/fichas", { titulo: "Fichas", topoCobalto: true, carregar: () => import("./telas/fichas.js") });
+registrar("/fichas/:id", { titulo: "Ficha", aba: "/fichas", topoCobalto: true, carregar: () => import("./telas/fichas/ficha.js") });
+registrar("/compartilhada/:codigo", { titulo: "Ficha compartilhada", publica: true, carregar: () => import("./telas/compartilhada.js") });
 registrar("/progresso", { titulo: "Progresso", carregar: emBreve });
 registrar("/exercicios", { titulo: "Exercícios", carregar: emBreve });
 registrar("/perfil", { titulo: "Perfil", carregar: () => import("./telas/perfil.js") });
@@ -39,7 +41,7 @@ function layout(caminho, rota) {
   principal.className = "conteudo";
   carregarRegistro(usuarioAtual()); // em qualquer aba, o que falta enviar do treino continua indo
   const pular = el("button", { type: "button", class: "btn btn-acao pular", texto: "Pular para o conteúdo", onclick: () => principal.focus() });
-  const rodape = criarRodape(ABAS, caminho);
+  const rodape = criarRodape(ABAS, rota.aba ?? caminho);
   app.replaceChildren(el("div", { class: "app" }, pular, principal, rodape.elemento));
   return { raiz: principal, rodape };
 }

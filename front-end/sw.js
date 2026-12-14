@@ -1,11 +1,12 @@
 // Guarda só os arquivos do app, nunca respostas da API: dados da pessoa ficam no IndexedDB (js/banco.js).
 // tests/test_front_arquivos.py confere a lista e a versão, e diz o que colocar aqui.
-const VERSAO = "655eaaeebc6f";
+const VERSAO = "9604501fca0e";
 const ARQUIVOS = [
   "/",
   "/css/app.css",
   "/css/auth.css",
   "/css/base.css",
+  "/css/fichas.css",
   "/css/figuras.css",
   "/css/tokens.css",
   "/css/treino.css",
@@ -40,8 +41,13 @@ const ARQUIVOS = [
   "/js/sessao.js",
   "/js/telas/auth-comum.js",
   "/js/telas/cadastro.js",
+  "/js/telas/compartilhada.js",
   "/js/telas/em-breve.js",
   "/js/telas/esqueci-senha.js",
+  "/js/telas/fichas/comum.js",
+  "/js/telas/fichas/ficha.js",
+  "/js/telas/fichas/opcoes.js",
+  "/js/telas/fichas.js",
   "/js/telas/login.js",
   "/js/telas/perfil.js",
   "/js/telas/redefinir-senha.js",
@@ -51,6 +57,7 @@ const ARQUIVOS = [
   "/js/telas/treino/concluir.js",
   "/js/telas/treino/escolher.js",
   "/js/telas/treino/exercicio.js",
+  "/js/telas/treino/lista.js",
   "/js/telas/treino/opcoes.js",
   "/js/telas/treino/registrar.js",
   "/js/telas/treino/serie.js",
@@ -61,6 +68,7 @@ const ARQUIVOS = [
   "/js/treino/catalogo.js",
   "/js/treino/dados.js",
   "/js/treino/edicao.js",
+  "/js/treino/fichas.js",
   "/js/treino/fila.js",
   "/js/treino/nomes.js",
   "/js/treino/registro.js",

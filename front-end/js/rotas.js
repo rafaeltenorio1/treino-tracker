@@ -9,11 +9,24 @@ let versao = 0;
 
 /**
  * publica: abre sem login. soDeslogado: quem já entrou vai para o início.
+ * caminho pode ter um valor no fim: "/fichas/:id" chega à tela em parametros.get("id").
+ * aba: a aba da barra inferior, quando não é o próprio caminho.
  * topoCobalto: a barra de status do celular acompanha o cabeçalho azul.
  * carregar: import da tela, que exporta montar(raiz, { parametros, rodape }).
  */
 export function registrar(caminho, rota) {
   rotas.set(caminho, rota);
+}
+
+/** A rota do endereço e, nas que terminam com ":nome", o valor. */
+function achar(caminho) {
+  if (rotas.has(caminho)) return { rota: rotas.get(caminho) };
+  const corte = caminho.lastIndexOf("/");
+  for (const [modelo, rota] of rotas) {
+    const [inicio, nome] = modelo.split(":");
+    if (nome && inicio === caminho.slice(0, corte + 1) && caminho.length > corte + 1) return { rota, nome, valor: caminho.slice(corte + 1) };
+  }
+  return {};
 }
 
 export function enderecoAtual() {
@@ -36,8 +49,9 @@ async function desenhar() {
   // Se a pessoa trocar de tela no meio do carregamento, só a última continua.
   const minha = ++versao;
   const { caminho, parametros } = enderecoAtual();
-  const rota = rotas.get(caminho);
+  const { rota, nome, valor } = achar(caminho);
   if (!rota) return navegar("/", { substituir: true });
+  if (nome) parametros.set(nome, valor);
 
   if (!rota.publica || rota.soDeslogado) {
     const usuario = await carregarUsuario();

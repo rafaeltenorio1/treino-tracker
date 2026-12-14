@@ -1,9 +1,8 @@
 // Aba Treino: a ficha do dia, com os músculos e a lista de exercícios.
 import { api } from "../api.js";
 import { avisar, fecharAviso } from "../avisos.js";
-import { tornarArrastavel } from "../componentes/arrastar.js";
-import { corpo, seloDoMusculo } from "../componentes/corpo.js";
-import { miniatura, prepararFiguras } from "../componentes/figura.js";
+import { corpo } from "../componentes/corpo.js";
+import { prepararFiguras } from "../componentes/figura.js";
 import { decorrido, relogio } from "../componentes/contagem.js";
 import { abrirFolha, atualizarFolhas } from "../componentes/folha.js";
 import { el, icone } from "../dom.js";
@@ -11,14 +10,14 @@ import { diaDeHoje, duracaoLonga } from "../formatos.js";
 import { usuarioAtual } from "../sessao.js";
 import { doAparelho, doServidor, guardar } from "../treino/dados.js";
 import { prepararCatalogo } from "../treino/catalogo.js";
-import { criarEdicao } from "../treino/edicao.js";
+import { criarEdicao, terminarEdicoes } from "../treino/edicao.js";
 import * as registro from "../treino/registro.js";
-import { etiquetas, falado, fichaDoDia, minutos, resumoDoItem } from "../treino/resumo.js";
+import { fichaDoDia, minutos } from "../treino/resumo.js";
 import { vistaAlcance } from "./treino/alcance.js";
 import { vistaCardio } from "./treino/cardio.js";
 import { vistaConcluir, vistaConflito } from "./treino/concluir.js";
-import { vistaDoExercicio } from "./treino/exercicio.js";
-import { botaoDaFicha, botaoOpcoes, mudarNoTreino, vistaAdicionar, vistaOpcoesDoExercicio } from "./treino/opcoes.js";
+import { acrescentar, conteudoDaLinha, listaDaFicha } from "./treino/lista.js";
+import { botaoDaFicha, mudarNoTreino, vistaAdicionar } from "./treino/opcoes.js";
 import { vistaRegistrar } from "./treino/registrar.js";
 
 // A ficha que a pessoa abriu por último continua aberta ao voltar para a aba.
@@ -180,61 +179,16 @@ export async function montar(raiz, { rodape }) {
 
   const editarOrdem = () => ordenar(true);
 
-  function linha(ficha, item, i) {
-    const { nome } = item.exercicio;
-    const alvo = { edicao, idFicha: ficha.id_ficha, posicao: i, iniciar };
-    const resumo = resumoDoItem(item, dados);
-    const marcas = etiquetas(item);
-    const conteudo = [
-      el("span", { class: "retrato" }, miniatura(item.exercicio), seloDoMusculo(item.exercicio)),
-      el(
-        "span",
-        { class: "lista-texto" },
-        marcas.length > 0 && el("span", { class: "etiquetas" }, marcas.map(({ tipo, texto }) => el("span", { class: `etiqueta ${tipo}`, texto }))),
-        el("strong", { texto: nome }),
-        el("small", { "aria-hidden": "true", texto: resumo }),
-        el("span", { class: "sr", texto: falado(resumo) }),
-      ),
-    ];
-    if (!ordenando) {
-      return el(
-        "li",
-        {},
-        el("button", { type: "button", class: "lista-abre", onclick: () => abrirFolha(vistaDoExercicio(alvo)) }, conteudo),
-        botaoOpcoes(`Opções de ${nome}`, () => abrirFolha(vistaOpcoesDoExercicio(alvo, { editarOrdem }))),
-      );
-    }
-    const alca = el("button", { type: "button", class: "alca", "aria-label": `Mover ${nome}, posição ${i + 1}. Use as setas para cima e para baixo` }, icone("pega"));
-    alca.addEventListener("keydown", (evento) => {
-      const para = i + ({ ArrowUp: -1, ArrowDown: 1 }[evento.key] ?? 0);
-      if (para === i || !ficha.itens[para]) return;
-      evento.preventDefault();
-      mover(i, para);
-      partes.rolagem.querySelectorAll(".alca")[para].focus();
-    });
-    return el("li", {}, el("div", { class: "lista-abre" }, conteudo), alca);
-  }
-
   function linhaDoTreino(item, i) {
     const feitas = item.series.filter((serie) => serie.feita).length;
     const total = item.series.length;
-    const marcas = etiquetas(item);
-    const resumo = resumoDoItem(item, dados);
     return el(
       "li",
       { class: feitas === total ? "pronto" : null },
       el(
         "button",
         { type: "button", class: "lista-abre", onclick: () => abrirFolha(vistaRegistrar({ posicao: i, dados })) },
-        el("span", { class: "retrato" }, miniatura(item.exercicio), seloDoMusculo(item.exercicio)),
-        el(
-          "span",
-          { class: "lista-texto" },
-          marcas.length > 0 && el("span", { class: "etiquetas" }, marcas.map(({ tipo, texto }) => el("span", { class: `etiqueta ${tipo}`, texto }))),
-          el("strong", { texto: item.exercicio.nome }),
-          el("small", { "aria-hidden": "true", texto: resumo }),
-          el("span", { class: "sr", texto: `${falado(resumo)}. ${feitas} de ${total} feitas` }),
-        ),
+        conteudoDaLinha(item, dados, `. ${feitas} de ${total} feitas`),
         el("span", { class: "feitas", "aria-hidden": "true" }, feitas === total ? icone("feito") : `${feitas}/${total}`),
       ),
     );
@@ -254,9 +208,11 @@ export async function montar(raiz, { rodape }) {
         el("button", { type: "button", class: "btn btn-acao", texto: "Adicionar exercício", onclick: () => abrirFolha(vistaAdicionar(alvo)) }),
       );
     }
-    const lista = el("ul", { class: emTreino ? "lista-exercicios em-treino" : "lista-exercicios" }, itens.map((item, i) => (emTreino && !ordenando ? linhaDoTreino(item, i) : linha({ ...ficha, itens }, item, i))));
     // No treino, segurar uma linha não arrasta: um toque demorado mudaria a ordem sem querer.
-    if (!emTreino || ordenando) tornarArrastavel(lista, { fim: () => rodape.elemento.getBoundingClientRect().top, aoSoltar: mover });
+    const lista =
+      emTreino && !ordenando
+        ? el("ul", { class: "lista-exercicios em-treino" }, itens.map(linhaDoTreino))
+        : listaDaFicha({ itens, dados, alvo: { ...alvo, iniciar }, ordenando, editarOrdem, mover, fim: () => rodape.elemento.getBoundingClientRect().top });
     return [
       recadoDaFila(),
       el(
@@ -269,7 +225,6 @@ export async function montar(raiz, { rodape }) {
       !ordenando && el("div", { class: "fim-lista" }, acrescentar("mais", "Adicionar exercício", () => vistaAdicionar(alvo)), !emTreino && acrescentar("cardio", "Registrar cardio", vistaCardio)),
     ].filter(Boolean);
   }
-  const acrescentar = (nomeDoIcone, texto, vista) => el("button", { type: "button", class: "adicionar", onclick: () => abrirFolha(vista()) }, el("span", {}, icone(nomeDoIcone)), texto);
 
   // Se uma mudança na ficha ainda está indo, o treino espera: o servidor copia a lista dela.
   async function iniciar() {
@@ -353,6 +308,7 @@ export async function montar(raiz, { rodape }) {
     else mostrarCarregando();
     prepararCatalogo(usuario);
     try {
+      await terminarEdicoes();
       await registro.enviar(); // o que está na fila muda a "última vez"
       const novos = await doServidor();
       const aberto = registro.treinoAtual() || registro.pendentes() ? null : await api.get("/treinos/em-andamento");

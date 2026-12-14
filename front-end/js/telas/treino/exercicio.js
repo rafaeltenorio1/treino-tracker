@@ -13,12 +13,13 @@ import { textoExtras, vistaMeta, vistaPeso, vistaTipo } from "./serie.js";
 
 const MAXIMO_SERIES = 20;
 
-/** alvo: { edicao, idFicha, posicao, iniciar }. iniciar: ação do botão principal. */
+/** alvo: { edicao, idFicha, posicao, iniciar }. iniciar: ação do botão principal. Sem ela (aba Fichas), a
+ *  folha só edita, mesmo com um treino em andamento. */
 export function vistaDoExercicio(alvo) {
   const registrar = vistaRegistrar({ posicao: alvo.posicao, dados: alvo.edicao.dados });
   return (folha) => {
     // "Iniciar treino" transforma esta mesma folha na de registrar as séries.
-    if (treinoAtual()) return registrar(folha);
+    if (alvo.iniciar && treinoAtual()) return registrar(folha);
     const { edicao, idFicha, posicao, iniciar } = alvo;
     const ficha = edicao.ficha(idFicha);
     const item = ficha.itens[posicao];
@@ -73,7 +74,7 @@ export function vistaDoExercicio(alvo) {
         el("ul", { class: "lista-series" }, linhas),
         series.length < MAXIMO_SERIES && el("button", { type: "button", class: "adicionar", "data-chave": "adicionar", onclick: adicionar }, el("span", {}, icone("mais")), "Adicionar série"),
       ],
-      pe: el("button", { type: "button", class: "btn btn-acao", texto: "Iniciar treino", onclick: iniciar }),
+      pe: iniciar && el("button", { type: "button", class: "btn btn-acao", texto: "Iniciar treino", onclick: iniciar }),
     };
   };
 }

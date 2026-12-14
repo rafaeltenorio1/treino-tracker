@@ -3,6 +3,7 @@
 import { api } from "../api.js";
 import * as banco from "../banco.js";
 import { esquecerCatalogo } from "./catalogo.js";
+import { pendentes } from "./registro.js";
 
 // pesos: o peso escolhido fora do treino, por série de cada exercício. A ficha não guarda peso, então ele fica só
 // neste aparelho e vale até o próximo treino com o exercício.
@@ -46,6 +47,21 @@ export async function doServidor() {
   const resumos = await api.get("/fichas");
   const fichas = await Promise.all(resumos.map((ficha) => api.get(`/fichas/${ficha.id_ficha}`)));
   return { fichas, ultima: await ultimaVez(fichas) };
+}
+
+/**
+ * Atualiza dados com o que está no servidor, se a pessoa não mexeu em nada enquanto a resposta vinha.
+ * Devolve true se algo mudou. Sem internet, falha com ErroApi.
+ */
+export async function atualizarDados(usuario, dados, mexeu) {
+  const novos = await doServidor();
+  // Séries ainda na fila não entraram na "última vez" do servidor.
+  if (pendentes()) novos.ultima = { ...novos.ultima, ...dados.ultima };
+  const igual = JSON.stringify(novos.fichas) === JSON.stringify(dados.fichas) && JSON.stringify(novos.ultima) === JSON.stringify(dados.ultima);
+  if (igual || mexeu()) return false;
+  Object.assign(dados, novos);
+  await guardar(usuario, dados);
+  return true;
 }
 
 export function guardar(usuario, { fichas, ultima, pesos, metas }) {

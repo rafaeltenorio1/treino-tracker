@@ -24,7 +24,7 @@ const fichaDe = ({ edicao, idFicha }) => edicao.ficha(idFicha);
 const itemDe = (alvo) => fichaDe(alvo).itens[alvo.posicao];
 const textoDoDescanso = (segundos) => (segundos ? tempo(segundos) : "sem");
 
-function opcao(nomeDoIcone, texto, aoTocar, { detalhe, perigo, simbolo = "seta", ...atributos } = {}) {
+export function opcao(nomeDoIcone, texto, aoTocar, { detalhe, perigo, simbolo = "seta", ...atributos } = {}) {
   return el(
     "li",
     {},

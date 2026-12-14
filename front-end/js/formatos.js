@@ -28,10 +28,16 @@ export const lista = (itens) => new Intl.ListFormat("pt-BR", { type: "conjunctio
 
 const DIAS = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 
-/** Dias ISO (1 = segunda) em texto. */
+/** Na tela, a semana começa no domingo. Os números são os da API (ISO: 1 = segunda … 7 = domingo). */
+export const SEMANA = [7, 1, 2, 3, 4, 5, 6];
+const NOMES = { 1: "segunda", 2: "terça", 3: "quarta", 4: "quinta", 5: "sexta", 6: "sábado", 7: "domingo" };
+export const diaCurto = (dia) => DIAS[dia - 1][0].toUpperCase() + DIAS[dia - 1].slice(1);
+export const diaInteiro = (dia) => NOMES[dia];
+
+/** "dom, seg e qui". */
 export function dias(numeros) {
   if (numeros.length === 7) return "todos os dias";
-  return lista([...numeros].sort((a, b) => a - b).map((dia) => DIAS[dia - 1]));
+  return lista(SEMANA.filter((dia) => numeros.includes(dia)).map((dia) => DIAS[dia - 1]));
 }
 
 /** O dia da semana de agora (ISO) no fuso da pessoa. */
