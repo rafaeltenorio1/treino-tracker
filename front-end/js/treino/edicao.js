@@ -80,8 +80,9 @@ export function criarEdicao({ usuario, dados, aoMudar }) {
         aoMudar();
         if (erro.status !== 401) avisar(erro.semConexao ? "A ficha não mudou: editar precisa de internet." : `A ficha não mudou. ${erro.message}`);
       }
+      // Guardar também demora: o que a pessoa mudar enquanto isso ainda entra nesta volta.
+      if (!pendentes.size) await guardar(usuario, dados);
     }
-    await guardar(usuario, dados);
   }
 
   function guardarPesos({ exercicio }, cargas) {
