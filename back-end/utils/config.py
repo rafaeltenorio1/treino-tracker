@@ -1,3 +1,5 @@
+import base64
+import binascii
 from typing import Literal, Self
 from urllib.parse import urlparse
 
@@ -63,12 +65,32 @@ class Settings(BaseSettings):
     SMTP_TIMEOUT_S: int = 10
     EMAIL_REMETENTE: str = "Anilha <nao-responda@localhost>"
 
+    # Web Push (lembrete de treino). A chave identifica a API para os serviços de notificação dos
+    # navegadores; sem ela, a API funciona e só o lembrete fica indisponível.
+    VAPID_CHAVE_PRIVADA: str = ""
+    # Contato que esses serviços recebem em cada envio: "mailto:..." ou "https://...".
+    VAPID_CONTATO: str = ""
+
     # Endereço do front-end, usado nos links enviados por e-mail.
     FRONT_URL: str = "http://localhost:5501"
 
     # Sem valor padrão: a API não sobe sem SECRET_KEY definida.
     SECRET_KEY: str
     CORS_ORIGINS: list[str] = []
+
+    @model_validator(mode="after")
+    def validar_vapid(self) -> Self:
+        if not self.VAPID_CHAVE_PRIVADA:
+            return self
+        try:
+            tamanho = len(base64.urlsafe_b64decode(self.VAPID_CHAVE_PRIVADA + "="))
+        except (binascii.Error, ValueError):
+            tamanho = 0
+        if tamanho != 32:
+            raise ValueError("VAPID_CHAVE_PRIVADA inválida: gere com python -m scripts.gerar_chave_push")
+        if not self.VAPID_CONTATO.startswith(("mailto:", "https://")):
+            raise ValueError("VAPID_CONTATO precisa começar com mailto: ou https://")
+        return self
 
     @model_validator(mode="after")
     def validar_producao(self) -> Self:

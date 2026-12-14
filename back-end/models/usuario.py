@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime, time
 
 from sqlalchemy import DateTime, String, func
 from sqlalchemy.orm import Mapped, mapped_column, validates
@@ -22,6 +22,11 @@ class Usuario(Base):
     fuso: Mapped[str] = mapped_column(
         String(64), default="America/Sao_Paulo", server_default="America/Sao_Paulo"
     )
+    # Lembrete de treino, no horário da pessoa (fuso acima). Nulo = desligado. Quais aparelhos
+    # recebem fica em inscricao_push.
+    lembrete_hora: Mapped[time | None] = mapped_column()
+    # O dia (no fuso da pessoa) do último lembrete: garante um só por dia.
+    lembrete_enviado_em: Mapped[date | None] = mapped_column()
     # Usado pela limpeza para apagar contas que nunca confirmaram o e-mail.
     criado_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

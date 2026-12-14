@@ -8,17 +8,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from database import get_db
-from routers import auth, compartilhamento, exercicios, fichas, historico, ilustracoes, treinos
+from routers import auth, compartilhamento, exercicios, fichas, historico, ilustracoes, lembrete, treinos
 from utils.cabecalhos import CabecalhosDeSeguranca
 from utils.config import settings
 from utils.email import aguardar_envios
+from utils.lembretes import executar_lembretes
 from utils.limpeza import executar_limpeza_periodica
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Tarefas em segundo plano enquanto a API estiver no ar.
-    tarefas = [asyncio.create_task(executar_limpeza_periodica())]
+    tarefas = [
+        asyncio.create_task(executar_limpeza_periodica()),
+        asyncio.create_task(executar_lembretes()),
+    ]
     yield
     for tarefa in tarefas:
         tarefa.cancel()
@@ -55,6 +59,7 @@ def criar_app() -> FastAPI:
     app.include_router(compartilhamento.router)
     app.include_router(treinos.router)
     app.include_router(historico.router)
+    app.include_router(lembrete.router)
 
     # O último middleware adicionado é o mais externo: o ProxyHeaders corrige o IP
     # antes de tudo, e os cabeçalhos de segurança cobrem também as respostas do CORS.
