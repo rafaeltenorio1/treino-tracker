@@ -16,5 +16,5 @@ CLAUDE.md
 # Dumps do banco (pg_dump)
 backup*.sql
 
-# Ilustrações da Gym visual: protegidas, só para uso neste computador até ter licença
-
+# Ilustrações da Gym visual: de terceiros, não entram no repositório
+/front-end/img/exercicios/
