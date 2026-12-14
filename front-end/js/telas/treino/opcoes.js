@@ -304,7 +304,11 @@ export function vistaRemover(alvo) {
 function comDesfazer(alvo, itens, texto) {
   const antes = fichaDe(alvo).itens;
   alvo.edicao.salvarItens(alvo.idFicha, itens);
-  return () => avisar(texto, { acao: { texto: "Desfazer", executar: () => alvo.edicao.salvarItens(alvo.idFicha, antes) } });
+  return () => {
+    // Sem internet, o envio pode falhar antes de a folha fechar: a lista já voltou, e o aviso do erro está na tela.
+    if (fichaDe(alvo).itens === antes) return;
+    avisar(texto, { acao: { texto: "Desfazer", executar: () => alvo.edicao.salvarItens(alvo.idFicha, antes) } });
+  };
 }
 
 /** Desfazer só existe para "só hoje": a ficha já teria perdido as metas do que saiu. */
