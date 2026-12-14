@@ -3,37 +3,17 @@ import { api } from "../../api.js";
 import { avisar } from "../../avisos.js";
 import { cena } from "../../componentes/figura.js";
 import { el, icone, ocupar } from "../../dom.js";
-import { carga, duracao, lista } from "../../formatos.js";
+import { dia, lista } from "../../formatos.js";
 import { navegar } from "../../rotas.js";
 import { doCatalogo, excluirExercicio, restaurarExercicio } from "../../treino/catalogo.js";
 import { EQUIPAMENTOS, MUSCULOS } from "../../treino/nomes.js";
-import { ehAquecimento, peso } from "../../treino/resumo.js";
+import { curta, ehAquecimento, marca } from "../../treino/resumo.js";
 import { quantos } from "../fichas/opcoes.js";
 import { musculos } from "../treino/escolher.js";
 import { comDesfazer, itemNovo } from "../treino/opcoes.js";
 import { vistaFormulario } from "./formulario.js";
 
 const TREINOS = 3;
-
-/** A marca com unidades: "60 kg × 10", "12 reps", "1:30" ou "20 kg × 45 s". */
-function marca(exercicio, serie) {
-  const valor = serie.duracao_s ? duracao(serie.duracao_s) : String(serie.repeticoes);
-  const kg = peso(exercicio, serie);
-  if (kg) return `${kg} × ${valor}`;
-  return serie.duracao_s ? valor : `${valor} ${serie.repeticoes === 1 ? "rep" : "reps"}`;
-}
-
-/** Uma série na linha do dia: "60×10", com as quedas: "40×10 → 30×8". */
-const curta = ({ carga: kg, repeticoes, duracao_s, quedas = [] }) =>
-  [{ carga: kg, repeticoes }, ...quedas].map((parte) => `${Number(parte.carga) ? `${carga(parte.carga)}×` : ""}${parte.repeticoes ?? duracao(duracao_s)}`).join(" → ");
-
-function dia(data, fuso) {
-  const deste = new Date(data);
-  const ano = new Intl.DateTimeFormat("pt-BR", { year: "numeric", timeZone: fuso });
-  const partes = { day: "numeric", month: "short", timeZone: fuso };
-  if (ano.format(deste) !== ano.format(new Date())) partes.year = "2-digit";
-  return new Intl.DateTimeFormat("pt-BR", partes).format(deste).replaceAll(" de ", " ").replaceAll(".", "");
-}
 
 /** contexto: o da aba (telas/exercicios.js). achado: o que veio da busca, se ainda não está no aparelho. */
 export function vistaDoCatalogo(contexto, id, achado) {

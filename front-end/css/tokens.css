@@ -66,6 +66,9 @@
   --corpo: #c3ccf1;
   --corpo-secundario: #8b9ae6;
   --corpo-principal: #f0b400;
+  --grafico: #1d3fd1;
+
+  --fogo-fundo: #0b1443; /* atrás da chama da sequência */
 
   --fonte: "Red Hat Text", system-ui, sans-serif;
   --fonte-titulo: "Red Hat Display", system-ui, sans-serif;
@@ -99,7 +102,16 @@
   --corpo: #35428a;
   --corpo-secundario: #7f90de;
   --corpo-principal: #ffd23f;
+  --grafico: #8ea3f4;
 }
+
+/* A chama da sequência muda de cor a cada 30 semanas, igual nos três temas. Camadas de fora para
+   dentro, o número sozinho (texto) e o número na frente das chamas (forte, com contorno de dentro). */
+[data-fogo="0"] { --fogo: #ff4a38; --fogo-meio: #ff9320; --fogo-dentro: #ffe07a; --fogo-texto: #ff6a58; --fogo-forte: #c8102a; }
+[data-fogo="1"] { --fogo: #ff2e88; --fogo-meio: #ff7ab8; --fogo-dentro: #ffe0ef; --fogo-texto: #ff7db4; --fogo-forte: #b3004f; }
+[data-fogo="2"] { --fogo: #8b3dff; --fogo-meio: #b98aff; --fogo-dentro: #eadcff; --fogo-texto: #b894ff; --fogo-forte: #4a12b0; }
+[data-fogo="3"] { --fogo: #1f7bff; --fogo-meio: #5cc0ff; --fogo-dentro: #d9f4ff; --fogo-texto: #6db5ff; --fogo-forte: #0a3fa8; }
+[data-fogo="4"] { --fogo: #e0a51f; --fogo-meio: #ffd667; --fogo-dentro: #fff6d0; --fogo-texto: #ffd667; --fogo-forte: #7a5200; }
 
 /* Preto e dourado: o dourado fica só na ação, no feito e nos contornos. */
 :root[data-tema="dourado"] {
@@ -149,4 +161,6 @@
   --corpo: #3a3529;
   --corpo-secundario: #8c8169;
   --corpo-principal: #dcb65f;
+  --grafico: #dcb65f;
+  --fogo-fundo: #000000;
 }

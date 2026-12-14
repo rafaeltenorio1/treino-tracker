@@ -1,0 +1,176 @@
+/* Aba Progresso. O cabeçalho, as listas e as miniaturas são os de treino.css. */
+
+/* A sequência: as cores da chama precisam do fundo escuro para serem lidas sobre o campo azul. */
+.fogo { flex: none; display: grid; place-items: center; min-width: 76px; height: 44px; padding: 0 12px; border-radius: 22px; background: var(--fogo-fundo); }
+.fogo:focus-visible { outline-color: var(--no-campo); border-radius: 22px; }
+/* Em em: a folha de detalhes usa o mesmo desenho, maior. */
+.fogo-desenho { display: flex; align-items: center; gap: 0.26em; white-space: nowrap; font: 800 22px/1 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.fogo-desenho strong { font-weight: inherit; color: var(--fogo-texto); }
+.fogo-desenho:has(.apagada) strong { color: var(--campo-claro); }
+.chama { flex: none; display: block; width: 1.07em; height: 1.3em; margin-top: -0.19em; overflow: visible; }
+.fogo-fora { fill: var(--fogo); }
+.fogo-meio, .faisca-fogo { fill: var(--fogo-meio); }
+.fogo-dentro { fill: var(--fogo-dentro); }
+.chama.apagada path { fill: none; stroke: var(--campo-claro); stroke-width: 2.5; }
+.varias { display: grid; justify-items: center; align-items: end; }
+.varias > * { grid-area: 1 / 1; }
+.fileira { display: flex; align-items: flex-end; }
+/* Quanto mais chamas, mais juntas: a largura quase não muda. */
+.fileira .chama { width: 1.1em; height: 1.35em; margin: 0 -0.2em; }
+.fileira:has(:nth-child(4)) .chama { margin: 0 -0.3em; }
+.fileira:has(:nth-child(5)) .chama { margin: 0 -0.34em; }
+.fileira .chama:nth-child(even) { position: relative; height: 1.6em; width: 1.25em; }
+.varias strong { position: relative; padding-bottom: 0.14em; color: var(--fogo-forte); -webkit-text-stroke: 0.2em var(--fogo-dentro); paint-order: stroke fill; }
+.da-sequencia .folha-topo { flex-direction: column; gap: 10px; }
+.fogo-grande { display: grid; place-items: center; min-height: 100px; margin-top: 6px; }
+.fogo-grande .fogo-desenho { height: auto; font-size: 62px; }
+.fogo-grande .fogo-desenho:not(.varias) strong { display: none; }
+.folha-ajuda.destaque { margin: 14px 0 8px; font-size: 16px; font-weight: 600; color: var(--texto); text-wrap: balance; }
+.fichas-que-faltam { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+.fichas-que-faltam li { padding: 7px 14px; border-radius: 17px; background: var(--superficie); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+
+/* As últimas semanas. A altura é reservada: o resto não pula quando elas chegam. */
+.lugar-semanas { display: grid; align-items: center; min-height: 100px; }
+.barra-semanas { display: block; }
+.lugar-semanas .barra-semanas { overflow: visible; width: calc(100% + 40px); margin: 8px -20px 0; }
+.barra-semanas text { font: 500 12.5px var(--fonte); fill: var(--no-campo); font-variant-numeric: tabular-nums; }
+.barra-semanas .agora { font-weight: 700; }
+.aco { fill: var(--campo-claro); }
+.recartilha { stroke: var(--campo); stroke-width: 1.2; opacity: 0.55; }
+.trava { fill: var(--no-campo); }
+.placa { fill: var(--acao); }
+.placa.vazia { fill: var(--campo-apoio); }
+.aneis-semanas { display: flex; justify-content: space-between; margin: 8px 0 2px; }
+.aneis-semanas > div { display: grid; justify-items: center; gap: 5px; width: min(48px, 16.6%); }
+.aneis-semanas svg { width: 38px; height: 38px; fill: none; }
+.aneis-semanas small { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.aneis-semanas .agora { font-weight: 700; }
+.arco { stroke: var(--acao); stroke-width: 6; }
+.arco.vazio { stroke: var(--campo-apoio); }
+.traco { stroke: var(--campo-claro); stroke-width: 2.5; stroke-linecap: round; }
+
+/* Semana, Exercícios e Treinos; e a medida do gráfico, fora do campo */
+.abas-progresso { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 12px 0 -4px; }
+.abas-progresso button { min-height: 44px; padding: 0 6px; border-radius: 22px; font-size: 15px; font-weight: 600; }
+.abas-progresso [aria-pressed="true"] { background: var(--acao); color: var(--no-acao); font-weight: 700; }
+.abas-progresso button:focus-visible { outline-offset: -3px; border-radius: 22px; }
+.ficha-topo .abas-progresso button:focus-visible { outline-color: var(--no-campo); }
+.abas-progresso.medidas { display: flex; margin: 4px 0 14px; }
+.medidas button { flex: auto; padding: 0 10px; font-size: 14.5px; white-space: nowrap; }
+.medidas [aria-pressed="false"] { background: var(--superficie); }
+
+.passador { display: flex; align-items: center; justify-content: space-between; min-height: 56px; text-align: center; }
+.passador h2 { font-size: 19px; }
+.passador small { font-size: 14px; color: var(--texto-suave); }
+.passador button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--superficie); }
+.passador button:disabled { opacity: 0.35; }
+.passador .ic { width: 20px; height: 20px; }
+.passador button:focus-visible { outline-color: var(--texto); border-radius: 50%; }
+.corpo-da-semana { display: grid; justify-items: center; padding: 6px 0 4px; }
+.corpo-da-semana .corpo { height: 180px; fill: var(--corpo); }
+.corpo-da-semana .principal { fill: var(--corpo-principal); }
+.corpo-da-semana .secundario { fill: var(--corpo-secundario); }
+.rolagem > :is(.barras, .lista-progresso, .dica) + h3 , .rolagem > .ver-mais + h3 { margin-top: 22px; }
+.barras { padding: 0; list-style: none; }
+.barras li { display: grid; grid-template-columns: minmax(0, 8.6em) 1fr 2.4em; align-items: center; gap: 8px; min-height: 34px; font-size: 14.5px; }
+.barras b { display: block; min-width: 4px; height: 12px; border-radius: 0 4px 4px 0; background: var(--grafico); }
+.barras strong { text-align: right; font-variant-numeric: tabular-nums; }
+.dica { margin: 8px 0; font-size: 14px; color: var(--texto-suave); text-wrap: pretty; }
+.aviso-envio { padding: 12px 16px; border-radius: var(--raio); background: var(--superficie); }
+.ver-mais { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; font-size: 15px; font-weight: 600; color: var(--texto-suave); }
+.ver-mais .ic { width: 16px; height: 16px; }
+.ver-mais[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.ver-mais:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
+
+.lista-progresso { padding: 0; list-style: none; }
+.lista-progresso li + li { border-top: 1px solid var(--linha); }
+.lista-progresso .lista-abre { color: inherit; text-decoration: none; }
+.lista-progresso .lista-abre:focus-visible { outline-color: var(--texto); outline-offset: -2px; border-radius: var(--raio); }
+@media (hover: hover) { .lista-progresso .lista-abre:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
+.lista-progresso strong { hyphens: auto; }
+@media (max-width: 350px) { .rolagem .lista-progresso .lista-abre { gap: 16px; } .lista-progresso .retrato .figura { width: 60px; height: 68px; } }
+.lista-progresso .lista-abre > .ic { flex: none; width: 17px; height: 17px; color: var(--texto-suave); }
+.marcas { flex: none; display: grid; justify-items: end; gap: 4px; white-space: nowrap; }
+.grafico-pequeno { flex: none; width: 64px; height: 34px; fill: none; stroke: var(--grafico); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.grafico-pequeno circle { fill: var(--grafico); stroke: none; }
+.rolagem .treinos-feitos .lista-abre { min-height: 80px; }
+.dia-do-treino { flex: none; display: grid; place-content: center; width: 54px; height: 58px; border-radius: 16px; background: var(--superficie); text-align: center; }
+.dia-do-treino strong { font: 800 20px/1.1 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.dia-do-treino small { font-size: 13px; color: var(--texto-suave); }
+
+/* O mês */
+.calendario { margin: 4px 0 14px; }
+.calendario-dias, .calendario-mes { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; padding: 0; list-style: none; }
+.calendario-dias small { font-size: 12.5px; line-height: 28px; color: var(--texto-suave); }
+.comeca-1 > :first-child { grid-column-start: 2; }
+.comeca-2 > :first-child { grid-column-start: 3; }
+.comeca-3 > :first-child { grid-column-start: 4; }
+.comeca-4 > :first-child { grid-column-start: 5; }
+.comeca-5 > :first-child { grid-column-start: 6; }
+.comeca-6 > :first-child { grid-column-start: 7; }
+.calendario-mes :is(li, a) { display: grid; place-items: center; width: 100%; min-width: 0; height: 44px; }
+.calendario-mes a { color: inherit; text-decoration: none; }
+.calendario-mes span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.calendario-mes .tem { background: var(--acao); color: var(--no-acao); font-weight: 700; }
+.calendario-mes .hoje { box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--texto); font-weight: 700; }
+.calendario-mes a:focus-visible { outline-color: var(--texto); outline-offset: -2px; border-radius: 12px; }
+@media (max-width: 350px) { .calendario { margin-inline: -14px; } } /* dias com 44px de toque */
+
+/* A evolução num exercício */
+.capa-exercicio { display: flex; align-items: center; gap: 16px; min-height: 72px; }
+.capa-exercicio .figura { width: 66px; height: 70px; border-radius: 17px; }
+.capa-exercicio h1 { font-size: 23px; line-height: 1.15; text-wrap: balance; }
+.filtro-equipamento.periodo { box-shadow: inset 0 0 0 1.5px var(--campo-claro); }
+.filtro-equipamento[hidden] { display: none; }
+.periodo select { color: var(--no-campo); }
+.periodo select:focus-visible { outline-color: var(--no-campo); }
+/* Altura fixa: ao deslizar o dedo, o selo aparece e some sem mover o gráfico. */
+.lido { margin: 4px 0 8px; }
+.lido strong { display: block; font: 800 28px/1.2 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.lido span { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 15px; color: var(--texto-suave); }
+.lido .recorde { font-style: normal; }
+.grafico { touch-action: pan-y; cursor: crosshair; }
+.grafico:focus-visible { outline-color: var(--texto); outline-offset: 2px; border-radius: 8px; }
+.grafico svg { display: block; width: 100%; user-select: none; }
+.grafico text { font: 500 12px var(--fonte); fill: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.grade { stroke: var(--linha); stroke-width: 1; }
+.linha { fill: none; stroke: var(--grafico); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.area { fill: var(--grafico); opacity: 0.1; }
+.guia { stroke: var(--texto-suave); stroke-width: 1; }
+.marcador { fill: var(--grafico); stroke: var(--fundo); stroke-width: 2; }
+.titulo-lista { margin: 22px 0 4px; font-size: 18px; }
+.vezes.com-link li { display: block; padding: 0; }
+.vezes a { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; padding: 8px 0; color: inherit; text-decoration: none; }
+.vezes a > span { flex: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 12px; }
+.vezes .recorde { font-style: normal; }
+.vezes a:focus-visible { outline-color: var(--texto); outline-offset: -2px; border-radius: 10px; }
+@media (hover: hover) { .vezes a:hover time { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* Um treino feito */
+.nome-do-treino { font-size: 25px; line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
+.quando { margin: 4px 0 0; font-size: 15px; }
+.resumo-treino { display: flex; gap: 28px; margin: 14px 0 0; }
+.resumo-treino div { display: flex; flex-direction: column-reverse; }
+.resumo-treino dt { font-size: 13.5px; }
+.resumo-treino dd { margin: 0; font: 800 20px/1.25 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.nota-do-treino { margin: 4px 0 8px; padding: 12px 16px; border-radius: var(--raio); background: var(--superficie); font-size: 15px; overflow-wrap: anywhere; }
+.feitos { padding: 0; list-style: none; }
+.feitos li { display: flex; align-items: flex-start; gap: 18px; padding: 16px 0; }
+.feitos li + li { border-top: 1px solid var(--linha); }
+.feitos li > div { flex: 1; min-width: 0; }
+.feitos h2 { font: 700 16px/1.25 var(--fonte); }
+.feitos .retrato:focus-visible { outline-color: var(--texto); border-radius: 18px; }
+.series-feitas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.serie-feita { min-width: 44px; min-height: 44px; padding: 4px 12px; border-radius: 14px; background: var(--superficie); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.serie-feita.leve { font-weight: 400; color: var(--texto-suave); }
+.serie-feita.recorde { background: var(--recorde-fundo); color: var(--recorde); }
+.serie-feita:focus-visible { outline-color: var(--texto); border-radius: 14px; }
+.recorde-texto { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--recorde); }
+.partes-da-serie { justify-content: center; margin-bottom: 8px; }
+
+/* Perfil: barra ou anilhas */
+.opcoes.com-amostra label { display: flex; flex-direction: column; gap: 8px; padding: 0 0 12px; overflow: hidden; border-radius: 18px; }
+.com-amostra .amostra-semanas { display: grid; place-items: center; width: 100%; height: 78px; padding: 0 10px; background: var(--campo); color: var(--no-campo); }
+.amostra-semanas > * { width: 100%; margin: 0; }
+.amostra-semanas .aneis-semanas > div { width: 15%; }
+.amostra-semanas .aneis-semanas svg { width: 100%; height: auto; }

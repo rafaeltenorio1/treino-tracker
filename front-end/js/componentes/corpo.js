@@ -78,11 +78,11 @@ function figura(regioes, x, { principais, secundarios }) {
   );
 }
 
-export function corpo(itens) {
+export function corpo(itens, rotulo = "Músculos da ficha") {
   const acesos = destaques(itens.flatMap((item) => item.exercicio.musculos));
   return svg(
     "svg",
-    { class: "corpo", viewBox: "0 0 140 200", role: "img", "aria-label": `Músculos da ficha: ${lista([...acesos.principais].map((m) => MUSCULOS[m])) || "nenhum"}` },
+    { class: "corpo", viewBox: "0 0 140 200", role: "img", "aria-label": `${rotulo}: ${lista([...acesos.principais].map((m) => MUSCULOS[m])) || "nenhum"}` },
     figura(FRENTE, 34, acesos),
     figura(COSTAS, 106, acesos),
   );

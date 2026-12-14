@@ -14,8 +14,6 @@ const ABAS = [
   { caminho: "/perfil", titulo: "Perfil", icone: "perfil" },
 ];
 
-const emBreve = () => import("./telas/em-breve.js");
-
 registrar("/entrar", { titulo: "Entrar", publica: true, soDeslogado: true, carregar: () => import("./telas/login.js") });
 registrar("/cadastro", { titulo: "Criar conta", publica: true, soDeslogado: true, carregar: () => import("./telas/cadastro.js") });
 registrar("/esqueci-senha", { titulo: "Esqueci a senha", publica: true, carregar: () => import("./telas/esqueci-senha.js") });
@@ -25,7 +23,9 @@ registrar("/", { titulo: "Treino", topoCobalto: true, carregar: () => import("./
 registrar("/fichas", { titulo: "Fichas", topoCobalto: true, carregar: () => import("./telas/fichas.js") });
 registrar("/fichas/:id", { titulo: "Ficha", aba: "/fichas", topoCobalto: true, carregar: () => import("./telas/fichas/ficha.js") });
 registrar("/compartilhada/:codigo", { titulo: "Ficha compartilhada", publica: true, carregar: () => import("./telas/compartilhada.js") });
-registrar("/progresso", { titulo: "Progresso", carregar: emBreve });
+registrar("/progresso", { titulo: "Progresso", topoCobalto: true, carregar: () => import("./telas/progresso.js") });
+registrar("/progresso/exercicio/:id", { titulo: "Evolução", aba: "/progresso", topoCobalto: true, carregar: () => import("./telas/progresso/evolucao.js") });
+registrar("/progresso/treino/:id", { titulo: "Treino feito", aba: "/progresso", topoCobalto: true, carregar: () => import("./telas/progresso/treino.js") });
 registrar("/exercicios", { titulo: "Exercícios", topoCobalto: true, carregar: () => import("./telas/exercicios.js") });
 registrar("/perfil", { titulo: "Perfil", carregar: () => import("./telas/perfil.js") });
 

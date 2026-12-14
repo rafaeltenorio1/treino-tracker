@@ -30,6 +30,18 @@ export function peso(exercicio, serie) {
   return `${carga(serie.carga)}\u00a0kg${exercicio.carga_assistida ? " de ajuda" : ""}`;
 }
 
+/** A marca com unidades: "60 kg × 10", "12 reps", "1:30" ou "20 kg × 45 s". */
+export function marca(exercicio, serie) {
+  const valor = serie.duracao_s ? duracao(serie.duracao_s) : String(serie.repeticoes);
+  const kg = peso(exercicio, serie);
+  if (kg) return `${kg} × ${valor}`;
+  return serie.duracao_s ? valor : `${valor} ${serie.repeticoes === 1 ? "rep" : "reps"}`;
+}
+
+/** Uma série na linha do dia: "60×10", com as quedas: "40×10 → 30×8". */
+export const curta = ({ carga: kg, repeticoes, duracao_s, quedas = [] }) =>
+  [{ carga: kg, repeticoes }, ...quedas].map((parte) => `${Number(parte.carga) ? `${carga(parte.carga)}×` : ""}${parte.repeticoes ?? duracao(duracao_s)}`).join(" → ");
+
 /** Os pesos escolhidos para o próximo treino, um por série, se não houve treino depois da escolha. */
 function pesosEscolhidos({ exercicio }, { pesos, ultima }) {
   const escolha = pesos[exercicio.id_exercicio];

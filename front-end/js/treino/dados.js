@@ -3,6 +3,7 @@
 import { api } from "../api.js";
 import * as banco from "../banco.js";
 import { esquecerCatalogo } from "./catalogo.js";
+import { esquecerProgresso } from "./progresso.js";
 import { pendentes } from "./registro.js";
 
 // pesos: o peso escolhido fora do treino, por série de cada exercício. A ficha não guarda peso, então ele fica só
@@ -68,4 +69,4 @@ export function guardar(usuario, { fichas, ultima, pesos, metas }) {
   return banco.gravar(chave(usuario), { fichas, ultima, pesos, metas }).catch((erro) => console.warn("As fichas não ficaram guardadas no aparelho.", erro));
 }
 
-export const esquecer = (usuario) => Promise.all([banco.apagar(chave(usuario)), esquecerCatalogo(usuario)]);
+export const esquecer = (usuario) => Promise.all([banco.apagar(chave(usuario)), esquecerCatalogo(usuario), esquecerProgresso(usuario)]);

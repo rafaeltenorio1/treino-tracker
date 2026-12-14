@@ -45,3 +45,29 @@ export function diaDeHoje(fuso) {
   const ingles = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: fuso }).format(new Date());
   return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(ingles) + 1;
 }
+
+/** "10 dez" ou, de outro ano, "10 dez 25". */
+export function dia(data, fuso) {
+  const deste = new Date(data);
+  const ano = new Intl.DateTimeFormat("pt-BR", { year: "numeric", timeZone: fuso });
+  const partes = { day: "numeric", month: "short", timeZone: fuso };
+  if (ano.format(deste) !== ano.format(new Date())) partes.year = "2-digit";
+  return new Intl.DateTimeFormat("pt-BR", partes).format(deste).replaceAll(" de ", " ").replaceAll(".", "");
+}
+
+// --- Dias do calendário, em texto ISO ("2026-12-14"), sem horário nem fuso. ---
+
+/** O dia em que algo aconteceu, no fuso da pessoa. */
+export const diaIso = (data, fuso) => new Intl.DateTimeFormat("en-CA", { timeZone: fuso }).format(new Date(data));
+const emData = (iso) => new Date(`${iso}T00:00:00Z`);
+export function somarDias(iso, dias) {
+  const data = emData(iso);
+  data.setUTCDate(data.getUTCDate() + dias);
+  return data.toISOString().slice(0, 10);
+}
+/** 0 = domingo … 6 = sábado. */
+export const diaDaSemana = (iso) => emData(iso).getUTCDay();
+/** A semana da sequência vai de segunda a domingo, como na API. */
+export const segundaDe = (iso) => somarDias(iso, -((diaDaSemana(iso) + 6) % 7));
+/** Data do calendário com as partes pedidas ao Intl. */
+export const dataTexto = (iso, partes) => new Intl.DateTimeFormat("pt-BR", { ...partes, timeZone: "UTC" }).format(emData(iso));

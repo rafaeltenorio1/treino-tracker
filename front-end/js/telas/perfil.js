@@ -1,26 +1,28 @@
 import { avisar } from "../avisos.js";
 import { escolherImagens, haIlustracoes, imagens, prepararFiguras } from "../componentes/figura.js";
 import { abrirFolha } from "../componentes/folha.js";
+import { amostraDeSemanas, desenhoDasSemanas, escolherDesenho } from "../componentes/semanas.js";
 import { el, icone, ocupar } from "../dom.js";
 import { aoMudarInstalacao, estadoDaInstalacao, instalar } from "../instalar.js";
 import { navegar } from "../rotas.js";
 import { sair, usuarioAtual } from "../sessao.js";
 import { enviar, pendentes } from "../treino/registro.js";
 
-/** Grupo de opções em que só uma vale, aplicada na hora. */
-function escolha({ titulo, nome, opcoes, atual, aoEscolher }) {
+/** Grupo de opções em que só uma vale, aplicada na hora. amostra(valor): um desenho dentro da opção. */
+function escolha({ titulo, nome, opcoes, atual, aoEscolher, amostra }) {
   return el(
     "fieldset",
     {},
     el("legend", { texto: titulo }),
     el(
       "div",
-      { class: Object.keys(opcoes).length > 3 ? "opcoes em-pares" : "opcoes" },
+      { class: amostra ? "opcoes com-amostra" : Object.keys(opcoes).length > 3 ? "opcoes em-pares" : "opcoes" },
       Object.entries(opcoes).map(([valor, rotulo]) =>
         el(
           "label",
           {},
           el("input", { type: "radio", name: nome, value: valor, checked: valor === atual, onchange: () => aoEscolher(valor) }),
+          amostra?.(valor),
           el("span", { texto: rotulo }),
         ),
       ),
@@ -123,6 +125,14 @@ export function montar(raiz) {
         aoEscolher: window.tema.escolherAnimacoes,
       }),
       opcaoDeImagens,
+      escolha({
+        titulo: "Semanas no Progresso",
+        nome: "semanas",
+        opcoes: { barra: "Barra", anilhas: "Anilhas" },
+        atual: desenhoDasSemanas(),
+        aoEscolher: escolherDesenho,
+        amostra: amostraDeSemanas,
+      }),
       instalacao(),
       botaoSair,
     ),
