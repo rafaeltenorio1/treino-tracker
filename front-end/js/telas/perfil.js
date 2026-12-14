@@ -113,7 +113,7 @@ export function montar(raiz) {
       escolha({
         titulo: "Aparência",
         nome: "tema",
-        opcoes: { auto: "Automático", claro: "Claro", escuro: "Escuro", dourado: "Dourado" },
+        opcoes: { dourado: "Dourado", auto: "Automático", claro: "Claro", escuro: "Escuro" },
         atual: window.tema.escolhido(),
         aoEscolher: window.tema.escolher,
       }),

@@ -3,7 +3,7 @@
 (() => {
   const CHAVE = "tema";
   const CHAVE_ANIMACOES = "animacoes"; // decisão do produto: todas para todos, sem seguir o "reduzir animações" do aparelho
-  const OPCOES = ["auto", "claro", "escuro", "dourado"];
+  const OPCOES = ["dourado", "auto", "claro", "escuro"]; // o preto e dourado é a cara do app: vale para quem não escolheu
   // Os mesmos --campo e --fundo de css/tokens.css.
   const CAMPO = { claro: "#1d3fd1", escuro: "#1d3fd1", dourado: "#17140e" };
   const FUNDO = { claro: "#ffffff", escuro: "#0c1233", dourado: "#070706" };

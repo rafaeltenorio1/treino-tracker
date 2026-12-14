@@ -113,7 +113,7 @@
 [data-fogo="3"] { --fogo: #1f7bff; --fogo-meio: #5cc0ff; --fogo-dentro: #d9f4ff; --fogo-texto: #6db5ff; --fogo-forte: #0a3fa8; }
 [data-fogo="4"] { --fogo: #e0a51f; --fogo-meio: #ffd667; --fogo-dentro: #fff6d0; --fogo-texto: #ffd667; --fogo-forte: #7a5200; }
 
-/* Preto e dourado: o dourado fica só na ação, no feito e nos contornos. */
+/* Preto e dourado, o padrão: o dourado fica só na ação, no feito e nos contornos. */
 :root[data-tema="dourado"] {
   color-scheme: dark;
 
