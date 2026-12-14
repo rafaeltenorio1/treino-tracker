@@ -15,7 +15,7 @@ function escolha({ titulo, nome, opcoes, atual, aoEscolher }) {
     el("legend", { texto: titulo }),
     el(
       "div",
-      { class: "opcoes" },
+      { class: Object.keys(opcoes).length > 3 ? "opcoes em-pares" : "opcoes" },
       Object.entries(opcoes).map(([valor, rotulo]) =>
         el(
           "label",
@@ -111,7 +111,7 @@ export function montar(raiz) {
       escolha({
         titulo: "Aparência",
         nome: "tema",
-        opcoes: { auto: "Automático", claro: "Claro", escuro: "Escuro" },
+        opcoes: { auto: "Automático", claro: "Claro", escuro: "Escuro", dourado: "Dourado" },
         atual: window.tema.escolhido(),
         aoEscolher: window.tema.escolher,
       }),

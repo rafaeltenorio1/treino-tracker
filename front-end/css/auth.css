@@ -19,7 +19,7 @@
   inset: calc(50% + 0.06em) -100vw auto;
   height: 0.14em;
   transform: translateY(-50%);
-  background: linear-gradient(#8ea3f4 0 25%, #5f7cec 25% 75%, #3753cf 75%);
+  background: linear-gradient(var(--barra-luz) 0 25%, var(--barra-meio) 25% 75%, var(--barra-sombra) 75%);
 }
 .marca-letras { position: relative; display: flex; align-items: center; }
 .anilha { position: relative; top: 0.06em; flex: none; height: 1.466em; overflow: visible; animation: anilha-entra 0.7s var(--suave) 0.25s backwards; }

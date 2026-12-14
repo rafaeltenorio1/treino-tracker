@@ -6,3 +6,4 @@
 .fg polyline.m{stroke:var(--fm)}.fg circle.m{fill:var(--fm)}
 .fg .el{stroke:var(--fe)}.fg .ek{stroke:var(--fe)}.fg .ep{stroke:var(--fp)}.fg .ec,.fg .ef{fill:var(--fe)}.fg .ec2,.fg .ep2{fill:var(--fp)}.fg .ev{stroke:var(--tile)}.fg .ed{stroke:var(--fe);stroke-width:4;fill:var(--tile)}
 .fg .cheio{fill:var(--fb)}.fg .mf{fill:var(--fm)}.fg .contorno{stroke:var(--fm);stroke-width:2}
+:root[data-tema=dourado]{--tile:#1b1915;--fb:#f7f4ec;--fb2:#99917f;--fm:#dcb65f;--fe:#a5987b;--fp:#4b4434}

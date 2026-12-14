@@ -9,7 +9,7 @@
 }
 .rolagem > .vazio { min-height: 60%; }
 
-.ficha-topo { flex: none; padding: calc(8px + env(safe-area-inset-top)) 0 16px; background: var(--campo); color: var(--no-campo); }
+.ficha-topo { flex: none; padding: calc(8px + env(safe-area-inset-top)) 0 16px; background: var(--campo); color: var(--no-campo); box-shadow: 0 1px var(--campo-contorno); }
 .ficha-centro { max-width: var(--largura); margin: 0 auto; padding: 0 20px; }
 .ficha-espera { height: 190px; }
 .abas { display: flex; justify-content: space-between; gap: 4px; margin: 0 -20px 6px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 20px; }
@@ -30,7 +30,7 @@
   line-height: 1.1;
 }
 /* Tempo estimado do treino */
-.tempo-total { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 5px 13px 5px 9px; border-radius: 17px; background: rgb(10 22 92 / 0.38); font-size: 14px; }
+.tempo-total { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; padding: 5px 13px 5px 9px; border-radius: 17px; background: var(--campo-sombra); font-size: 14px; }
 .tempo-total .ic { width: 19px; height: 19px; color: var(--acao); }
 .tempo-total strong { font: 800 18px/1.2 var(--fonte-titulo); font-variant-numeric: tabular-nums; }
 .corpo { flex: none; width: auto; height: 112px; fill: var(--campo-apoio); }
@@ -50,7 +50,7 @@
 .redondo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--linha); border-radius: 50%; color: var(--texto-suave); }
 .redondo .ic { width: 20px; height: 20px; }
 /* O da ficha: cheio, com o ponto do meio maior, para não parecer o dos exercícios. */
-button.redondo { border: 0; background: var(--campo); color: var(--no-campo); }
+button.redondo { border: 1px solid var(--campo-contorno); background: var(--campo); color: var(--no-campo); }
 button.redondo .ic { width: 26px; height: 26px; }
 button.redondo[aria-expanded="true"] { background: var(--campo-apoio); }
 button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; }
@@ -120,7 +120,7 @@ button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; 
   box-shadow: 0 0 0 1px var(--linha); /* no escuro, separa a folha do fundo */
   animation: folha-sobe 0.42s var(--folha);
 }
-.folha::backdrop { background: rgb(5 9 30 / 0.66); animation: veu-entra 0.32s ease-out; }
+.folha::backdrop { background: var(--veu); animation: veu-entra 0.32s ease-out; }
 .folha.saindo::backdrop { opacity: 0; transition: opacity 0.3s; }
 .folha[open] { display: flex; flex-direction: column; }
 .folha.cheia { min-height: 82dvh; }
@@ -175,7 +175,7 @@ button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; 
 .adicionar { display: flex; align-items: center; gap: 14px; min-height: 52px; margin-top: 8px; font-size: 15.5px; font-weight: 700; }
 .adicionar span { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--texto-suave); border-radius: 50%; }
 .adicionar .ic { width: 20px; height: 20px; }
-@media (hover: hover) { :is(.atalho, .celula):hover { filter: brightness(0.96); } [data-tema="escuro"] :is(.atalho, .celula):hover { filter: brightness(1.15); } .nota:hover { color: var(--texto); } }
+@media (hover: hover) { :is(.atalho, .celula):hover { filter: brightness(0.96); } html:not([data-tema="claro"]) :is(.atalho, .celula):hover { filter: brightness(1.15); } .nota:hover { color: var(--texto); } }
 
 /* Rodas: a faixa do meio marca o escolhido, e os outros somem aos poucos. */
 .rodas { --linha-roda: 50px; position: relative; display: flex; align-items: center; justify-content: center; margin: 6px 0 10px; text-align: center; transition: opacity 0.25s; }
@@ -224,13 +224,13 @@ button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; 
 
 /* Menu suspenso: desce do canto do botão. */
 .menu { position: fixed; inset: auto; min-width: 248px; max-width: calc(100vw - 40px); margin: 0; padding: 6px; border: 0; border-radius: 22px; background: var(--fundo); color: var(--texto); box-shadow: 0 0 0 1px var(--linha), 0 14px 40px rgb(5 9 30 / 0.28); transform-origin: calc(100% - 22px) 0; }
-[data-tema="escuro"] .menu { background: var(--superficie); }
+html:not([data-tema="claro"]) .menu { background: var(--superficie); }
 .menu::backdrop { background: none; }
 .menu button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 50px; padding: 0 14px; border-radius: 16px; text-align: left; font-size: 16px; font-weight: 500; white-space: nowrap; }
 .menu .ic { flex: none; width: 20px; height: 20px; color: var(--texto-suave); }
 .menu small { margin-left: auto; padding-left: 8px; font-size: 14px; font-weight: 400; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 .menu button:focus-visible { outline-color: var(--texto); outline-offset: -3px; border-radius: 16px; }
-@media (hover: hover) { .menu button:hover { background: var(--superficie); } [data-tema="escuro"] .menu button:hover { background: var(--linha); } }
+@media (hover: hover) { .menu button:hover { background: var(--superficie); } html:not([data-tema="claro"]) .menu button:hover { background: var(--linha); } }
 
 /* Menu do exercício */
 .lista-opcoes { padding: 0; list-style: none; }
@@ -269,7 +269,7 @@ li + li > .opcao:has(.redondo), #mais-opcoes .opcao { border-top: 1px solid var(
 .andamento button { position: relative; min-height: 44px; padding: 0 14px; font-size: 15px; font-weight: 700; }
 .andamento button::before { content: ""; position: absolute; inset: 5px 0; border: 1.5px solid rgb(255 255 255 / 0.6); border-radius: 17px; }
 .andamento button:active::before { background: var(--campo-apoio); z-index: -1; }
-.progresso { height: 5px; margin-bottom: 6px; border-radius: 3px; background: rgb(10 22 92 / 0.38); overflow: hidden; }
+.progresso { height: 5px; margin-bottom: 6px; border-radius: 3px; background: var(--campo-sombra); overflow: hidden; }
 .progresso span { display: block; height: 100%; border-radius: 3px; background: var(--acao); transform-origin: 0 0; }
 .feitas { flex: none; display: grid; place-items: center; min-width: 40px; height: 34px; font-size: 15px; font-weight: 700; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 .pronto .feitas { width: 34px; min-width: 34px; margin: 0 3px; border-radius: 50%; background: var(--acao); color: var(--no-acao); }
@@ -279,7 +279,7 @@ li + li > .opcao:has(.redondo), #mais-opcoes .opcao { border-top: 1px solid var(
 .recado-fila span { flex: 1; }
 button.recado-fila { font-weight: 700; }
 button.recado-fila:focus-visible { outline-color: var(--texto); outline-offset: -3px; }
-.btn-descanso { background: var(--campo); color: var(--no-campo); font-variant-numeric: tabular-nums; }
+.btn-descanso { border: 1px solid var(--campo-contorno); background: var(--campo); color: var(--no-campo); font-variant-numeric: tabular-nums; }
 .btn-descanso .ic { width: 20px; height: 20px; color: var(--acao); }
 /* O descanso acabou: o botão cresce e volta. */
 .chama { animation: chama 0.5s var(--suave) 2; }
@@ -306,8 +306,8 @@ button.recado-fila:focus-visible { outline-color: var(--texto); outline-offset: 
 :is(.partes button, .mais-queda):focus-visible { outline-color: var(--texto); outline-offset: -3px; }
 
 /* Descanso, ou série de tempo valendo */
-.contagem { position: relative; overflow: hidden; padding: 17px 10px 12px; border-radius: 26px; background: var(--campo); color: var(--no-campo); text-align: center; font-variant-numeric: tabular-nums; }
-.barra-tempo { position: absolute; inset: 0 0 auto; height: 5px; background: rgb(10 22 92 / 0.38); }
+.contagem { position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px var(--campo-contorno); padding: 17px 10px 12px; border-radius: 26px; background: var(--campo); color: var(--no-campo); text-align: center; font-variant-numeric: tabular-nums; }
+.barra-tempo { position: absolute; inset: 0 0 auto; height: 5px; background: var(--campo-sombra); }
 .barra-tempo span { display: block; height: 100%; background: var(--acao); transform-origin: 0 0; }
 .contagem p, .contagem-depois { padding: 0 10px; font-size: 15px; }
 .contagem-depois { display: inline-flex; max-width: 100%; align-items: center; gap: 4px; min-height: 44px; margin: -8px 0; font-weight: 700; }

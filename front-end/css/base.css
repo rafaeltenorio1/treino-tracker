@@ -77,7 +77,7 @@ fieldset { min-width: 0; padding: 0; border: 0; }
 .btn:disabled { cursor: progress; opacity: 0.75; }
 @media (hover: hover) {
   .btn:hover:not(:disabled) { filter: brightness(0.96); }
-  [data-tema="escuro"] .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  html:not([data-tema="claro"]) .btn:hover:not(:disabled) { filter: brightness(1.08); }
 }
 
 .girando {

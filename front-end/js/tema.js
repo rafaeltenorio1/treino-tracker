@@ -3,11 +3,12 @@
 (() => {
   const CHAVE = "tema";
   const CHAVE_ANIMACOES = "animacoes"; // decisão do produto: todas para todos, sem seguir o "reduzir animações" do aparelho
-  const OPCOES = ["auto", "claro", "escuro"];
-  const CAMPO = "#1d3fd1";
-  const FUNDO = { claro: "#ffffff", escuro: "#0c1233" };
+  const OPCOES = ["auto", "claro", "escuro", "dourado"];
+  // Os mesmos --campo e --fundo de css/tokens.css.
+  const CAMPO = { claro: "#1d3fd1", escuro: "#1d3fd1", dourado: "#17140e" };
+  const FUNDO = { claro: "#ffffff", escuro: "#0c1233", dourado: "#070706" };
   const sistemaEscuro = matchMedia("(prefers-color-scheme: dark)");
-  let topoCobalto = true;
+  let topoColorido = true;
 
   /** A primeira opção é o padrão. */
   function ler(chave, opcoes) {
@@ -37,7 +38,7 @@
     document.documentElement.dataset.tema = tema;
     document.documentElement.toggleAttribute("data-calmo", animacoes() === "reduzidas");
     // A barra de status do celular acompanha o que está no topo da tela.
-    document.querySelector('meta[name="theme-color"]').content = topoCobalto ? CAMPO : FUNDO[tema];
+    document.querySelector('meta[name="theme-color"]').content = topoColorido ? CAMPO[tema] : FUNDO[tema];
   }
 
   sistemaEscuro.addEventListener("change", aplicar);
@@ -49,8 +50,8 @@
     escolher: (opcao) => gravar(CHAVE, opcao),
     animacoes,
     escolherAnimacoes: (opcao) => gravar(CHAVE_ANIMACOES, opcao),
-    definirTopo(cobalto) {
-      topoCobalto = cobalto;
+    definirTopo(colorido) {
+      topoColorido = colorido;
       aplicar();
     },
   };

@@ -1,4 +1,4 @@
-/* Paleta Cobalto. Toda cor do app sai daqui: os componentes só usam os papéis. */
+/* Paleta Cobalto (claro e escuro) e o tema Dourado. Toda cor do app sai daqui: os componentes só usam os papéis. */
 @font-face {
   font-family: "Red Hat Display";
   font-weight: 800;
@@ -15,13 +15,29 @@
 :root {
   color-scheme: light;
 
-  /* Iguais nos dois temas */
+  /* Iguais no claro e no escuro */
   --campo: #1d3fd1;
   --no-campo: #ffffff;
   --campo-apoio: #4564e4;
   --campo-claro: #a8b6f7;
   --acao: #ffd23f;
   --no-acao: #14225c;
+  --campo-contorno: transparent; /* só aparece onde o campo quase se confunde com o fundo */
+  --campo-sombra: rgb(10 22 92 / 0.38);
+  --veu: rgb(5 9 30 / 0.66);
+  --aba-ativa: var(--texto);
+
+  /* Logotipo: a barra e as duas anilhas */
+  --aco: #e9edfb;
+  --barra-luz: #8ea3f4;
+  --barra-meio: #5f7cec;
+  --barra-sombra: #3753cf;
+  --menor: #ffd23f;
+  --menor-borda: #e0a90f;
+  --menor-miolo: #ffe58a;
+  --maior: #a8b6f7;
+  --maior-borda: #7a8de6;
+  --maior-miolo: #d3dbfd;
 
   /* Letra de cada tipo de série: a mesma família de cor da etiqueta na lista */
   --letra-aquecimento: #ffd23f;
@@ -76,4 +92,51 @@
   --pausa: #a6deff;
   --pausa-fundo: #11406b;
   --quadro: #c3cffb;
+}
+
+/* Preto e dourado: o dourado fica só na ação, no feito e nos contornos. */
+:root[data-tema="dourado"] {
+  color-scheme: dark;
+
+  --campo: #17140e;
+  --no-campo: #f7f4ec;
+  --campo-apoio: #4b4434;
+  --campo-claro: #a5987b;
+  --acao: #dcb65f;
+  --no-acao: #1a1408;
+  --campo-contorno: #6b5830;
+  --campo-sombra: rgb(255 240 205 / 0.09);
+  --veu: rgb(0 0 0 / 0.72);
+  --aba-ativa: var(--acao);
+
+  --aco: #efece4;
+  --barra-luz: #8d887c;
+  --barra-meio: #656056;
+  --barra-sombra: #3f3b33;
+  --menor: #dcb65f;
+  --menor-borda: #a8832f;
+  --menor-miolo: #f0d591;
+  --maior: #74716a;
+  --maior-borda: #4b4843;
+  --maior-miolo: #9a968d;
+
+  --letra-aquecimento: #dcb65f;
+
+  --fundo: #070706;
+  --superficie: #1b1915;
+  --linha: #2e2a22;
+  --texto: #f7f4ec;
+  --texto-suave: #b0a999;
+  --recorde: #8df0c8;
+  --recorde-fundo: #10382a;
+  --perigo: #ff9aa6;
+  --aquece: #ecd08c;
+  --aquece-fundo: #3a2f14;
+  --intensa: #ffb0ba;
+  --intensa-fundo: #43181f;
+  --falha: #d5c0ff;
+  --falha-fundo: #33234f;
+  --pausa: #a6deff;
+  --pausa-fundo: #16364a;
+  --quadro: #c9c2b3;
 }

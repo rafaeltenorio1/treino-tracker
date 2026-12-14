@@ -3,10 +3,10 @@
 import { NOME_DO_APP } from "./config.js";
 import { el, svg } from "./dom.js";
 
-const ACO = "#e9edfb";
-const BARRA = { luz: "#8ea3f4", meio: "#5f7cec", sombra: "#3753cf" };
-const AMARELA = { face: "#ffd23f", borda: "#e0a90f", miolo: "#ffe58a" };
-const AZUL = { face: "#a8b6f7", borda: "#7a8de6", miolo: "#d3dbfd" };
+const ACO = "var(--aco)";
+const BARRA = { luz: "var(--barra-luz)", meio: "var(--barra-meio)", sombra: "var(--barra-sombra)" };
+const MENOR = { face: "var(--menor)", borda: "var(--menor-borda)", miolo: "var(--menor-miolo)" };
+const MAIOR = { face: "var(--maior)", borda: "var(--maior-borda)", miolo: "var(--maior-miolo)" };
 
 /** rx e ry: raios da face. espessura: quanto o disco aparece atrás dela. */
 function anilha(classe, cores, rx, ry, espessura) {
@@ -33,6 +33,6 @@ export function marca() {
     "p",
     { class: "marca", translate: "no" },
     el("span", { class: "sr", texto: NOME_DO_APP }),
-    el("span", { class: "marca-letras", "aria-hidden": "true" }, "An", anilha("anilha-menor", AMARELA, 17, 52, 12), anilha("anilha-maior", AZUL, 22, 84, 15), "ha"),
+    el("span", { class: "marca-letras", "aria-hidden": "true" }, "An", anilha("anilha-menor", MENOR, 17, 52, 12), anilha("anilha-maior", MAIOR, 22, 84, 15), "ha"),
   );
 }

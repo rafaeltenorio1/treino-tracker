@@ -33,8 +33,8 @@
   text-decoration: none;
 }
 .nav a:focus-visible { outline-offset: -3px; }
-@media (hover: hover) { .nav a:hover { color: var(--texto); } }
-.nav [aria-current="page"] { color: var(--texto); font-weight: 700; }
+@media (hover: hover) { .nav a:not([aria-current]):hover { color: var(--texto); } }
+.nav [aria-current="page"] { color: var(--aba-ativa); font-weight: 700; }
 
 .vazio { min-height: 100%; display: grid; place-content: center; gap: 8px; padding: 32px; text-align: center; }
 .vazio p { max-width: 34ch; color: var(--texto-suave); }
@@ -45,7 +45,7 @@
 .rodape-acao { position: relative; display: flex; max-width: var(--largura); margin: 0 auto; padding: 10px 20px 12px; }
 .rodape-acao .btn { flex: 1; width: auto; }
 .rodape-acao + .nav li:first-child .ic { visibility: hidden; }
-.simbolo { position: absolute; left: 20px; bottom: 12px; z-index: 1; width: 48px; height: 48px; display: grid; place-items: center; transform: translate(var(--dx, 0), var(--dy, 0)); }
+.simbolo { position: absolute; left: 20px; bottom: 12px; z-index: 1; width: 48px; height: 48px; display: grid; place-items: center; color: var(--aba-ativa); transform: translate(var(--dx, 0), var(--dy, 0)); }
 .simbolo::before { content: ""; position: absolute; inset: 0; border-radius: var(--raio); background: var(--superficie); opacity: 0; transform: scale(0.45); }
 .simbolo .ic { position: relative; width: 24px; height: 24px; transform: scale(0.917); }
 .recolhido { transform: translateY(var(--nav)); }
@@ -71,6 +71,7 @@
 .perfil section { display: grid; gap: 10px; }
 .perfil fieldset legend { padding: 0; margin-bottom: 10px; font: 800 17px/1.15 var(--fonte-titulo); }
 .opcoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.opcoes.em-pares { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
 .opcoes label {
   position: relative;
   min-height: 46px;
