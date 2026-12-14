@@ -2,7 +2,6 @@
 import { api } from "../api.js";
 import { avisar } from "../avisos.js";
 import { corpo } from "../componentes/corpo.js";
-import { prepararFiguras } from "../componentes/figura.js";
 import { abrirFolha } from "../componentes/folha.js";
 import { el, icone, ocupar } from "../dom.js";
 import { duracaoLonga, tempo } from "../formatos.js";
@@ -86,7 +85,7 @@ export async function montar(raiz, { parametros }) {
   async function abrir() {
     recado("Abrindo a ficha…", "", null, "status");
     try {
-      const [ficha, usuario] = await Promise.all([api.get(`/compartilhadas/${codigo}`), carregarUsuario(), prepararFiguras()]);
+      const [ficha, usuario] = await Promise.all([api.get(`/compartilhadas/${codigo}`), carregarUsuario()]);
       if (tela.isConnected) desenhar(ficha, usuario);
     } catch (erro) {
       if (!("status" in erro)) throw erro;

@@ -1,5 +1,4 @@
 // O que a lista de fichas e a ficha aberta têm em comum: abrir do aparelho e atualizar do servidor.
-import { prepararFiguras } from "../../componentes/figura.js";
 import { el } from "../../dom.js";
 import { atualizarDados, doAparelho } from "../../treino/dados.js";
 import { terminarEdicoes } from "../../treino/edicao.js";
@@ -8,7 +7,6 @@ import { terminarEdicoes } from "../../treino/edicao.js";
 export async function abrirFichas({ raiz, contexto, edicao, desenhar }) {
   const { usuario, dados } = contexto;
   const mexeu = () => edicao.mexeu() || Boolean(contexto.mudou);
-  await prepararFiguras();
   Object.assign(dados, await doAparelho(usuario));
   if (!raiz.isConnected) return;
   if (dados.fichas) desenhar(false);

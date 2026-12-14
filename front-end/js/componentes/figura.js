@@ -1,5 +1,5 @@
 // A imagem de um exercício, pela ordem: ilustração, desenho próprio, ícone do equipamento.
-import { DESENVOLVIMENTO } from "../config.js";
+import { API_URL } from "../config.js";
 import { el, icone } from "../dom.js";
 import { desenho, FIG } from "../figuras.js";
 
@@ -18,22 +18,6 @@ const ICONES = {
   outro: "treino",
 };
 
-// Ilustrações só deste computador (pasta fora do Git, sem licença para publicar).
-// Em produção, o caminho vem no campo `imagem` do exercício.
-let locais = new Set();
-
-export async function prepararFiguras() {
-  if (!DESENVOLVIMENTO) return;
-  try {
-    const resposta = await fetch("img/exercicios/lista.json");
-    if (resposta.ok) locais = new Set(await resposta.json());
-  } catch {
-    // Sem a pasta ou sem conexão: valem os desenhos.
-  }
-}
-
-export const haIlustracoes = () => locais.size > 0;
-
 export function imagens() {
   try {
     return localStorage.getItem(CHAVE) === "desenhos" ? "desenhos" : "ilustracoes";
@@ -50,11 +34,9 @@ export function escolherImagens(opcao) {
   }
 }
 
-/** Caminho sem a extensão: .jpg é a imagem parada e .gif, a animada. */
+/** Endereço na API, sem a extensão: .jpg é a imagem parada e .gif, a animada. O service worker guarda as já vistas. */
 function ilustracao(exercicio) {
-  if (imagens() === "desenhos") return null;
-  if (exercicio.imagem) return `img/${exercicio.imagem.replace(/\.\w+$/, "")}`;
-  return locais.has(exercicio.slug) ? `img/exercicios/${exercicio.slug}` : null;
+  return exercicio.imagem && imagens() === "ilustracoes" ? `${API_URL}/${exercicio.imagem}` : null;
 }
 
 const temDesenho = (exercicio) => Object.hasOwn(FIG, exercicio.slug ?? "");

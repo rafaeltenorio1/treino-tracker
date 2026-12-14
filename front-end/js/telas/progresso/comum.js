@@ -1,6 +1,5 @@
 // O que as telas do Progresso têm em comum: abrir do aparelho, atualizar do servidor e voltar.
 import { el, icone } from "../../dom.js";
-import { prepararFiguras } from "../../componentes/figura.js";
 import { catalogoVazio, doCatalogo, prepararCatalogo } from "../../treino/catalogo.js";
 import { abrirProgresso, buscar, guardado } from "../../treino/progresso.js";
 import { enviar } from "../../treino/registro.js";
@@ -30,10 +29,10 @@ export async function acompanhar({ usuario, caminhos, vale, desenhar, falhou }) 
 
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
 
-/** Antes da primeira tela: o que está no aparelho, as figuras e o catálogo. Ele só traz as imagens: se a rede demora, a tela não espera. */
+/** Antes da primeira tela: o que está no aparelho e o catálogo. Ele só traz as imagens: se a rede demora, a tela não espera. */
 export async function preparar(usuario) {
   const catalogo = prepararCatalogo(usuario);
-  await Promise.all([abrirProgresso(usuario), prepararFiguras(), Promise.race([catalogo, esperar(150)])]);
+  await Promise.all([abrirProgresso(usuario), Promise.race([catalogo, esperar(150)])]);
   if (catalogoVazio()) await Promise.race([catalogo, esperar(2_500)]);
 }
 

@@ -1,7 +1,7 @@
 // Aba Exercícios: o catálogo inteiro, por músculo, por equipamento ou pelo nome. Abre do aparelho.
 import { api } from "../api.js";
 import { corpo, seloDoMusculo } from "../componentes/corpo.js";
-import { miniatura, prepararFiguras } from "../componentes/figura.js";
+import { miniatura } from "../componentes/figura.js";
 import { abrirFolha, atualizarFolhas } from "../componentes/folha.js";
 import { el, icone } from "../dom.js";
 import { usuarioAtual } from "../sessao.js";
@@ -284,7 +284,6 @@ export function montar(raiz, { rodape }) {
 
   async function abrir() {
     mostrarCarregando();
-    await prepararFiguras();
     const [guardados, erro] = await Promise.all([doAparelho(usuario), prepararCatalogo(usuario)]);
     Object.assign(dados, guardados);
     if (!raiz.isConnected) return;

@@ -11,8 +11,6 @@ SW = (FRONT / "sw.js").read_text(encoding="utf-8")
 
 # Não são usados pelo app: licença da fonte e o próprio service worker.
 FORA = {"sw.js", "fontes/OFL.txt"}
-# Ilustrações deste computador, fora do Git (.gitignore).
-PASTA_LOCAL = "img/exercicios/"
 
 
 def _arquivos() -> list[Path]:
@@ -20,8 +18,7 @@ def _arquivos() -> list[Path]:
     return [
         arquivo
         for arquivo in caminhos
-        if (relativo := arquivo.relative_to(FRONT).as_posix()) not in FORA
-        and not relativo.startswith(PASTA_LOCAL)
+        if arquivo.relative_to(FRONT).as_posix() not in FORA
     ]
 
 

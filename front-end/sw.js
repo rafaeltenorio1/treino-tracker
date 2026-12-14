@@ -1,6 +1,7 @@
-// Guarda só os arquivos do app, nunca respostas da API: dados da pessoa ficam no IndexedDB (js/banco.js).
+// Guarda os arquivos do app e as ilustrações já vistas. Nunca outra resposta da API: dados da pessoa
+// ficam no IndexedDB (js/banco.js).
 // tests/test_front_arquivos.py confere a lista e a versão, e diz o que colocar aqui.
-const VERSAO = "5699d07bb291";
+const VERSAO = "ad8d19568591";
 const ARQUIVOS = [
   "/",
   "/css/app.css",
@@ -91,6 +92,11 @@ const ARQUIVOS = [
 const CACHE = `treino-${VERSAO}`;
 const DESENVOLVIMENTO = self.location.hostname === "localhost";
 
+// As ilustrações são iguais para todos e não têm dados de ninguém: a única exceção da API. O endereço
+// tem a versão da imagem, então a guardada nunca fica velha. Cache à parte: continua entre as versões do app.
+const CACHE_ILUSTRACOES = "treino-ilustracoes";
+const ILUSTRACOES = DESENVOLVIMENTO ? "http://localhost:8001/ilustracoes/" : `${self.location.origin}/api/ilustracoes/`;
+
 self.addEventListener("install", (evento) => {
   // cache: "reload" ignora o cache comum do navegador, que poderia ter um arquivo antigo.
   const pedidos = ARQUIVOS.map((arquivo) => new Request(arquivo, { cache: "reload" }));
@@ -101,7 +107,7 @@ self.addEventListener("activate", (evento) => {
   evento.waitUntil(
     caches
       .keys()
-      .then((nomes) => Promise.all(nomes.filter((nome) => nome !== CACHE).map((nome) => caches.delete(nome))))
+      .then((nomes) => Promise.all(nomes.filter((nome) => ![CACHE, CACHE_ILUSTRACOES].includes(nome)).map((nome) => caches.delete(nome))))
       .then(() => self.clients.claim()),
   );
 });
@@ -114,11 +120,24 @@ self.addEventListener("message", (evento) => {
 self.addEventListener("fetch", (evento) => {
   const { request: pedido } = evento;
   const { origin, pathname } = new URL(pedido.url);
+  if (pedido.method === "GET" && pedido.url.startsWith(ILUSTRACOES)) return void evento.respondWith(ilustracao(evento));
   // O resto (API, outros sites) passa direto, sem o service worker tocar.
   if (pedido.method !== "GET" || origin !== self.location.origin || !ARQUIVOS.includes(pathname)) return;
 
   evento.respondWith(DESENVOLVIMENTO ? daRede(pathname) : doCache(pathname));
 });
+
+async function ilustracao(evento) {
+  const { url } = evento.request;
+  const cache = await caches.open(CACHE_ILUSTRACOES);
+  const guardada = await cache.match(url);
+  if (guardada) return guardada;
+  // Sem cookie, que a rota não usa, e sem o cache comum do navegador, que guardaria a mesma imagem outra vez.
+  const resposta = await fetch(url, { mode: "cors", credentials: "omit", cache: "no-store" });
+  // Aparelho sem espaço: a imagem aparece do mesmo jeito, só não fica guardada.
+  if (resposta.ok) evento.waitUntil(cache.put(url, resposta.clone()).catch(() => {}));
+  return resposta;
+}
 
 // No aparelho: abre do cache, sem esperar a rede da academia.
 async function doCache(caminho) {

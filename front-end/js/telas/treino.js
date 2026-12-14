@@ -2,7 +2,6 @@
 import { api } from "../api.js";
 import { avisar, fecharAviso } from "../avisos.js";
 import { corpo } from "../componentes/corpo.js";
-import { prepararFiguras } from "../componentes/figura.js";
 import { decorrido, relogio } from "../componentes/contagem.js";
 import { abrirFolha, atualizarFolhas } from "../componentes/folha.js";
 import { el, icone } from "../dom.js";
@@ -300,7 +299,6 @@ export async function montar(raiz, { rodape }) {
   }
 
   async function carregar() {
-    await prepararFiguras();
     await registro.carregar(usuario);
     Object.assign(dados, await doAparelho(usuario));
     if (!raiz.isConnected) return;

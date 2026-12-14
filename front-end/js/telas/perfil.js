@@ -1,5 +1,5 @@
 import { avisar } from "../avisos.js";
-import { escolherImagens, haIlustracoes, imagens, prepararFiguras } from "../componentes/figura.js";
+import { escolherImagens, imagens } from "../componentes/figura.js";
 import { abrirFolha } from "../componentes/folha.js";
 import { amostraDeSemanas, desenhoDasSemanas, escolherDesenho } from "../componentes/semanas.js";
 import { el, icone, ocupar } from "../dom.js";
@@ -101,9 +101,6 @@ export function montar(raiz) {
     atual: imagens(),
     aoEscolher: escolherImagens,
   });
-  // Sem ilustrações, não há o que escolher.
-  opcaoDeImagens.hidden = !haIlustracoes();
-  prepararFiguras().then(() => (opcaoDeImagens.hidden = !haIlustracoes()));
 
   raiz.append(
     el(

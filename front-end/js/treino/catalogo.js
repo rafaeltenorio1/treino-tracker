@@ -17,7 +17,9 @@ export async function prepararCatalogo(usuario) {
   const guardado = await banco.ler(chave(usuario)).catch(() => null);
   exercicios = guardado?.exercicios ?? [];
   baixadoEm = guardado?.em ?? 0;
-  if (Date.now() - baixadoEm < VALIDADE) return null;
+  // Guardado antes de o servidor ter as ilustrações: não espera o dia seguinte para mostrá-las.
+  const semIlustracoes = !exercicios.some((exercicio) => exercicio.imagem);
+  if (Date.now() - baixadoEm < VALIDADE && !semIlustracoes) return null;
   try {
     exercicios = await api.get("/exercicios?limit=500");
   } catch (erro) {
