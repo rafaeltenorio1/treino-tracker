@@ -82,7 +82,7 @@ async function desenhar() {
   focar(raiz);
 }
 
-function focar(raiz) {
+export function focar(raiz) {
   // No celular, focar um campo abriria o teclado por cima da tela: lá o foco vai para o título.
   const comMouse = matchMedia("(pointer: fine)").matches;
   const alvo = (comMouse && raiz.querySelector("[data-foco]")) || raiz.querySelector("h1");

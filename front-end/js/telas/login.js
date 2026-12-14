@@ -3,6 +3,7 @@ import { DESENVOLVIMENTO } from "../config.js";
 import { el, mensagem, ocupar } from "../dom.js";
 import { navegar } from "../rotas.js";
 import { definirUsuario } from "../sessao.js";
+import { abrir } from "./abertura.js";
 import { caixaDeErro, campoEmail, campoSenha, telaAuth, textoDoErro, todosValidos } from "./auth-comum.js";
 
 /** Só caminhos do próprio app: o endereço pode ter sido montado por outra pessoa. */
@@ -59,4 +60,5 @@ export function montar(raiz, { parametros }) {
     DESENVOLVIMENTO && atalhoDev(),
   );
   if (!navigator.onLine) mensagem(erroGeral, "Você está sem internet. Para entrar, é preciso se conectar uma vez.", "info");
+  abrir(raiz.querySelector(".auth"));
 }

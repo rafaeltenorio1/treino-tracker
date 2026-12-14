@@ -11,7 +11,7 @@
 }
 
 /* Medidas em em: a marca inteira acompanha o tamanho da letra. */
-.marca { position: relative; font: 800 62px/1 var(--fonte-titulo); letter-spacing: -0.02em; }
+.marca { position: relative; width: max-content; font: 800 62px/1 var(--fonte-titulo); letter-spacing: -0.02em; }
 /* Barra de aço: luz em cima, sombra embaixo. As mesmas cores do trecho em js/marca.js. */
 .marca::before {
   content: "";
@@ -29,6 +29,14 @@
 @keyframes anilha-entra { from { transform: translateX(100vw); } }
 [data-calmo] .anilha { animation-name: anilha-entra-calma; }
 @keyframes anilha-entra-calma { from { transform: translateX(14px); opacity: 0; } }
+
+/* Abertura do login (js/telas/abertura.js): o nome no meio da tela, a folha ainda fora. */
+.auth[data-abertura] { overflow: hidden; }
+.auth[data-abertura] .auth-campo { overflow: visible; }
+.auth[data-abertura] .auth-folha { position: relative; z-index: 2; }
+.auth:is([data-abertura="espera"], [data-abertura="nome"]) .auth-folha { visibility: hidden; }
+.auth[data-abertura="espera"] .marca { visibility: hidden; }
+.auth[data-abertura="espera"] .anilha { animation-play-state: paused; }
 
 .auth-folha {
   flex: 1;
