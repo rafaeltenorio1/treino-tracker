@@ -26,7 +26,8 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1g
+          # Limites para a VM de 1 GB: são tetos, não reserva.
+          memory: 384m
     logging: *logs
     restart: unless-stopped
 
@@ -49,7 +50,8 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1g
+          # Cada senha conferida usa 64 MB por um instante, e até 6 podem ser conferidas juntas.
+          memory: 512m
     logging: *logs
     restart: unless-stopped
 
@@ -57,7 +59,7 @@ networks:
   # Só a API enxerga o banco; internal impede o banco de acessar a internet.
   banco:
     internal: true
-  # Rede do Caddy compartilhado com o financeiro (criada pelo compose do proxy).
+  # Rede do Caddy, criada por deploy/proxy/docker-compose.yml.
   proxy:
     name: proxy
     external: true

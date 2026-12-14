@@ -1,0 +1,44 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$ANILHA_DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+	}
+
+	# A API só recebe JSON pequeno: nada perto disto é legítimo.
+	request_body {
+		max_size 1MB
+	}
+
+	# O front chama /api/...; a API recebe o caminho sem o prefixo.
+	handle_path /api/* {
+		reverse_proxy treino-api:8000
+	}
+
+	handle {
+		root * /srv/anilha
+		header {
+			# Vídeos do YouTube, quando existirem, vão precisar de: frame-src https://www.youtube-nocookie.com
+			Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+			# Guarda, mas sempre pergunta se mudou: o service worker cuida do uso offline.
+			Cache-Control "no-cache"
+		}
+		file_server
+	}
+
+	log {
+		# Sem os cabeçalhos do pedido: o Caddy já esconde o cookie, mas não o X-CSRF-Token.
+		format filter {
+			request>headers delete
+		}
+	}
+}
