@@ -10,13 +10,15 @@ import { el, icone } from "../dom.js";
 import { diaDeHoje, duracaoLonga } from "../formatos.js";
 import { usuarioAtual } from "../sessao.js";
 import { doAparelho, doServidor, guardar } from "../treino/dados.js";
+import { prepararCatalogo } from "../treino/catalogo.js";
 import { criarEdicao } from "../treino/edicao.js";
 import * as registro from "../treino/registro.js";
 import { etiquetas, falado, fichaDoDia, minutos, resumoDoItem } from "../treino/resumo.js";
+import { vistaAlcance } from "./treino/alcance.js";
 import { vistaCardio } from "./treino/cardio.js";
 import { vistaConcluir, vistaConflito } from "./treino/concluir.js";
 import { vistaDoExercicio } from "./treino/exercicio.js";
-import { botaoDaFicha, botaoOpcoes, vistaAdicionar, vistaOpcoesDoExercicio } from "./treino/opcoes.js";
+import { botaoDaFicha, botaoOpcoes, mudarNoTreino, vistaAdicionar, vistaOpcoesDoExercicio } from "./treino/opcoes.js";
 import { vistaRegistrar } from "./treino/registrar.js";
 
 // A ficha que a pessoa abriu por último continua aberta ao voltar para a aba.
@@ -27,7 +29,9 @@ export async function montar(raiz, { rodape }) {
   const usuario = usuarioAtual();
   const dados = { fichas: null, ultima: {}, pesos: {}, metas: {} };
   const edicao = criarEdicao({ usuario, dados, aoMudar: atualizar });
+  const edicaoDoTreino = registro.edicaoDoTreino(dados);
   let ordenando = false;
+  let ordem = null; // durante o treino, a ordem só vale depois do "Pronto" e da pergunta
   let partes = null; // { topo, rolagem } da ficha na tela
   let acabou = false; // o descanso acabou de terminar: o botão principal chama a atenção uma vez
 
@@ -62,16 +66,33 @@ export async function montar(raiz, { rodape }) {
   function botaoPrincipal(ficha) {
     rodape.fixar(ordenando);
     const treino = registro.treinoAtual();
-    if (treino) rodape.definirAcao(botaoDoTreino(treino));
-    else if (ordenando) rodape.definirAcao(el("button", { type: "button", class: "btn btn-acao", texto: "Pronto", onclick: () => ordenar(false) }));
+    if (ordenando) rodape.definirAcao(el("button", { type: "button", class: "btn btn-acao", texto: "Pronto", onclick: () => (treino ? salvarOrdem(treino) : ordenar(false)) }));
+    else if (treino) rodape.definirAcao(botaoDoTreino(treino));
     else rodape.definirAcao(ficha.itens.length ? botaoIniciar() : null);
   }
 
   function ordenar(sim) {
     ordenando = sim;
+    ordem = sim ? (registro.treinoAtual()?.itens ?? null) : null;
     fecharAviso(); // ficaria em cima da última linha
     atualizar();
     if (sim) partes.rolagem.querySelector(".alca")?.focus({ preventScroll: true });
+  }
+
+  function salvarOrdem(treino) {
+    const mudou = ordem.some((item, i) => item.chave !== treino.itens[i].chave);
+    if (!mudou) return ordenar(false);
+    // Fechar a pergunta sem responder volta para a lista, ainda arrastável.
+    abrirFolha(
+      vistaAlcance({
+        titulo: "Mudar a ordem?",
+        aoEscolher(nosProximos) {
+          const nova = ordem;
+          ordenar(false);
+          mudarNoTreino({ edicao: edicaoDoTreino }, nova, "A ordem mudou.", nosProximos);
+        },
+      }),
+    );
   }
 
   /** Durante o treino, o botão leva à próxima série; no descanso, mostra quanto falta. */
@@ -84,8 +105,8 @@ export async function montar(raiz, { rodape }) {
   }
 
   function cabecalhoDoTreino(treino) {
-    const total = treino.itens.reduce((soma, item) => soma + item.series.length, 0);
     const feitas = registro.feitas().length;
+    const total = feitas + registro.faltamSeries();
     const barra = el("span");
     barra.style.transform = `scaleX(${feitas / total})`;
     return el(
@@ -146,10 +167,12 @@ export async function montar(raiz, { rodape }) {
   }
 
   function mover(de, para) {
-    const { id_ficha: id, itens } = fichaAtual();
-    const nova = [...itens];
+    const nova = [...(ordem ?? fichaAtual().itens)];
     nova.splice(para, 0, ...nova.splice(de, 1));
-    edicao.salvarItens(id, nova);
+    if (ordem) {
+      ordem = nova;
+      atualizar();
+    } else edicao.salvarItens(fichaAtual().id_ficha, nova);
     anuncio.textContent = `${nova[para].exercicio.nome}: posição ${para + 1} de ${nova.length}`;
   }
   const anuncio = el("p", { class: "sr", role: "status" });
@@ -218,9 +241,10 @@ export async function montar(raiz, { rodape }) {
   }
 
   function exercicios(ficha) {
-    if (registro.treinoAtual()) return [recadoDaFila(), el("ul", { class: "lista-exercicios em-treino" }, ficha.itens.map(linhaDoTreino))].filter(Boolean);
-    const total = ficha.itens.length;
-    const alvo = { edicao, idFicha: ficha.id_ficha };
+    const emTreino = Boolean(registro.treinoAtual());
+    const itens = (emTreino && ordem) || ficha.itens;
+    const total = itens.length;
+    const alvo = emTreino ? { edicao: edicaoDoTreino, emTreino } : { edicao, idFicha: ficha.id_ficha };
     if (!total) {
       return el(
         "div",
@@ -230,8 +254,9 @@ export async function montar(raiz, { rodape }) {
         el("button", { type: "button", class: "btn btn-acao", texto: "Adicionar exercício", onclick: () => abrirFolha(vistaAdicionar(alvo)) }),
       );
     }
-    const lista = el("ul", { class: "lista-exercicios" }, ficha.itens.map((item, i) => linha(ficha, item, i)));
-    tornarArrastavel(lista, { fim: () => rodape.elemento.getBoundingClientRect().top, aoSoltar: mover });
+    const lista = el("ul", { class: emTreino ? "lista-exercicios em-treino" : "lista-exercicios" }, itens.map((item, i) => (emTreino && !ordenando ? linhaDoTreino(item, i) : linha({ ...ficha, itens }, item, i))));
+    // No treino, segurar uma linha não arrasta: um toque demorado mudaria a ordem sem querer.
+    if (!emTreino || ordenando) tornarArrastavel(lista, { fim: () => rodape.elemento.getBoundingClientRect().top, aoSoltar: mover });
     return [
       recadoDaFila(),
       el(
@@ -241,7 +266,7 @@ export async function montar(raiz, { rodape }) {
         !ordenando && botaoDaFicha(alvo, { editarOrdem }),
       ),
       lista,
-      !ordenando && el("div", { class: "fim-lista" }, acrescentar("mais", "Adicionar exercício", () => vistaAdicionar(alvo)), acrescentar("cardio", "Registrar cardio", vistaCardio)),
+      !ordenando && el("div", { class: "fim-lista" }, acrescentar("mais", "Adicionar exercício", () => vistaAdicionar(alvo)), !emTreino && acrescentar("cardio", "Registrar cardio", vistaCardio)),
     ].filter(Boolean);
   }
   const acrescentar = (nomeDoIcone, texto, vista) => el("button", { type: "button", class: "adicionar", onclick: () => abrirFolha(vista()) }, el("span", {}, icone(nomeDoIcone)), texto);
@@ -262,15 +287,29 @@ export async function montar(raiz, { rodape }) {
       },
     });
 
-  const parar = registro.ouvir(({ recusada, fimDoDescanso, esquecido }) => {
+  const parar = registro.ouvir(({ recusada, fimDoDescanso, esquecido, fichaMudou }) => {
     if (!raiz.isConnected) return parar();
     acabou = Boolean(fimDoDescanso);
+    if (ordem && !registro.treinoAtual()) {
+      ordem = null;
+      ordenando = false;
+    }
+    if (fichaMudou) atualizarFicha(fichaMudou);
     if (partes || registro.treinoAtual()) (partes ? atualizar : desenhar)();
     if (fimDoDescanso) anuncio.textContent = "Descanso terminado.";
     else if (anuncio.textContent) anuncio.textContent = "";
     if (recusada) avisar(recusada, { duracao: null });
     if (esquecido) avisar("O treino anterior ficou parado e foi concluído no horário da última série.", { duracao: null });
   });
+
+  /** A mudança feita no treino chegou à ficha: traz a versão nova. */
+  async function atualizarFicha(id) {
+    const nova = await api.get(`/fichas/${id}`).catch(() => null); // sem conexão, vem na próxima abertura
+    if (!nova || !dados.fichas) return;
+    dados.fichas = dados.fichas.map((ficha) => (ficha.id_ficha === id ? nova : ficha));
+    await guardar(usuario, dados);
+    if (!registro.treinoAtual()) atualizar();
+  }
 
   function mostrarVazio() {
     partes = null;
@@ -312,6 +351,7 @@ export async function montar(raiz, { rodape }) {
     if (!raiz.isConnected) return;
     if (dados.fichas || registro.treinoAtual()) desenhar();
     else mostrarCarregando();
+    prepararCatalogo(usuario);
     try {
       await registro.enviar(); // o que está na fila muda a "última vez"
       const novos = await doServidor();

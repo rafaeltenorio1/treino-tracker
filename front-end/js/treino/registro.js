@@ -3,7 +3,7 @@
 import * as banco from "../banco.js";
 import { manterAcesa, vibrar } from "./alarme.js";
 import { criarFila } from "./fila.js";
-import { anterior, ehAquecimento, meta, pesoDaSerie, metaMudou } from "./resumo.js";
+import { anterior, ehAquecimento, meta, metaMudou, pesoDaSerie, semGrupoSozinho } from "./resumo.js";
 
 const HORA = 3_600_000;
 const ABANDONO = 6 * HORA; // o mesmo de TREINO_ABANDONADO_HORAS no servidor
@@ -22,7 +22,7 @@ const ouvintes = new Set();
 
 const fila = criarFila([], { salvar, aoResponder, aoRecusar, aoParar: avisarTela });
 
-/** evento: { recusada: {nome, mensagem} }, { fimDoDescanso: true }, { esquecido: true } ou nada. */
+/** evento: { recusada: "mensagem" }, { fimDoDescanso: true }, { esquecido: true }, { fichaMudou: id } ou nada. */
 function avisarTela(evento = {}) {
   for (const ouvinte of ouvintes) ouvinte(evento);
 }
@@ -95,14 +95,33 @@ addEventListener("online", () => dono && fila.enviar());
 
 // --- Respostas do servidor ---
 
-const series = (alvo) => alvo?.itens.flatMap((item) => item.series) ?? [];
+/** Os exercícios da lista e os que saíram dela com séries feitas, que continuam valendo. */
+export const todosOsItens = (alvo) => (alvo ? [...alvo.itens, ...(alvo.fora ?? [])] : []);
+const series = (alvo) => todosOsItens(alvo).flatMap((item) => item.series);
 const serieFeita = (idSerie) => [...series(treino), ...series(concluido)].find((serie) => serie.feita?.id_serie === idSerie);
 
-function aoResponder({ tipo, idSerie }, resposta) {
+function aoResponder({ tipo, idTreino, idSerie, corpo }, resposta) {
+  if (tipo === "iniciar") ligarItens(idTreino, resposta.itens);
+  if (tipo === "itens") {
+    // Ao levar um substituto para a ficha, o servidor troca a ligação do item.
+    if (treino?.id === idTreino) for (const item of treino.itens) item.id_item_ficha = resposta.itens.find((outro) => outro.id_item_treino === item.id_item_treino)?.id_item_ficha ?? item.id_item_ficha;
+    return avisarTela(corpo.salvar_na_ficha ? { fichaMudou: resposta.id_ficha } : {});
+  }
   if (tipo !== "serie" && tipo !== "corrigir") return avisarTela();
   const serie = serieFeita(idSerie);
   if (serie) serie.feita.recordes = resposta.recordes;
   avisarTela();
+}
+
+/** Os itens do treino ganham o id no servidor: anota nos daqui e nas listas que esperam na fila. */
+function ligarItens(idTreino, doServidor) {
+  const ids = new Map(doServidor.map((item) => [item.id_item_ficha, item.id_item_treino]));
+  const listas = fila.itens.filter((tarefa) => tarefa.tipo === "itens" && tarefa.idTreino === idTreino).map((tarefa) => tarefa.corpo.itens);
+  if (treino?.id === idTreino) {
+    listas.push(treino.itens);
+    treino.ids = Object.fromEntries(ids); // para um item que saiu e pode voltar em "Desfazer"
+  }
+  for (const item of listas.flat()) item.id_item_treino ??= ids.get(item.id_item_ficha) ?? null;
 }
 
 function aoRecusar({ tipo, idTreino, idSerie }, erro) {
@@ -118,6 +137,7 @@ function aoRecusar({ tipo, idTreino, idSerie }, erro) {
   }
   const serie = idSerie && serieFeita(idSerie);
   if (serie && tipo === "serie") serie.feita = null; // volta a ficar por fazer, para a pessoa corrigir
+  if (tipo === "itens") return avisarTela({ recusada: `A mudança na lista ficou só neste aparelho. ${erro.message}` });
   avisarTela({ recusada: tipo === "serie" ? `Uma série não foi aceita. ${erro.message}` : erro.message });
 }
 
@@ -132,6 +152,7 @@ function linha(item, i, dados) {
     id_serie_planejada: planejada.id_serie_planejada,
     tipo: planejada.tipo,
     meta: meta(planejada),
+    planejada: { repeticoes: planejada.repeticoes, repeticoes_max: planejada.repeticoes_max, duracao_s: planejada.duracao_s },
     repeticoes: deTempo ? null : (feita?.repeticoes ?? planejada.repeticoes),
     repeticoes_max: null,
     duracao_s: deTempo ? (feita?.duracao_s ?? planejada.duracao_s ?? 30) : null,
@@ -151,7 +172,11 @@ export function iniciar(ficha, dados) {
     nome: ficha.nome,
     iniciadaEm,
     contagem: null,
+    fora: [],
     itens: ficha.itens.map((item) => ({
+      chave: crypto.randomUUID(),
+      id_item_treino: null, // vem na resposta do servidor (ligarItens)
+      id_item_ficha: item.id_item_ficha,
       exercicio: item.exercicio,
       descanso_s: item.descanso_s ?? ficha.descanso_padrao_s,
       grupo: item.grupo,
@@ -191,19 +216,26 @@ export function adotar(servidor, dados) {
       const base = linha(planejado, i, dados);
       return feita ? preencher(base, feita) : base;
     });
-    return { exercicio: item.exercicio, descanso_s: item.descanso_s, grupo: item.grupo, observacao: item.observacao, series: prontas };
+    return { chave: crypto.randomUUID(), id_item_treino: item.id_item_treino, id_item_ficha: item.id_item_ficha, exercicio: item.exercicio, descanso_s: item.descanso_s, grupo: item.grupo, observacao: item.observacao, series: prontas };
   });
   for (const item of itens) {
     let extra;
     while ((extra = pegar((serie) => serie.id_exercicio === item.exercicio.id_exercicio))) item.series.push(preencher({ id_serie_planejada: null, meta: null, extras: null }, extra));
     if (!item.series.length) item.series.push({ ...linha({ exercicio: item.exercicio, series: [{ tipo: "normal", id_serie_planejada: null, repeticoes: 10, extras: null }] }, 0, dados), meta: null });
   }
-  treino = { id: servidor.id_sessao_treino, idFicha: servidor.id_ficha, nome: servidor.nome, iniciadaEm: servidor.iniciada_em, contagem: null, itens };
+  // Séries de exercícios que já saíram da lista. A resposta só traz o nome deles.
+  const fora = sobram.map((feita) => ({
+    chave: crypto.randomUUID(),
+    exercicio: { id_exercicio: feita.id_exercicio, nome: feita.nome_exercicio, tipo: feita.duracao_s ? "tempo" : feita.carga === null ? "repeticoes" : "carga_repeticoes" },
+    series: [preencher({ id_serie_planejada: null, meta: null, extras: null }, feita)],
+  }));
+  treino = { fora, id: servidor.id_sessao_treino, idFicha: servidor.id_ficha, nome: servidor.nome, iniciadaEm: servidor.iniciada_em, contagem: null, itens };
   salvar();
   avisarTela();
 }
 
 export const feitas = (alvo = treino) => series(alvo).filter((serie) => serie.feita);
+export const faltamSeries = () => series(treino).filter((serie) => !serie.feita).length;
 
 function ultimaSerie() {
   return Math.max(0, ...feitas().map((serie) => Date.parse(serie.feita.concluida_em)));
@@ -218,7 +250,7 @@ export function concluir(dados) {
   vigiar();
   if (dados) {
     dados.ultima = { ...dados.ultima };
-    for (const { exercicio, series: linhas } of concluido.itens) {
+    for (const { exercicio, series: linhas } of todosOsItens(concluido)) {
       const prontas = linhas.filter((serie) => serie.feita);
       if (prontas.length) dados.ultima[exercicio.id_exercicio] = prontas.map(({ tipo, carga, repeticoes, duracao_s, quedas, feita }) => ({ tipo, carga, repeticoes, duracao_s, quedas, concluida_em: feita.concluida_em }));
     }
@@ -342,12 +374,86 @@ export function mudarQuedas(posicao, indice, quedas) {
   trocarSeries(posicao, treino.itens[posicao].series.map((serie, i) => (i === indice ? { ...serie, quedas } : serie)));
 }
 
-/** As mesmas funções de edicao.js, para as rodas de tipo, reps e peso (telas/treino/serie.js). */
+// --- A lista do treino ---
+
+/** Só com a ligação de cada item com a ficha: sem ela, o servidor tiraria da ficha o que está nela. */
+export const podeMudarAFicha = () => Boolean(treino?.idFicha) && treino.itens.every((item) => "id_item_ficha" in item);
+
+/** Troca a lista do dia e, com nosProximos, a da ficha. */
+function trocarItens(novos, nosProximos) {
+  const antes = treino.itens;
+  const ondeEstava = (posicao) => antes[posicao]?.chave;
+  const atual = ondeEstava(treino.posicao ?? 0);
+  const contando = treino.contagem && ondeEstava(treino.contagem.posicao);
+
+  // A lista pode ter sido montada antes de algo mudar (o "Desfazer"): as séries e o id valem os de agora.
+  const deAgora = new Map(antes.map((item) => [item.chave, item]));
+  treino.itens = semGrupoSozinho(novos).map((item) => ({
+    ...item,
+    series: deAgora.get(item.chave)?.series ?? item.series,
+    id_item_treino: item.id_item_treino ?? treino.ids?.[item.id_item_ficha] ?? null,
+  }));
+  const ficaram = new Set(treino.itens.map((item) => item.chave));
+  const conhecidos = new Map(todosOsItens({ itens: antes, fora: treino.fora }).map((item) => [item.chave, item]));
+  treino.fora = [...conhecidos.values()]
+    .filter((item) => !ficaram.has(item.chave))
+    .map((item) => ({ ...item, series: item.series.filter((serie) => serie.feita) }))
+    .filter((item) => item.series.length);
+
+  // Posições são índices na lista: acompanham o exercício.
+  const posicaoDe = (qual) => treino.itens.findIndex((item) => item.chave === qual);
+  treino.posicao = Math.max(0, posicaoDe(atual) >= 0 ? posicaoDe(atual) : Math.min(treino.posicao ?? 0, treino.itens.length - 1));
+  if (treino.contagem) {
+    const posicao = posicaoDe(contando);
+    if (posicao < 0 && treino.contagem.tipo === "serie") treino.contagem = null;
+    else treino.contagem = { ...treino.contagem, posicao: posicao < 0 ? treino.posicao : posicao };
+  }
+  vigiar();
+  fila.colocar({
+    tipo: "itens",
+    idTreino: treino.id,
+    corpo: {
+      itens: treino.itens.map(({ id_item_treino, id_item_ficha, exercicio, descanso_s, grupo, observacao }) => ({ id_item_treino, id_item_ficha, id_exercicio: exercicio.id_exercicio, descanso_s, grupo, observacao })),
+      salvar_na_ficha: Boolean(nosProximos) && podeMudarAFicha(),
+    },
+  });
+  avisarTela();
+}
+
+/** O item com outro exercício: mesmas metas, nas séries que faltam. As feitas ficam com o antigo. */
+function substituto(item, exercicio, dados) {
+  const faltam = item.series.filter((serie) => !serie.feita);
+  const planejadas = (faltam.length ? faltam : item.series).map(({ id_serie_planejada, tipo, extras, planejada, repeticoes, duracao_s }) => ({ id_serie_planejada, tipo, extras, repeticoes, duracao_s, ...planejada }));
+  const novo = { ...item, chave: crypto.randomUUID(), exercicio, observacao: null };
+  return { ...novo, series: planejadas.map((_, i) => linha({ exercicio, series: planejadas }, i, dados)) };
+}
+
+function acrescentado(exercicio, planejadas, dados) {
+  return {
+    chave: crypto.randomUUID(),
+    id_item_treino: crypto.randomUUID(),
+    id_item_ficha: null,
+    exercicio,
+    descanso_s: dados.fichas?.find((ficha) => ficha.id_ficha === treino.idFicha)?.descanso_padrao_s ?? 90,
+    grupo: null,
+    observacao: null,
+    series: planejadas.map((_, i) => linha({ exercicio, series: planejadas }, i, dados)),
+  };
+}
+
+/** As mesmas funções de edicao.js, para reaproveitar as folhas de telas/treino/. */
 export function edicaoDoTreino(dados) {
   return {
     dados,
     ficha: () => treino,
-    salvarItem: (_, posicao, { series: novas }) => trocarSeries(posicao, novas),
+    salvarItem(_, posicao, { series: novas, ...mudancas }, nosProximos) {
+      if (novas) trocarSeries(posicao, novas);
+      else trocarItens(treino.itens.map((item, i) => (i === posicao ? { ...item, ...mudancas } : item)), nosProximos);
+    },
+    salvarItens: (_, itens, nosProximos) => trocarItens(itens, nosProximos),
+    descansoEmTodos: (_, segundos, nosProximos) => trocarItens(treino.itens.map((item) => ({ ...item, descanso_s: segundos })), nosProximos),
+    substituto: (item, exercicio) => substituto(item, exercicio, dados),
+    acrescentado: (exercicio, planejadas) => acrescentado(exercicio, planejadas, dados),
     escolherPesos: (_, posicao, carga, quais) => trocarSeries(posicao, treino.itens[posicao].series.map((serie, i) => (quais(serie, i) && Number(serie.carga) !== Number(carga) ? { ...serie, carga } : serie))),
     tirarSerie(_, posicao, indice) {
       if (treino.itens[posicao].series[indice].feita) desmarcar(posicao, indice);

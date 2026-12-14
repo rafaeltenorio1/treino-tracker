@@ -1,5 +1,6 @@
 // Os menus de três pontos: o do exercício (folha) e o da ficha (suspenso), com as vistas que eles abrem.
-// Todas recebem o alvo { edicao, idFicha, posicao } e leem o item na hora, porque ele muda.
+// Todas recebem o alvo { edicao, idFicha, posicao, emTreino } e leem o item na hora, porque ele muda.
+// No treino em andamento (emTreino), cada mudança pergunta se vale só hoje ou também nos próximos.
 import { avisar } from "../../avisos.js";
 import { miniatura } from "../../componentes/figura.js";
 import { abrirFolha } from "../../componentes/folha.js";
@@ -7,9 +8,12 @@ import { abrirMenu } from "../../componentes/menu.js";
 import { rodaDeNumeros, rodasDePeso, rodasDeTempo } from "../../componentes/roda.js";
 import { el, icone } from "../../dom.js";
 import { tempo } from "../../formatos.js";
+import { buscarNoAparelho, parecidosNoAparelho } from "../../treino/catalogo.js";
+import { completarUltima } from "../../treino/dados.js";
 import { descansoDoItem, ehAquecimento, pesoDaSerie } from "../../treino/resumo.js";
 import { vistaComoFazer } from "./como-fazer.js";
 import { musculos, vistaEscolher } from "./escolher.js";
+import { botoesDeAlcance, vistaAlcance } from "./alcance.js";
 import { caixa, pronto } from "./serie.js";
 
 const DESCANSO_MAXIMO = 3600;
@@ -70,7 +74,7 @@ export function vistaOpcoesDoExercicio(alvo, { editarOrdem }) {
           { class: "lista-opcoes" },
           opcao("troca", "Substituir exercício", () => folha.abrir(vistaSubstituir(alvo, { noMenu: true }))),
           grupo
-            ? opcao("biset", noGrupo > 2 ? "Remover do bi-set" : "Desfazer bi-set", () => folha.fechar(sairDoBiSet(alvo)), { simbolo: "fechar" })
+            ? opcao("biset", noGrupo > 2 ? "Remover do bi-set" : "Desfazer bi-set", () => sairDoBiSet(alvo, folha), { simbolo: "fechar" })
             : ficha.itens.length > 1 && opcao("biset", "Adicionar a um bi-set", () => folha.abrir(vistaBiSet(alvo))),
           opcao("descanso", "Editar descanso", () => folha.abrir(vistaDescanso(alvo)), { detalhe: textoDoDescanso(descansoDoItem(ficha, item)) }),
           ficha.itens.length > 1 && opcao("pega", "Reordenar exercício", () => folha.fechar(editarOrdem)),
@@ -87,17 +91,17 @@ export function vistaOpcoesDoExercicio(alvo, { editarOrdem }) {
 export function botaoDaFicha(alvo, { editarOrdem }) {
   const abrir = (evento) => {
     const { itens, descanso_padrao_s: descanso } = fichaDe(alvo);
-    abrirMenu(evento.currentTarget, "Opções da ficha", [
+    abrirMenu(evento.currentTarget, alvo.emTreino ? "Opções do treino" : "Opções da ficha", [
       { icone: "mais", texto: "Adicionar exercício", acao: () => abrirFolha(vistaAdicionar(alvo)) },
       itens.length > 1 && { icone: "pega", texto: "Reordenar exercícios", acao: editarOrdem },
-      { icone: "descanso", texto: "Mesmo descanso para todos", detalhe: textoDoDescanso(descanso), acao: () => abrirFolha(vistaDescanso(alvo)) },
+      { icone: "descanso", texto: "Mesmo descanso para todos", detalhe: alvo.emTreino ? null : textoDoDescanso(descanso), acao: () => abrirFolha(vistaDescanso(alvo)) },
     ]);
   };
-  return el("button", { type: "button", class: "redondo", "aria-label": "Opções da ficha", "aria-haspopup": "menu", "aria-expanded": "false", onclick: abrir }, icone("ficha-opcoes"));
+  return el("button", { type: "button", class: "redondo", "aria-label": alvo.emTreino ? "Opções do treino" : "Opções da ficha", "aria-haspopup": "menu", "aria-expanded": "false", onclick: abrir }, icone("ficha-opcoes"));
 }
 
 /** Escolher com qual exercício da ficha este vai alternar. Os dois ficam um embaixo do outro. */
-function vistaBiSet(alvo) {
+export function vistaBiSet(alvo) {
   return (folha) => {
     const { itens } = fichaDe(alvo);
     const este = itemDe(alvo);
@@ -113,7 +117,7 @@ function vistaBiSet(alvo) {
       } else {
         nova = itens.filter((item) => item !== outro).flatMap((item) => (item === este ? [marcado, { ...outro, grupo }] : [item]));
       }
-      folha.fechar(comDesfazer(alvo, nova, `Bi-set com ${outro.exercicio.nome}.`));
+      aplicar(alvo, folha, nova, { pergunta: "Fazer bi-set?", explicacao: `${este.exercicio.nome} e ${outro.exercicio.nome}, alternados.`, aviso: `Bi-set com ${outro.exercicio.nome}.` });
     }
     return {
       titulo: "Fazer bi-set com",
@@ -142,12 +146,13 @@ function vistaBiSet(alvo) {
   };
 }
 
-const sairDoBiSet = (alvo) => () =>
-  comDesfazer(
+export const sairDoBiSet = (alvo, folha) =>
+  aplicar(
     alvo,
+    folha,
     fichaDe(alvo).itens.map((item, i) => (i === alvo.posicao ? { ...item, grupo: null } : item)),
-    "Bi-set desfeito.",
-  )();
+    { pergunta: "Desfazer bi-set?", explicacao: "Os exercícios voltam a ser feitos um de cada vez.", aviso: "Bi-set desfeito." },
+  );
 
 /** Séries, reps e peso de uma vez: vale para todas as séries, menos o aquecimento. */
 function vistaSeries(alvo) {
@@ -211,7 +216,8 @@ export function vistaDescanso(alvo) {
   const daFicha = alvo.posicao === undefined;
   return (folha) => {
     const ficha = fichaDe(alvo);
-    const inicial = daFicha ? ficha.descanso_padrao_s : descansoDoItem(ficha, itemDe(alvo));
+    // No treino não há um padrão: "de todos" parte do tempo do primeiro exercício.
+    const inicial = daFicha ? (ficha.descanso_padrao_s ?? ficha.itens[0].descanso_s) : descansoDoItem(ficha, itemDe(alvo));
     // Desligado, as rodas guardam um tempo para quando ligar de novo.
     let segundos = inicial || ficha.descanso_padrao_s || DESCANSO_COMUM;
     const emTodos = caixa("Usar em todos os exercícios");
@@ -223,15 +229,24 @@ export function vistaDescanso(alvo) {
       rodas.inert = !chave.checked;
     }
     mostrar();
+    const escolhido = () => (chave.checked ? segundos : 0);
+    function salvarNoTreino(nosProximos) {
+      const todos = daFicha || emTodos.campo.checked;
+      const mudou = todos || escolhido() !== inicial;
+      folha.voltar(() => {
+        if (todos) alvo.edicao.descansoEmTodos(null, escolhido(), nosProximos);
+        else if (mudou) alvo.edicao.salvarItem(null, alvo.posicao, { descanso_s: escolhido() }, nosProximos);
+      });
+    }
     return {
       titulo: daFicha ? "Descanso de todos" : itemDe(alvo).exercicio.nome,
       sub: daFicha && ficha.nome,
       centro: true,
       corpo: [el("label", { class: "linha-chave" }, "Descanso", chave), rodas, !daFicha && emTodos.elemento],
-      pe: pronto(folha),
+      pe: alvo.emTreino ? botoesDeAlcance(salvarNoTreino) : pronto(folha),
       aoSair(fica) {
-        if (fica) return;
-        const novo = chave.checked ? segundos : 0;
+        if (fica || alvo.emTreino) return;
+        const novo = escolhido();
         if (emTodos.campo.checked || (daFicha && (novo !== inicial || ficha.itens.some((item) => item.descanso_s !== null)))) alvo.edicao.descansoEmTodos(alvo.idFicha, novo);
         else if (novo !== inicial) alvo.edicao.salvarItem(alvo.idFicha, alvo.posicao, { descanso_s: novo });
       },
@@ -253,7 +268,8 @@ export function vistaNota(alvo) {
       pe: pronto(folha),
       aoSair(fica) {
         const texto = campo.value.trim() || null;
-        if (!fica && texto !== observacao) alvo.edicao.salvarItem(alvo.idFicha, alvo.posicao, { observacao: texto });
+        // A nota (regulagem do banco, pegada) serve para as próximas vezes: no treino, vai sempre para a ficha.
+        if (!fica && texto !== observacao) alvo.edicao.salvarItem(alvo.idFicha, alvo.posicao, { observacao: texto }, true);
       },
     };
   };
@@ -261,9 +277,20 @@ export function vistaNota(alvo) {
 
 export function vistaRemover(alvo) {
   return (folha) => {
-    const { nome } = itemDe(alvo).exercicio;
+    const { exercicio, series } = itemDe(alvo);
+    const { nome } = exercicio;
+    const sem = () => fichaDe(alvo).itens.filter((_, i) => i !== alvo.posicao);
+    if (alvo.emTreino) {
+      const feitas = series.filter((serie) => serie.feita).length;
+      return {
+        titulo: `Remover ${nome}?`,
+        centro: true,
+        corpo: el("p", { class: "folha-ajuda", texto: feitas ? `${feitas === 1 ? "A série já feita continua" : `As ${feitas} séries já feitas continuam`} no treino.` : "Você pode adicionar de novo quando quiser." }),
+        pe: botoesDeAlcance((nosProximos) => folha.fechar(() => mudarNoTreino(alvo, sem(), `${nome} saiu do treino.`, nosProximos))),
+      };
+    }
     // Só depois de fechar: a folha do exercício, atrás, ainda mostra este item.
-    const remover = () => folha.fechar(() => alvo.edicao.salvarItens(alvo.idFicha, fichaDe(alvo).itens.filter((_, i) => i !== alvo.posicao)));
+    const remover = () => folha.fechar(() => alvo.edicao.salvarItens(alvo.idFicha, sem()));
     return {
       titulo: `Remover ${nome}?`,
       centro: true,
@@ -280,6 +307,28 @@ function comDesfazer(alvo, itens, texto) {
   return () => avisar(texto, { acao: { texto: "Desfazer", executar: () => alvo.edicao.salvarItens(alvo.idFicha, antes) } });
 }
 
+/** Desfazer só existe para "só hoje": a ficha já teria perdido as metas do que saiu. */
+export function mudarNoTreino(alvo, itens, texto, nosProximos) {
+  const antes = fichaDe(alvo).itens;
+  alvo.edicao.salvarItens(null, itens, nosProximos);
+  avisar(nosProximos ? `${texto} Vale nos próximos também.` : texto, { acao: nosProximos ? null : { texto: "Desfazer", executar: () => alvo.edicao.salvarItens(null, antes, false) } });
+}
+
+/** Fora do treino, salva e deixa desfazer. No treino, pergunta antes o alcance da mudança. */
+function aplicar(alvo, folha, itens, { pergunta, explicacao, aviso, depois }) {
+  if (!alvo.emTreino) return folha.fechar(comDesfazer(alvo, itens, aviso));
+  folha.abrir(
+    vistaAlcance({
+      titulo: pergunta,
+      texto: explicacao,
+      aoEscolher(nosProximos) {
+        depois?.();
+        mudarNoTreino(alvo, itens, aviso, nosProximos);
+      },
+    }),
+  );
+}
+
 /** noMenu: aberta pelos três pontos da lista, que saem junto; senão volta à folha do exercício. */
 export function vistaSubstituir(alvo, { noMenu = false } = {}) {
   const item = itemDe(alvo);
@@ -288,7 +337,15 @@ export function vistaSubstituir(alvo, { noMenu = false } = {}) {
     trocando: item.exercicio,
     rota: `/exercicios/${item.exercicio.id_exercicio}/equivalentes?limit=50`,
     fora: new Set(fichaDe(alvo).itens.map((outro) => outro.exercicio.id_exercicio)),
-    aoEscolher(exercicio, folha) {
+    semRede: alvo.emTreino && (() => parecidosNoAparelho(item.exercicio)),
+    async aoEscolher(exercicio, folha) {
+      if (alvo.emTreino) {
+        await completarUltima(alvo.edicao.dados, exercicio.id_exercicio);
+        const trocado = alvo.edicao.substituto(item, exercicio);
+        const itens = fichaDe(alvo).itens.map((outro, i) => (i === alvo.posicao ? trocado : outro));
+        // A folha do exercício novo sobe antes do aviso, que entra nela.
+        return aplicar(alvo, folha, itens, { pergunta: "Trocar o exercício?", explicacao: `${exercicio.nome} no lugar de ${item.exercicio.nome}.`, aviso: `${exercicio.nome} entrou no lugar.`, depois: alvo.reabrir });
+      }
       // Para a API é outro item, com as mesmas metas: as séries já feitas continuam no exercício antigo.
       const novo = { ...item, id_item_ficha: null, exercicio, observacao: null, series: item.series.map((serie) => ({ ...serie, id_serie_planejada: null })) };
       const mostrarAviso = comDesfazer(alvo, fichaDe(alvo).itens.map((outro, i) => (i === alvo.posicao ? novo : outro)), `${exercicio.nome} entrou no lugar.`);
@@ -303,8 +360,14 @@ export function vistaAdicionar(alvo) {
     titulo: "Adicionar exercício",
     busca: true,
     fora: new Set(fichaDe(alvo).itens.map((item) => item.exercicio.id_exercicio)),
-    aoEscolher(exercicio, folha) {
+    semRede: alvo.emTreino && buscarNoAparelho,
+    async aoEscolher(exercicio, folha) {
       const serie = { id_serie_planejada: null, tipo: "normal", repeticoes: exercicio.tipo === "tempo" ? null : 10, repeticoes_max: null, duracao_s: exercicio.tipo === "tempo" ? 30 : null, extras: null };
+      if (alvo.emTreino) {
+        await completarUltima(alvo.edicao.dados, exercicio.id_exercicio);
+        const itens = [...fichaDe(alvo).itens, alvo.edicao.acrescentado(exercicio, [serie, serie, serie])];
+        return aplicar(alvo, folha, itens, { pergunta: "Adicionar ao treino?", explicacao: `${exercicio.nome} entra no fim da lista.`, aviso: `${exercicio.nome} entrou no fim do treino.` });
+      }
       const novo = { id_item_ficha: null, exercicio, descanso_s: null, grupo: null, observacao: null, series: [serie, { ...serie }, { ...serie }] };
       folha.fechar(comDesfazer(alvo, [...fichaDe(alvo).itens, novo], `${exercicio.nome} entrou no fim da ficha.`));
     },

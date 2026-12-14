@@ -91,6 +91,11 @@ export function etiquetas({ grupo, series }) {
   return [grupo && { tipo: "biset", texto: "Bi-set" }, ...Object.entries(ETIQUETAS).map(([tipo, texto]) => tipos.has(tipo) && { tipo, texto })].filter(Boolean);
 }
 
+/** Bi-set que ficou com um exercício só deixa de ser bi-set. */
+export function semGrupoSozinho(itens) {
+  return itens.map((item) => (item.grupo && itens.filter((outro) => outro.grupo === item.grupo).length < 2 ? { ...item, grupo: null } : item));
+}
+
 export const descansoDoItem = (ficha, item) => item.descanso_s ?? ficha.descanso_padrao_s;
 
 /** Estimativa em minutos, arredondada de 5 em 5. */

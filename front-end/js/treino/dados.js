@@ -2,6 +2,7 @@
 // para abrir na hora e sem internet, e é atualizado quando dá.
 import { api } from "../api.js";
 import * as banco from "../banco.js";
+import { esquecerCatalogo } from "./catalogo.js";
 
 // pesos: o peso escolhido fora do treino, por série de cada exercício. A ficha não guarda peso, então ele fica só
 // neste aparelho e vale até o próximo treino com o exercício.
@@ -28,6 +29,18 @@ async function ultimaVez(fichas) {
   return Object.fromEntries(respostas.map((vez) => [vez.id_exercicio, vez.series]));
 }
 
+/** Traz a última vez de um exercício que não está nas fichas, se der tempo: sem ela, ele só vem sem peso. */
+export async function completarUltima(dados, id, limite = 2_500) {
+  if (id in dados.ultima) return;
+  const pedido = api.get(`/treinos/ultima-vez?${new URLSearchParams({ id_exercicio: id })}`).then(
+    ([vez]) => {
+      if (vez && !(id in dados.ultima)) dados.ultima = { ...dados.ultima, [id]: vez.series };
+    },
+    () => {},
+  );
+  await Promise.race([pedido, new Promise((resolver) => setTimeout(resolver, limite))]);
+}
+
 /** Busca tudo no servidor. Sem internet, falha com ErroApi. */
 export async function doServidor() {
   const resumos = await api.get("/fichas");
@@ -39,4 +52,4 @@ export function guardar(usuario, { fichas, ultima, pesos, metas }) {
   return banco.gravar(chave(usuario), { fichas, ultima, pesos, metas }).catch((erro) => console.warn("As fichas não ficaram guardadas no aparelho.", erro));
 }
 
-export const esquecer = (usuario) => banco.apagar(chave(usuario));
+export const esquecer = (usuario) => Promise.all([banco.apagar(chave(usuario)), esquecerCatalogo(usuario)]);

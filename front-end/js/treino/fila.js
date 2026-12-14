@@ -19,6 +19,8 @@ function enviarTarefa({ tipo, idTreino, idSerie, corpo }) {
       return api.patch(`${treino}/series/${idSerie}`, corpo);
     case "apagar":
       return api.apagar(`${treino}/series/${idSerie}`);
+    case "itens":
+      return api.put(`${treino}/itens`, corpo);
     case "concluir":
       return api.patch(treino, corpo);
     case "descartar":
@@ -94,6 +96,11 @@ export function criarFila(itens, { salvar, aoResponder, aoRecusar, aoParar }) {
       const correcao = naoTentada("corrigir", idSerie);
       if (correcao) tirar(correcao);
       if (criacao) tirar(criacao);
+      else itens.push(tarefa);
+    } else if (tipo === "itens") {
+      // A lista vai sempre inteira: a nova substitui a que ainda não saiu, se tiverem o mesmo alcance.
+      const ultima = itens.findLast((outra) => outra.tipo === "itens" && outra.idTreino === idTreino);
+      if (ultima && !ultima.tentada && ultima.corpo.salvar_na_ficha === corpo.salvar_na_ficha) ultima.corpo = corpo;
       else itens.push(tarefa);
     } else if (tipo === "descartar") {
       const inicio = itens.find((outra) => outra.tipo === "iniciar" && outra.idTreino === idTreino);

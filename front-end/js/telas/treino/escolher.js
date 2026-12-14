@@ -14,8 +14,8 @@ export function musculos(exercicio) {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-/** rota: lista fixa. somente: slugs que aparecem, nesta ordem. simbolo: ícone no fim da linha. trocando: o exercício que sai, mostrado no alto. busca: mostra o campo e o filtro por músculo. fora: ids que não aparecem. */
-export function vistaEscolher({ titulo, trocando, rota, somente, simbolo = "mais", busca = false, fora, aoEscolher }) {
+/** rota: lista fixa. somente: slugs que aparecem, nesta ordem. simbolo: ícone no fim da linha. trocando: o exercício que sai, mostrado no alto. busca: mostra o campo e o filtro por músculo. semRede({ busca, musculo }): a lista do aparelho, se faltar internet. fora: ids que não aparecem. */
+export function vistaEscolher({ titulo, trocando, rota, somente, simbolo = "mais", busca = false, fora, semRede, aoEscolher }) {
   return (folha) => {
     const lista = el("ul", { class: "lista-exercicios separada" });
     const recado = el("p", { class: "suave recado", role: "status" });
@@ -32,11 +32,21 @@ export function vistaEscolher({ titulo, trocando, rota, somente, simbolo = "mais
       return `/exercicios?${consulta}`;
     };
 
+    async function pedir() {
+      try {
+        return await api.get(endereco());
+      } catch (erro) {
+        const locais = erro.semConexao && semRede?.({ busca: campo.value, musculo: musculo.value });
+        if (locais?.length) return locais;
+        throw erro;
+      }
+    }
+
     async function carregar() {
       const meu = ++pedido;
       if (!lista.children.length) recado.textContent = "Carregando…";
       try {
-        let exercicios = (await api.get(endereco())).filter((exercicio) => !fora.has(exercicio.id_exercicio));
+        let exercicios = (await pedir()).filter((exercicio) => !fora.has(exercicio.id_exercicio));
         if (somente) exercicios = somente.map((slug) => exercicios.find((exercicio) => exercicio.slug === slug)).filter(Boolean);
         if (meu !== pedido) return; // chegou depois de uma busca mais nova
         recado.textContent = exercicios.length ? "" : busca ? "Nenhum exercício encontrado. Tente outro nome ou músculo." : "Não há outro exercício parecido no catálogo.";

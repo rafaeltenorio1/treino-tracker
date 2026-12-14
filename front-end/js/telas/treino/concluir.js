@@ -11,7 +11,8 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 /** Kg movidos, como em VOLUME no servidor: sem aquecimento nem exercício assistido. Só para mostrar. */
 function volume(treino) {
-  const kg = treino.itens
+  const kg = registro
+    .todosOsItens(treino)
     .filter(({ exercicio }) => exercicio.tipo === "carga_repeticoes" && !exercicio.carga_assistida)
     .flatMap((item) => item.series)
     .filter((serie) => serie.feita && !ehAquecimento(serie))
@@ -33,7 +34,7 @@ export function vistaConcluir(dados) {
   return (folha) => {
     const treino = registro.treinoAtual();
     const feitas = registro.feitas().length;
-    const faltam = treino.itens.reduce((soma, item) => soma + item.series.length, 0) - feitas;
+    const faltam = registro.faltamSeries();
     const descartar = el("button", { type: "button", class: "btn btn-perigo", texto: "Descartar", onclick: () => folha.abrir(vistaDescartar()) });
     if (!feitas) {
       return {
@@ -76,7 +77,7 @@ function vistaResumo() {
   return (folha) => {
     const treino = registro.treinoConcluido();
     if (!treino) return { titulo: "Treino concluído", corpo: null };
-    const recordes = treino.itens.flatMap(({ exercicio, series }) => series.filter((serie) => serie.feita?.recordes.length).map((serie) => el("li", {}, el("strong", { texto: exercicio.nome }), el("span", { texto: serie.feita.recordes.map((tipo) => RECORDES[tipo](serie)).join(", ") }))));
+    const recordes = registro.todosOsItens(treino).flatMap(({ exercicio, series }) => series.filter((serie) => serie.feita?.recordes.length).map((serie) => el("li", {}, el("strong", { texto: exercicio.nome }), el("span", { texto: serie.feita.recordes.map((tipo) => RECORDES[tipo](serie)).join(", ") }))));
     return {
       titulo: "Treino concluído",
       sub: treino.nome,

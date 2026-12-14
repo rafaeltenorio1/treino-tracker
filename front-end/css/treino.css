@@ -327,3 +327,4 @@ button.recado-fila:focus-visible { outline-color: var(--texto); outline-offset: 
 .recordes h3 { margin: 0 0 6px; }
 .recordes ul { display: grid; gap: 6px; padding: 0; list-style: none; font-size: 15px; }
 .recordes li { display: grid; }
+.alcance { display: grid; gap: 8px; }

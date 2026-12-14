@@ -3,7 +3,7 @@
 import { api } from "../api.js";
 import { avisar } from "../avisos.js";
 import { guardar } from "./dados.js";
-import { pesoDaSerie } from "./resumo.js";
+import { pesoDaSerie, semGrupoSozinho } from "./resumo.js";
 
 const COM_EXTRAS = new Set(["dropset", "rest_pause"]);
 
@@ -30,11 +30,6 @@ function corpo(itens, salvos) {
       };
     }),
   };
-}
-
-/** Bi-set que ficou com um exercício só deixa de ser bi-set. */
-function semGrupoSozinho(itens) {
-  return itens.map((item) => (item.grupo && itens.filter((outro) => outro.grupo === item.grupo).length < 2 ? { ...item, grupo: null } : item));
 }
 
 const mesmaMeta = (a, b) => a?.repeticoes === b?.repeticoes && a?.repeticoes_max === b?.repeticoes_max && a?.duracao_s === b?.duracao_s;

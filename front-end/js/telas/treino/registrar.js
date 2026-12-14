@@ -11,6 +11,7 @@ import * as registro from "../../treino/registro.js";
 import { ehAquecimento, falado, meta, pesoDaSerie } from "../../treino/resumo.js";
 import { vistaComoFazer } from "./como-fazer.js";
 import { vistaConcluir } from "./concluir.js";
+import { sairDoBiSet, vistaBiSet, vistaDescanso, vistaNota, vistaRemover, vistaSubstituir } from "./opcoes.js";
 import { vistaMeta, vistaPeso, vistaTipo } from "./serie.js";
 
 const MAXIMO_SERIES = 20;
@@ -44,13 +45,19 @@ function faltamQuedas({ series }) {
 export function vistaRegistrar(alvo) {
   const edicao = registro.edicaoDoTreino(alvo.dados);
   let anunciar = "";
+  let chaveDoItem = null;
   let anterior = null; // andamento no último desenho; null: a folha acabou de abrir
 
   return (folha) => {
     const treino = registro.treinoAtual();
-    if (!treino) return { titulo: "Treino encerrado", viva: true, corpo: el("p", { class: "folha-ajuda", texto: "Ele não está mais em andamento." }) };
-    const item = treino.itens[alvo.posicao];
-    const { exercicio, observacao, series } = item;
+    const item = treino?.itens[alvo.posicao];
+    if (!item) return { titulo: "Treino encerrado", viva: true, corpo: el("p", { class: "folha-ajuda", texto: "Ele não está mais em andamento." }) };
+    if (item.chave !== chaveDoItem) {
+      // A lista mudou por baixo (trocou o exercício): recomeça a comparação do andamento.
+      chaveDoItem = item.chave;
+      anterior = null;
+    }
+    const { exercicio, grupo, observacao, series } = item;
     const deTempo = exercicio.tipo === "tempo";
     const seguinte = registro.proxima(alvo.posicao);
     const daqui = seguinte?.posicao === alvo.posicao ? seguinte.indice : -1;
@@ -70,6 +77,8 @@ export function vistaRegistrar(alvo) {
     // Só depois de registrar algo aqui: abrir um exercício pronto para conferir não manda a pessoa embora.
     if (anterior !== null && agora > anterior && seguinte && daqui < 0 && !faltamQuedas(item)) setTimeout(() => folha.naFrente() && irPara(seguinte.posicao), ESPERA_PARA_AVANCAR);
     anterior = agora;
+
+    const atalho = (chave, nomeDoIcone, texto, acao, atributos) => el("button", { type: "button", class: "atalho", "data-chave": chave, onclick: acao, ...atributos }, icone(nomeDoIcone), texto);
 
     const celula = (chave, rotulo, vista, ...filhos) => el("button", { type: "button", class: "celula", "data-chave": chave, "aria-label": `${rotulo}: mudar`, onclick: () => folha.abrir(vista) }, ...filhos);
 
@@ -148,8 +157,16 @@ export function vistaRegistrar(alvo) {
       classe: "alta", // altura fixa: os botões não saem do lugar quando o descanso começa
       viva: true,
       corpo: [
-        el("div", { class: "atalhos" }, el("button", { type: "button", class: "atalho", "data-chave": "como", onclick: () => folha.abrir(vistaComoFazer(exercicio)) }, icone("como"), "Como fazer")),
-        observacao && el("p", { class: "nota escrita", texto: observacao }),
+        el(
+          "div",
+          { class: "atalhos", role: "group", "aria-label": "Opções do exercício" },
+          atalho("como", "como", "Como fazer", () => folha.abrir(vistaComoFazer(exercicio))),
+          atalho("troca", "troca", "Substituir", () => folha.abrir(vistaSubstituir({ ...base, reabrir: () => abrirFolha(vistaRegistrar(alvo)) }))),
+          atalho("descanso", "descanso", item.descanso_s ? tempo(item.descanso_s) : "Sem descanso", () => folha.abrir(vistaDescanso(base)), { "aria-label": item.descanso_s ? `Descanso de ${tempo(item.descanso_s)}: mudar` : "Sem descanso: mudar" }),
+          treino.itens.length > 1 && atalho("biset", "biset", grupo ? "Desfazer bi-set" : "Bi-set", () => (grupo ? sairDoBiSet(base, folha) : folha.abrir(vistaBiSet(base)))),
+          treino.itens.length > 1 && atalho("remover", "lixo", "Remover", () => folha.abrir(vistaRemover(base)), { class: "atalho perigo", "aria-label": "Remover do treino" }),
+        ),
+        el("button", { type: "button", class: observacao ? "nota escrita" : "nota", "data-chave": "nota", onclick: () => folha.abrir(vistaNota(base)) }, observacao ?? "Adicionar nota…"),
         el("div", { class: deTempo ? "serie-titulos registro sem-peso" : "serie-titulos registro", "aria-hidden": "true" }, el("span", { texto: "Série" }), el("span", { texto: deTempo ? "Tempo" : "Reps" }), !deTempo && el("span", { texto: exercicio.carga_assistida ? "Ajuda (kg)" : "Peso (kg)" }), el("span", { texto: "Feita" })),
         el("ul", { class: "lista-series" }, linhas),
         series.length < MAXIMO_SERIES && el("button", { type: "button", class: "adicionar", "data-chave": "adicionar", onclick: () => registro.adicionarSerie(alvo.posicao) }, el("span", {}, icone("mais")), "Adicionar série"),
