@@ -1,4 +1,5 @@
-/* Paleta Cobalto (claro e escuro) e o tema Dourado. Toda cor do app sai daqui: os componentes só usam os papéis. */
+/* Os três temas: Escuro (preto e dourado, o padrão), Claro e Azul (a paleta Cobalto). Toda cor do app sai daqui: os
+   componentes só usam os papéis. O tema vale na página toda (<html>) e também num pedaço dela, como as amostras do Perfil. */
 @font-face {
   font-family: "Red Hat Display";
   font-weight: 800;
@@ -12,10 +13,12 @@
   src: url("../fontes/red-hat-text.woff2") format("woff2");
 }
 
-:root {
+:root,
+[data-tema="claro"],
+[data-tema="azul"] {
   color-scheme: light;
 
-  /* Iguais no claro e no escuro */
+  /* Iguais no claro e no azul */
   --campo: #1d3fd1;
   --no-campo: #ffffff;
   --campo-apoio: #4564e4;
@@ -79,7 +82,7 @@
   --suave: cubic-bezier(0.22, 0.9, 0.3, 1);
 }
 
-:root[data-tema="escuro"] {
+[data-tema="azul"] {
   color-scheme: dark;
 
   --fundo: #0c1233;
@@ -113,8 +116,8 @@
 [data-fogo="3"] { --fogo: #1f7bff; --fogo-meio: #5cc0ff; --fogo-dentro: #d9f4ff; --fogo-texto: #6db5ff; --fogo-forte: #0a3fa8; }
 [data-fogo="4"] { --fogo: #e0a51f; --fogo-meio: #ffd667; --fogo-dentro: #fff6d0; --fogo-texto: #ffd667; --fogo-forte: #7a5200; }
 
-/* Preto e dourado, o padrão: o dourado fica só na ação, no feito e nos contornos. */
-:root[data-tema="dourado"] {
+/* O dourado fica só na ação, no feito e nos contornos. */
+[data-tema="escuro"] {
   color-scheme: dark;
 
   --campo: #17140e;

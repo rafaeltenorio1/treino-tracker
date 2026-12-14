@@ -1,12 +1,12 @@
 // Script comum (não é módulo): roda antes da primeira pintura, para a tela não piscar
 // no tema errado. O resto do app usa window.tema. Cuida também da escolha das animações.
 (() => {
-  const CHAVE = "tema";
+  const CHAVE = "aparencia";
   const CHAVE_ANIMACOES = "animacoes"; // decisão do produto: todas para todos, sem seguir o "reduzir animações" do aparelho
-  const OPCOES = ["dourado", "auto", "claro", "escuro"]; // o preto e dourado é a cara do app: vale para quem não escolheu
+  const OPCOES = ["escuro", "claro", "azul", "auto"]; // o escuro, preto e dourado, é a cara do app: vale para quem não escolheu
   // Os mesmos --campo e --fundo de css/tokens.css.
-  const CAMPO = { claro: "#1d3fd1", escuro: "#1d3fd1", dourado: "#17140e" };
-  const FUNDO = { claro: "#ffffff", escuro: "#0c1233", dourado: "#070706" };
+  const CAMPO = { claro: "#1d3fd1", azul: "#1d3fd1", escuro: "#17140e" };
+  const FUNDO = { claro: "#ffffff", azul: "#0c1233", escuro: "#070706" };
   const sistemaEscuro = matchMedia("(prefers-color-scheme: dark)");
   let topoColorido = true;
 

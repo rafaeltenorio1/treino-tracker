@@ -12,8 +12,10 @@ export function estadoDaInstalacao() {
   return ehIphone ? "iphone" : "manual";
 }
 
+/** Devolve a função que para de avisar. */
 export function aoMudarInstalacao(ouvinte) {
   ouvintes.add(ouvinte);
+  return () => ouvintes.delete(ouvinte);
 }
 
 export async function instalar() {

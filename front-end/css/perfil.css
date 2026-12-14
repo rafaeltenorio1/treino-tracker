@@ -1,0 +1,44 @@
+/* Perfil: a lista, as folhas de escolha e os formulários da conta. */
+.perfil section { margin-top: 24px; }
+.perfil-lista { margin-top: 6px; padding: 0; list-style: none; }
+.perfil-lista li + li { border-top: 1px solid var(--linha); }
+.perfil-linha { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; text-align: left; font-size: 16px; font-weight: 500; }
+.perfil-linha > span { flex: none; }
+.perfil-linha small { flex: 1; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 400; color: var(--texto-suave); }
+.perfil-linha .ic { width: 18px; height: 18px; margin-left: auto; color: var(--texto-suave); }
+.perfil-linha small + .ic { margin-left: 0; }
+.perfil-linha.perigo, .perfil-linha.perigo .ic { color: var(--perigo); }
+.perfil-linha:focus-visible { outline-color: var(--texto); outline-offset: 3px; }
+@media (max-width: 350px) { .perfil-linha { gap: 8px; font-size: 15px; } .perfil-linha small { font-size: 14px; } }
+@media (hover: hover) { button.perfil-linha:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* Uma opção por linha, com a amostra à esquerda. */
+.ajuste { padding: 0 0 12px; list-style: none; }
+.ajuste li + li { border-top: 1px solid var(--linha); }
+.ajuste button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; text-align: left; font-size: 16px; }
+.ajuste [aria-pressed="true"] .ajuste-texto { font-weight: 700; }
+.ajuste small { display: block; font-size: 14px; font-weight: 400; color: var(--texto-suave); }
+.ajuste .ic { margin-left: auto; }
+.ajuste button:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
+.amostra-tema { flex: none; display: flex; width: 58px; height: 40px; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px var(--texto-suave); }
+.amostra-tema > span { flex: 1; display: grid; place-items: end center; padding-bottom: 6px; background: linear-gradient(var(--campo) 45%, var(--fundo) 45%); }
+.amostra-tema i { width: 60%; height: 9px; border-radius: 5px; background: var(--acao); }
+
+/* Barra ou anilhas: o desenho ocupa a linha. */
+.ajuste-largo { display: grid; gap: 12px; padding-top: 4px; }
+.ajuste-largo li + li { border: 0; }
+.ajuste-largo button { flex-wrap: wrap; gap: 0; overflow: hidden; border-radius: 18px; background: var(--superficie); }
+.ajuste-largo :is(.ajuste-texto, .ic) { margin-block: 12px; }
+.ajuste-largo .ajuste-texto { padding-left: 16px; }
+.ajuste-largo .ic { margin-right: 16px; }
+.ajuste-largo button:focus-visible { border-radius: 18px; }
+.amostra-semanas { display: grid; place-items: center; width: 100%; height: 88px; padding: 0 10px; background: var(--campo); color: var(--no-campo); }
+.amostra-semanas > * { width: 100%; max-width: 340px; margin: 0; }
+.amostra-semanas .aneis-semanas > div { width: 15%; }
+.amostra-semanas .aneis-semanas svg { width: 100%; height: auto; }
+
+button.auth-link { text-decoration: underline; }
+
+.passos { display: grid; gap: 12px; margin: 14px 0; padding-left: 24px; }
+.passos li::marker { font-weight: 700; }
+.perde { display: grid; gap: 4px; margin-top: 8px; padding-left: 20px; }

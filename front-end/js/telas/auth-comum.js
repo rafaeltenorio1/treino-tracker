@@ -80,6 +80,13 @@ function comBotaoDeVer(entrada) {
   return el("div", { class: "entrada-com-botao" }, entrada, botao);
 }
 
+/** Nas rotas que conferem a senha, o servidor diz quanto falta para tentar de novo. */
+export function textoDoErro(erro) {
+  if (erro.status !== 429 || !erro.esperarSegundos) return erro.message;
+  const minutos = Math.ceil(erro.esperarSegundos / 60);
+  return `Muitas tentativas. Espere ${minutos} ${minutos === 1 ? "minuto" : "minutos"} e tente de novo.`;
+}
+
 /** Confere todos os campos, mostra todos os erros e foca o primeiro. */
 export function todosValidos(...campos) {
   const errados = campos.filter((c) => !c.valido());
@@ -100,6 +107,18 @@ export const campoEmail = (atributos = {}) =>
       if (!valor.trim()) return "Informe seu e-mail.";
       return /^\S+@\S+\.\S+$/.test(valor.trim()) ? "" : "O e-mail parece incompleto. Exemplo: nome@exemplo.com";
     },
+    ...atributos,
+  });
+
+/** A senha que a pessoa já tem. */
+export const campoSenha = (atributos = {}) =>
+  campo({
+    id: "senha",
+    rotulo: "Senha",
+    type: "password",
+    autocomplete: "current-password",
+    maxlength: 128,
+    conferir: (valor) => (valor ? "" : "Informe sua senha."),
     ...atributos,
   });
 

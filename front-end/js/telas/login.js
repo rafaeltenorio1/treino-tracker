@@ -3,13 +3,7 @@ import { DESENVOLVIMENTO } from "../config.js";
 import { el, mensagem, ocupar } from "../dom.js";
 import { navegar } from "../rotas.js";
 import { definirUsuario } from "../sessao.js";
-import { caixaDeErro, campo, campoEmail, telaAuth, todosValidos } from "./auth-comum.js";
-
-function textoDoErro(erro) {
-  if (erro.status !== 429 || !erro.esperarSegundos) return erro.message;
-  const minutos = Math.ceil(erro.esperarSegundos / 60);
-  return `Muitas tentativas. Espere ${minutos} ${minutos === 1 ? "minuto" : "minutos"} e tente de novo.`;
-}
+import { caixaDeErro, campoEmail, campoSenha, telaAuth, textoDoErro, todosValidos } from "./auth-comum.js";
 
 /** Só caminhos do próprio app: o endereço pode ter sido montado por outra pessoa. */
 function destino(volta) {
@@ -19,14 +13,7 @@ function destino(volta) {
 export function montar(raiz, { parametros }) {
   const erroGeral = caixaDeErro();
   const email = campoEmail({ autocomplete: "username" });
-  const senha = campo({
-    id: "senha",
-    rotulo: "Senha",
-    type: "password",
-    autocomplete: "current-password",
-    maxlength: 128,
-    conferir: (valor) => (valor ? "" : "Informe sua senha."),
-  });
+  const senha = campoSenha();
   email.entrada.dataset.foco = "";
   const entrar = el("button", { class: "btn btn-acao", type: "submit", texto: "Entrar" });
 

@@ -61,7 +61,17 @@ export async function sair() {
   } catch (erro) {
     if (erro.status !== 401) throw erro; // 401 = a sessão já não existia
   }
-  // Saiu de propósito: os treinos guardados saem junto. Se a sessão só expirou, eles ficam.
+  await limparAparelho();
+}
+
+/** Apaga a conta no servidor e tudo dela neste aparelho. Senha errada chega como erro 401. */
+export async function excluirConta(senha) {
+  await api.post("/auth/excluir-conta", { senha });
+  await limparAparelho();
+}
+
+/** Saiu de propósito: os treinos guardados saem junto. Se a sessão só expirou, eles ficam. */
+async function limparAparelho() {
   await Promise.all([esquecer(usuario), esquecerRegistro(usuario)]).catch(() => {});
   await encerrarLocalmente();
 }

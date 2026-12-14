@@ -167,10 +167,3 @@
 .serie-feita:focus-visible { outline-color: var(--texto); border-radius: 14px; }
 .recorde-texto { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--recorde); }
 .partes-da-serie { justify-content: center; margin-bottom: 8px; }
-
-/* Perfil: barra ou anilhas */
-.opcoes.com-amostra label { display: flex; flex-direction: column; gap: 8px; padding: 0 0 12px; overflow: hidden; border-radius: 18px; }
-.com-amostra .amostra-semanas { display: grid; place-items: center; width: 100%; height: 78px; padding: 0 10px; background: var(--campo); color: var(--no-campo); }
-.amostra-semanas > * { width: 100%; margin: 0; }
-.amostra-semanas .aneis-semanas > div { width: 15%; }
-.amostra-semanas .aneis-semanas svg { width: 100%; height: auto; }

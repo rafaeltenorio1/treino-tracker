@@ -69,23 +69,3 @@
 .viva.recolhido .rodape-acao .btn { transition: margin 0.2s ease-out; }
 .viva.recolhido .simbolo { transition-delay: 0.11s; }
 .viva .nav li { transition: transform 0.38s var(--cai), opacity 0.3s; }
-
-/* Perfil */
-.perfil { display: grid; gap: 26px; }
-.perfil-quem p { color: var(--texto-suave); overflow-wrap: anywhere; }
-.perfil section { display: grid; gap: 10px; }
-.perfil fieldset legend { padding: 0; margin-bottom: 10px; font: 800 17px/1.15 var(--fonte-titulo); }
-.opcoes { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-.opcoes.em-pares { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
-.opcoes label {
-  position: relative;
-  min-height: 46px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--raio);
-  background: var(--superficie);
-  cursor: pointer;
-}
-.opcoes input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.opcoes label:has(:checked) { background: var(--texto); color: var(--fundo); font-weight: 700; }
-.opcoes label:has(:focus-visible) { outline: 3px solid var(--texto); outline-offset: 2px; }
