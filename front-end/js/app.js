@@ -2,6 +2,7 @@ import { avisar } from "./avisos.js";
 import { criarRodape } from "./componentes/rodape.js";
 import { el } from "./dom.js";
 import { iniciarInstalacao } from "./instalar.js";
+import { manter as manterLembrete } from "./lembrete.js";
 import { enderecoAtual, iniciarRotas, navegar, registrar } from "./rotas.js";
 import { encerrarLocalmente, usuarioAtual } from "./sessao.js";
 import { carregar as carregarRegistro, ouvir } from "./treino/registro.js";
@@ -40,6 +41,7 @@ function layout(caminho, rota) {
   }
   principal.className = "conteudo";
   carregarRegistro(usuarioAtual()); // em qualquer aba, o que falta enviar do treino continua indo
+  manterLembrete(usuarioAtual());
   const pular = el("button", { type: "button", class: "btn btn-acao pular", texto: "Pular para o conteúdo", onclick: () => principal.focus() });
   const rodape = criarRodape(ABAS, rota.aba ?? caminho);
   app.replaceChildren(el("div", { class: "app" }, pular, principal, rodape.elemento));

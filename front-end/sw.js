@@ -1,7 +1,7 @@
 // Guarda os arquivos do app e as ilustrações já vistas. Nunca outra resposta da API: dados da pessoa
 // ficam no IndexedDB (js/banco.js).
 // tests/test_front_arquivos.py confere a lista e a versão, e diz o que colocar aqui.
-const VERSAO = "2e2bfcff79b6";
+const VERSAO = "391952427a0e";
 const ARQUIVOS = [
   "/",
   "/css/app.css",
@@ -18,6 +18,7 @@ const ARQUIVOS = [
   "/fontes/red-hat-text.woff2",
   "/img/icones.svg",
   "/img/pwa/apple-touch-icon.png",
+  "/img/pwa/aviso-96.png",
   "/img/pwa/icone-192.png",
   "/img/pwa/icone-512.png",
   "/img/pwa/icone-mascara-512.png",
@@ -43,6 +44,7 @@ const ARQUIVOS = [
   "/js/figuras.js",
   "/js/formatos.js",
   "/js/instalar.js",
+  "/js/lembrete.js",
   "/js/marca.js",
   "/js/rotas.js",
   "/js/sessao.js",
@@ -60,6 +62,7 @@ const ARQUIVOS = [
   "/js/telas/login.js",
   "/js/telas/perfil/ajustes.js",
   "/js/telas/perfil/conta.js",
+  "/js/telas/perfil/lembrete.js",
   "/js/telas/perfil.js",
   "/js/telas/progresso/comum.js",
   "/js/telas/progresso/evolucao.js",
@@ -118,6 +121,34 @@ self.addEventListener("activate", (evento) => {
 // A versão nova espera a pessoa tocar em "Atualizar" (js/instalar.js).
 self.addEventListener("message", (evento) => {
   if (evento.data === "ativar") self.skipWaiting();
+});
+
+// O lembrete de treino, enviado pela API (back-end/utils/lembretes.py). O Safari cancela a permissão de quem recebe
+// um aviso e não mostra nada: se o conteúdo vier estranho, aparece um texto geral.
+self.addEventListener("push", (evento) => {
+  let aviso = {};
+  try {
+    aviso = evento.data.json();
+  } catch {
+    // Segue com o texto geral.
+  }
+  evento.waitUntil(
+    self.registration.showNotification(aviso.titulo ?? "Hora do treino", {
+      body: aviso.texto ?? "Abra a Anilha para ver a ficha de hoje.",
+      icon: "/img/pwa/icone-192.png",
+      badge: "/img/pwa/aviso-96.png", // o desenho pequeno da barra do Android, só em branco
+      tag: "lembrete", // o de hoje toma o lugar do de ontem, se ele ainda estiver lá
+      lang: "pt-BR",
+    }),
+  );
+});
+
+// O app aberto só vem para a frente, na tela em que estava: pode haver um treino em andamento.
+self.addEventListener("notificationclick", (evento) => {
+  evento.notification.close();
+  evento.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((janelas) => (janelas.length ? janelas[0].focus() : self.clients.openWindow("/"))),
+  );
 });
 
 self.addEventListener("fetch", (evento) => {

@@ -75,3 +75,15 @@ export function rodasDeTempo(segundos, aoMudar) {
     el("span", { texto: "s" }),
   ];
 }
+
+/** Hora do dia, de 5 em 5 minutos. hora: "18:15". aoMudar("18:20"). */
+export function rodasDeHorario(hora, aoMudar) {
+  let [horas, minutos] = hora.split(":");
+  const opcoes = [...new Set([...Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0")), minutos])].sort();
+  const avisar = () => aoMudar(`${horas}:${minutos}`);
+  return [
+    rodaDeNumeros({ de: 0, ate: 23, valor: Number(horas), rotulo: "Horas", estreita: true, doisDigitos: true, aoMudar: (n) => ((horas = String(n).padStart(2, "0")), avisar()) }),
+    el("span", { class: "virgula", texto: ":" }),
+    roda({ valores: opcoes, indice: opcoes.indexOf(minutos), rotulo: "Minutos", estreita: true, aoMudar: (i) => ((minutos = opcoes[i]), avisar()) }),
+  ];
+}

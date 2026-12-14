@@ -5,9 +5,11 @@ import { abrirFolha } from "../componentes/folha.js";
 import { el, icone, ocupar } from "../dom.js";
 import { aoMudarInstalacao, estadoDaInstalacao, instalar } from "../instalar.js";
 import { navegar } from "../rotas.js";
+import { horaLigada } from "../lembrete.js";
 import { sair, usuarioAtual } from "../sessao.js";
 import { enviar, pendentes } from "../treino/registro.js";
 import { AJUSTES, vistaAjuste, vistaInstalar } from "./perfil/ajustes.js";
+import { vistaLembrete } from "./perfil/lembrete.js";
 import { vistaExcluirConta, vistaNome, vistaSairComPendencias, vistaSenha } from "./perfil/conta.js";
 
 const grupo = (id, titulo, ...linhas) =>
@@ -46,7 +48,7 @@ export function montar(raiz) {
         el("li", { class: "perfil-linha" }, el("span", { texto: "E-mail" }), el("small", { texto: usuarioAtual().email })),
         linha("Trocar senha", () => abrirFolha(vistaSenha())),
       ),
-      grupo("preferencias", "Preferências", ...ajustes),
+      grupo("preferencias", "Preferências", linhaLembrete(), ...ajustes),
       grupo(
         "aparelho",
         "Neste aparelho",
@@ -56,6 +58,14 @@ export function montar(raiz) {
       ),
     ),
   );
+}
+
+/** Mostra o que vale neste aparelho, guardado nele: aparece na hora e sem internet. */
+function linhaLembrete() {
+  const valor = el("small");
+  const mostrar = async () => (valor.textContent = (await horaLigada(usuarioAtual())) ?? "Desligado");
+  mostrar();
+  return linha("Lembrete de treino", () => abrirFolha(vistaLembrete(mostrar)), { valor });
 }
 
 /** Some quando o app já está instalado. Onde o navegador deixa, o toque já abre a instalação. */

@@ -1,5 +1,6 @@
 import { api, esquecerCsrf } from "./api.js";
 import * as banco from "./banco.js";
+import { esquecer as esquecerLembrete } from "./lembrete.js";
 import { esquecer } from "./treino/dados.js";
 import { esquecer as esquecerRegistro } from "./treino/registro.js";
 
@@ -72,6 +73,6 @@ export async function excluirConta(senha) {
 
 /** Saiu de propósito: os treinos guardados saem junto. Se a sessão só expirou, eles ficam. */
 async function limparAparelho() {
-  await Promise.all([esquecer(usuario), esquecerRegistro(usuario)]).catch(() => {});
+  await Promise.all([esquecer(usuario), esquecerRegistro(usuario), esquecerLembrete(usuario)]).catch(() => {});
   await encerrarLocalmente();
 }
