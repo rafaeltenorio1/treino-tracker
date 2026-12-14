@@ -1,6 +1,6 @@
 import { avisar } from "./avisos.js";
 import { NOME_DO_APP } from "./config.js";
-import { carregarUsuario } from "./sessao.js";
+import { carregarUsuario, usuarioAtual } from "./sessao.js";
 
 // Rotas no hash (#/perfil): o endereço da página é sempre o mesmo, que o service worker tem guardado.
 const rotas = new Map();
@@ -59,6 +59,8 @@ async function desenhar() {
     return;
   }
   if (minha !== versao) return;
+  // A sessão é conferida em segundo plano e pode ter acabado enquanto a tela vinha.
+  if (!rota.publica && !usuarioAtual()) return desenhar();
 
   document.title = `${rota.titulo} | ${NOME_DO_APP}`;
   const { raiz, rodape } = montarLayout(caminho, rota);
