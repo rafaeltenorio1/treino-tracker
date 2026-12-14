@@ -132,6 +132,52 @@ async def test_melhor_marca_de_cada_exercicio(api, outra, ex):
     assert por_exercicio[ex["assistida"]]["carga"] == "20.00"
 
 
+# --- Evolução de todos os exercícios ---
+
+
+async def test_evolucao_de_todos_os_exercicios(api, outra, ex):
+    await _treino(api, 9, (ex["supino"], {"carga": "50", "repeticoes": 10}))
+    await _treino(
+        api, 6,
+        (ex["supino"], {"tipo": "aquecimento", "carga": "90"}),
+        (ex["supino"], {"carga": "55", "repeticoes": 8}),
+        (ex["supino"], {"carga": "55", "repeticoes": 9}),
+        (ex["supino"], {"carga": "52.5", "repeticoes": 12}),
+        (ex["assistida"], {"carga": "30", "repeticoes": 10}),
+        (ex["assistida"], {"carga": "20", "repeticoes": 4}),
+    )
+    await _treino(api, 2, (ex["supino"], {"carga": "57.5", "repeticoes": 6}))
+    await _treino(api, 1, (ex["prancha"], {"carga": None, "repeticoes": None, "duracao_s": 45}))
+    await _treino(api, 1, (ex["rosca"], {"tipo": "aquecimento"}))  # só aquecimento: fica de fora
+    await _treino(outra, 1, (ex["supino"], {"carga": "200"}))
+    aberto = await api.iniciar()  # aberto: fica de fora
+    await api.serie(aberto, ex["supino"], carga="300")
+
+    todos = await _get(api, "/historico/evolucao")
+    assert [e["id_exercicio"] for e in todos] == [ex["prancha"], ex["supino"], ex["assistida"]]
+    prancha, supino, assistida = todos
+    assert [(p["carga"], p["repeticoes"]) for p in supino["pontos"]] == [("50.00", 10), ("55.00", 9), ("57.50", 6)]
+    # 52,5×12 veio depois de 55×9: não supera nada. No último, só o peso.
+    assert [p["recordes"] for p in supino["pontos"]] == [[], ["carga", "repeticoes"], ["carga"]]
+    assert supino["quantidade_treinos"] == 3
+    assert prancha["pontos"][0]["duracao_s"] == 45
+    assert assistida["carga_assistida"] and assistida["pontos"][0]["carga"] == "20.00"  # menos ajuda
+
+
+async def test_evolucao_de_todos_limita_os_pontos(api, ex):
+    for dias in (4, 3, 2, 1):
+        await _treino(api, dias, (ex["supino"], {"carga": str(50 - dias)}), (ex["rosca"], {"carga": "20"}))
+    for exercicio in await _get(api, "/historico/evolucao", pontos=2):
+        assert len(exercicio["pontos"]) == 2 and exercicio["quantidade_treinos"] == 4
+        if exercicio["id_exercicio"] == ex["supino"]:
+            assert [p["carga"] for p in exercicio["pontos"]] == ["48.00", "49.00"]  # os últimos, em ordem
+    assert (await api.client.get("/historico/evolucao", params={"pontos": 1})).status_code == 422
+
+
+async def test_evolucao_de_todos_sem_treinos(api):
+    assert await _get(api, "/historico/evolucao") == []
+
+
 # --- Músculos ---
 
 
@@ -158,6 +204,6 @@ async def test_series_por_musculo(api, outra, ex):
     assert "biceps" in {m["musculo"] for m in tudo}
 
 
-@pytest.mark.parametrize("caminho", ["semanas", "sequencia", "recordes", "musculos"])
+@pytest.mark.parametrize("caminho", ["semanas", "sequencia", "recordes", "evolucao", "musculos"])
 async def test_historico_exige_login(client, caminho):
     assert (await client.get(f"/historico/{caminho}")).status_code == 401

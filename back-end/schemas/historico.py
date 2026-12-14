@@ -56,6 +56,27 @@ class MelhorMarcaOut(MarcaOut):
     alcancado_em: datetime
 
 
+class PontoEvolucaoOut(MarcaOut):
+    """A melhor série de um treino e os recordes que aconteceram nele, em qualquer série."""
+
+    id_sessao_treino: uuid.UUID
+    iniciada_em: datetime
+    recordes: list[TipoRecorde]
+
+
+class EvolucaoResumidaOut(BaseModel):
+    """Para a lista de exercícios do Progresso: o bastante para um gráfico pequeno."""
+
+    id_exercicio: uuid.UUID
+    nome_exercicio: str
+    tipo: TipoExercicio
+    carga_assistida: bool
+    # Todos os treinos com uma marca no exercício, inclusive os que não couberam em `pontos`.
+    quantidade_treinos: int
+    # Do mais antigo para o mais novo.
+    pontos: list[PontoEvolucaoOut]
+
+
 class SemanaOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
