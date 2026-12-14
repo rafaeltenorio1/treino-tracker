@@ -10,25 +10,62 @@
 .busca button[hidden] { display: none; }
 .busca button:focus-visible { outline-color: var(--no-campo); outline-offset: -4px; border-radius: 22px; }
 
-/* Rola de lado até a borda da tela. */
-.faixa-musculos { display: flex; gap: 2px; margin: 12px -20px -8px; padding: 3px 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-.faixa-musculos::-webkit-scrollbar { display: none; }
-.faixa-musculos button { flex: none; display: grid; justify-items: center; align-content: start; gap: 6px; width: 78px; padding-bottom: 4px; font-size: 13px; font-weight: 500; }
-.faixa-musculos [aria-pressed="true"] { font-weight: 700; }
-.quadro-musculo { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 18px; background: var(--campo-sombra); }
+.so-busca { height: 126px; }
+
+/* Um quadrado por músculo */
+.palco { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: clip; }
+/* A grade some por baixo da aba, para não sobrar pelos cantos. */
+.palco > .rolagem { transition: opacity 0.3s; }
+.palco > .rolagem[inert] { opacity: 0; }
+.grade-musculos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; padding: 8px 0 16px; }
+.grade-musculos button { display: grid; justify-items: center; align-content: start; line-height: 1.25; }
+/* O nome não quebra no meio: no celular mais estreito, "Panturrilhas" ocupa um pouco do vão. */
+.grade-musculos strong { margin-top: 7px; font-size: min(14.5px, 4.2vw); white-space: nowrap; }
+.grade-musculos small, .grupo-inteiro small { font-size: 13.5px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.quadro-musculo { display: grid; place-items: center; overflow: hidden; background: var(--campo); color: var(--no-campo); box-shadow: inset 0 0 0 1px var(--campo-contorno); }
 .quadro-musculo .selo-musculo { position: static; width: 100%; height: 100%; border: 0; border-radius: 0; background: none; }
-.quadro-musculo .corpo { height: 46px; fill: var(--campo-claro); }
-.quadro-musculo .ic { width: 24px; height: 24px; }
-[aria-pressed="true"] > .quadro-musculo { box-shadow: 0 0 0 3px var(--acao); }
-.faixa-musculos button:focus-visible { outline-color: var(--no-campo); outline-offset: -1px; border-radius: 18px; }
-/* Com mouse não há como deslizar: aparecem todos. */
-@media (min-width: 600px) and (pointer: fine) { .faixa-musculos { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; row-gap: 8px; } .faixa-musculos button { width: calc((100% - 12px) / 7); } }
+.grade-musculos .quadro-musculo { width: 100%; aspect-ratio: 1; border-radius: 24px; }
+.grade-musculos button:active .quadro-musculo { transform: scale(0.96); }
+.grade-musculos .quadro-musculo { transition: transform 0.18s var(--suave); }
+.espera .quadro-musculo { background: var(--superficie); box-shadow: none; }
+@media (hover: hover) { .grade-musculos button:hover strong, .grupo-inteiro:hover strong { text-decoration: underline; text-underline-offset: 3px; } }
+:is(.grade-musculos button, .grupo-inteiro):focus-visible { outline-color: var(--texto); outline-offset: 3px; border-radius: 24px; }
+.grupo-inteiro { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 68px; border-top: 1px solid var(--linha); text-align: left; font-size: 15.5px; }
+.grupo-inteiro strong { flex: 1; }
+.grupo-inteiro > .ic { width: 18px; height: 18px; color: var(--texto-suave); }
+.grupo-inteiro .quadro-musculo { flex: none; width: 48px; height: 48px; border-radius: 15px; }
+.grupo-inteiro .corpo { height: 38px; fill: var(--campo-claro); }
+@media (min-width: 560px) { .grade-musculos { grid-template-columns: repeat(4, 1fr); } }
+
+/* A aba com a lista: sobe por cima da grade e deixa a busca à mão. */
+.aba-exercicios {
+  position: absolute;
+  inset: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--raio-folha) var(--raio-folha) 0 0;
+  background: var(--fundo);
+  box-shadow: 0 0 0 1px var(--linha), 0 -8px 28px rgb(0 0 0 / 0.22);
+  transform: translateY(calc(100% + 8px));
+  visibility: hidden;
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s 0.32s;
+}
+.aba-exercicios.aberta { transform: none; visibility: visible; transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1); }
+.aba-exercicios.puxando { transition: none; }
+.aba-exercicios > header { flex: none; display: flex; align-items: center; gap: 4px; width: 100%; max-width: var(--largura); margin: 0 auto; padding: 0 20px 8px 8px; }
+.aba-exercicios > header > div { flex: 1; min-width: 0; }
+.aba-exercicios h2 { font-size: min(19px, 5.1vw); white-space: nowrap; }
+.aba-exercicios header p { font-size: 13.5px; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.aba-exercicios .voltar { flex: none; margin: 0; }
+.aba-exercicios .voltar:focus-visible { outline-color: var(--texto); }
+.aba-exercicios .rolagem { padding-top: 0; border-top: 1px solid var(--linha); }
 
 .filtro-equipamento { position: relative; display: flex; align-items: center; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--texto-suave); }
 .filtro-equipamento select { min-height: 44px; padding: 0 36px 0 16px; border: 0; border-radius: 22px; background: none; font-size: 14.5px; font-weight: 600; appearance: none; cursor: pointer; }
 .filtro-equipamento option { background: var(--fundo); color: var(--texto); }
 .filtro-equipamento .ic { position: absolute; right: 13px; width: 16px; height: 16px; pointer-events: none; }
 .filtro-equipamento.ligado { background: var(--acao); color: var(--no-acao); box-shadow: none; }
+@media (max-width: 350px) { .filtro-equipamento select { padding: 0 30px 0 13px; font-size: 14px; } .filtro-equipamento .ic { right: 10px; } }
 .filtro-equipamento select:focus-visible { outline-color: var(--texto); }
 .rolagem h3 { margin: 10px 0 2px; font-size: 16px; }
 .nada { display: grid; gap: 12px; padding: 24px 0; text-align: center; }

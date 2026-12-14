@@ -40,11 +40,11 @@
 .vazio p { max-width: 34ch; color: var(--texto-suave); }
 .vazio .btn { margin-top: 12px; }
 
-/* Botão principal acima da barra. O símbolo é um só: parado, ocupa o lugar do ícone "Treino"
+/* Botão principal acima da barra. O símbolo é um só: parado, ocupa o lugar do ícone da aba
    da barra; recolhido, fica ao lado do botão. As medidas vêm de js/componentes/rodape.js. */
 .rodape-acao { position: relative; display: flex; max-width: var(--largura); margin: 0 auto; padding: 10px 20px 12px; }
 .rodape-acao .btn { flex: 1; width: auto; }
-.rodape-acao + .nav li:first-child .ic { visibility: hidden; }
+.rodape-acao + .nav [aria-current="page"] .ic { visibility: hidden; }
 .simbolo { position: absolute; left: 20px; bottom: 12px; z-index: 1; width: 48px; height: 48px; display: grid; place-items: center; color: var(--aba-ativa); transform: translate(var(--dx, 0), var(--dy, 0)); }
 .simbolo::before { content: ""; position: absolute; inset: 0; border-radius: var(--raio); background: var(--superficie); opacity: 0; transform: scale(0.45); }
 .simbolo .ic { position: relative; width: 24px; height: 24px; transform: scale(0.917); }
@@ -54,6 +54,11 @@
 .recolhido .rodape-acao .btn { margin-left: 58px; }
 .recolhido .nav li { transform: translateY(34px); opacity: 0; }
 .recolhido .rodape-acao { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+
+/* Sem botão: só o símbolo, por cima da lista. */
+.so-simbolo { position: absolute; inset: auto 0 100%; height: 72px; padding: 0; pointer-events: none; }
+.so-simbolo .simbolo { bottom: calc(12px + env(safe-area-inset-bottom)); pointer-events: auto; }
+.so-simbolo .simbolo::before { border-radius: 50%; box-shadow: 0 0 0 1px var(--linha), 0 6px 18px rgb(0 0 0 / 0.28); }
 
 .viva { transition: transform var(--t) var(--cai); }
 .viva .simbolo { transition: transform calc(var(--t) + 0.06s) var(--mola); }

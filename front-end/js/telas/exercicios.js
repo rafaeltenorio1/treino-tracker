@@ -1,8 +1,9 @@
-// Aba Exercícios: o catálogo inteiro, por músculo, por equipamento ou pelo nome. Abre do aparelho.
+// Aba Exercícios: um quadrado para cada músculo. Tocar nele sobe a aba com os exercícios, que filtra por
+// equipamento; a busca pelo nome fica sempre em cima. Abre do aparelho.
 import { api } from "../api.js";
 import { corpo, seloDoMusculo } from "../componentes/corpo.js";
 import { miniatura } from "../componentes/figura.js";
-import { abrirFolha, atualizarFolhas } from "../componentes/folha.js";
+import { abrirFolha, atualizarFolhas, puxarParaFechar } from "../componentes/folha.js";
 import { el, icone } from "../dom.js";
 import { usuarioAtual } from "../sessao.js";
 import { atualizarPersonalizados, catalogoVazio, combina, prepararCatalogo, procurar, temPersonalizados } from "../treino/catalogo.js";
@@ -28,7 +29,8 @@ export function montar(raiz, { rodape }) {
   // O que as folhas usam. fichas: espera as fichas chegarem; mudou(id): redesenha e abre o exercício.
   const contexto = { usuario, dados, edicao, fichas: null, mudou };
 
-  let grupo = TODOS; // a posição em GRUPOS, TODOS ou MEUS
+  // A posição em GRUPOS, TODOS, MEUS ou null (só a grade). Fica no histórico: o voltar do aparelho fecha a aba.
+  let grupo = history.state?.exercicios ?? null;
   let equipamento = "";
   let parecidos = []; // o que só o servidor achou: apelidos e erros de digitação
   let procurando = false;
@@ -37,14 +39,15 @@ export function montar(raiz, { rodape }) {
   let pedido = 0;
 
   const filtros = () => ({ musculos: GRUPOS[grupo]?.musculos, equipamento, meus: grupo === MEUS });
+  const nomeDoGrupo = () => GRUPOS[grupo]?.nome ?? { [TODOS]: "Todos", [MEUS]: "Criados" }[grupo] ?? "Resultados";
 
-  // --- O cabeçalho fica; só a faixa e a lista são redesenhadas ---
+  // --- O cabeçalho fica; embaixo, a grade e, por cima dela, a aba com a lista ---
 
-  const campo = el("input", { type: "search", id: "busca-exercicio", name: "busca", autocomplete: "off", spellcheck: "false", enterkeyhint: "search", placeholder: "Buscar exercício…", oninput: aoDigitar });
+  const campo = el("input", { type: "search", id: "busca-exercicio", name: "busca", autocomplete: "off", spellcheck: "false", enterkeyhint: "search", oninput: aoDigitar });
   campo.addEventListener("keydown", (evento) => evento.key === "Enter" && campo.blur()); // recolhe o teclado
   const limpar = el("button", { type: "button", "aria-label": "Limpar a busca", onclick: limparBusca }, icone("fechar"));
   limpar.hidden = true;
-  const faixa = el("div", { class: "faixa-musculos", role: "group", "aria-label": "Músculo" });
+  const grade = el("div", { class: "rolagem" });
   const escolhaEquipamento = el(
     "select",
     { id: "equipamento", name: "equipamento", onchange: aoEscolherEquipamento },
@@ -52,9 +55,20 @@ export function montar(raiz, { rodape }) {
     Object.entries(EQUIPAMENTOS).map(([valor, texto]) => el("option", { value: valor, texto })),
   );
   const pilula = el("label", { class: "filtro-equipamento" }, el("span", { class: "sr", texto: "Equipamento" }), escolhaEquipamento, icone("seta-baixo"));
-  const total = el("h2", { role: "status" });
+  const titulo = el("h2", { tabindex: "-1" });
+  const total = el("p", { role: "status" });
   const resultado = el("div");
-  const rolagem = el("div", { class: "rolagem" }, el("div", { class: "lista-titulo" }, total, pilula), resultado);
+  const rolagem = el("div", { class: "rolagem" }, resultado);
+  const alca = el("button", { type: "button", class: "folha-alca", "aria-label": "Fechar" });
+  const aba = el(
+    "section",
+    { class: "aba-exercicios", "aria-label": "Lista de exercícios" },
+    alca,
+    el("header", {}, el("button", { type: "button", class: "voltar", "aria-label": "Voltar aos músculos", onclick: fechar }, icone("voltar")), el("div", {}, titulo, total), pilula),
+    rolagem,
+  );
+  aba.inert = true;
+  puxarParaFechar(alca, aba, fechar);
 
   function desenhar() {
     raiz.replaceChildren(
@@ -66,45 +80,88 @@ export function montar(raiz, { rodape }) {
           { class: "ficha-centro" },
           el("div", { class: "fichas-titulo" }, el("h1", { texto: "Exercícios" }), el("button", { type: "button", class: "nova-ficha", "aria-label": "Criar exercício", onclick: () => criar() }, icone("mais"), "Criar")),
           el("div", { class: "busca" }, el("label", { for: "busca-exercicio" }, icone("busca"), el("span", { class: "sr", texto: "Buscar exercício" })), campo, limpar),
-          faixa,
         ),
       ),
-      rolagem,
+      el("div", { class: "palco" }, grade, aba),
     );
-    rodape.acompanhar(rolagem);
-    desenharFaixa();
-    listar();
+    rodape.acompanhar(grade);
+    rodape.acompanhar(rolagem, { voltaNoTopo: false });
+    rodape.soSimbolo(() => {
+      const behavior = document.documentElement.hasAttribute("data-calmo") ? "auto" : "smooth";
+      const lista = aba.inert ? grade : rolagem;
+      if (lista.scrollTop) lista.scrollTo({ top: 0, behavior });
+      else rodape.recolher(false); // na aba, chegar ao topo não traz a barra: só um toque com a lista já no começo
+    });
+    desenharGrade();
+    mostrarAba();
+    if (!aba.inert) listar();
   }
 
-  function desenharFaixa() {
-    const botao = (valor, texto, imagem) =>
+  function desenharGrade() {
+    const conta = (filtro) => procurar("", filtro).length;
+    const quadrado = ({ nome, musculos: deste }, i) =>
       el(
         "button",
-        { type: "button", "data-chave": valor, "aria-pressed": String(grupo === valor), onclick: () => escolherGrupo(valor) },
-        el("span", { class: "quadro-musculo", "aria-hidden": "true" }, imagem),
-        el("span", { texto }),
+        { type: "button", "data-chave": i, "aria-label": `${nome}, ${quantos(conta({ musculos: deste }))}`, onclick: () => abrirGrupo(i) },
+        el("span", { class: "quadro-musculo", "aria-hidden": "true" }, seloDoMusculo({ musculos: deste.map((musculo) => ({ musculo, principal: true })) })),
+        el("strong", { texto: nome }),
+        el("small", { texto: conta({ musculos: deste }) }),
       );
-    const { scrollLeft } = faixa;
-    const foco = faixa.contains(document.activeElement) && document.activeElement.dataset.chave;
-    const comMeus = temPersonalizados() || arquivados.length > 0;
-    if (grupo === MEUS && !comMeus) grupo = TODOS;
-    faixa.replaceChildren(
+    const linhaInteira = (valor, texto, quantidade, imagem) =>
+      el("button", { type: "button", class: "grupo-inteiro", "data-chave": valor, onclick: () => abrirGrupo(valor) }, el("span", { class: "quadro-musculo", "aria-hidden": "true" }, imagem), el("strong", { texto }), el("small", { texto: quantidade }), icone("seta"));
+    grade.replaceChildren(
       ...[
-        botao(TODOS, "Todos", corpo([])),
-        comMeus && botao(MEUS, "Criados", icone("lapis")),
-        ...GRUPOS.map(({ nome, musculos: deste }, i) => botao(i, nome, seloDoMusculo({ musculos: deste.map((musculo) => ({ musculo, principal: true })) }))),
+        el("div", { class: "grade-musculos" }, GRUPOS.map(quadrado)),
+        linhaInteira(TODOS, "Todos os exercícios", conta({}), corpo([])),
+        (temPersonalizados() || arquivados.length > 0) && linhaInteira(MEUS, "Criados por você", conta({ meus: true }), icone("lapis")),
       ].filter(Boolean),
     );
-    faixa.scrollLeft = scrollLeft;
-    if (foco) faixa.querySelector(`[data-chave="${foco}"]`)?.focus({ preventScroll: true });
   }
 
-  function escolherGrupo(valor) {
-    grupo = grupo === valor ? TODOS : valor; // tocar de novo tira o filtro
-    desenharFaixa();
-    faixa.querySelector("[aria-pressed=true]").scrollIntoView({ block: "nearest", inline: "nearest" });
-    listar();
+  // --- A aba sobe com um músculo ou com uma busca ---
+
+  function mostrarAba() {
+    const aberta = grupo !== null || Boolean(campo.value.trim());
+    const mudou = aba.inert === aberta;
+    aba.style.transform = ""; // o que sobrou de puxar com o dedo
+    aba.classList.toggle("aberta", aberta);
+    aba.inert = !aberta;
+    grade.inert = aberta;
+    campo.placeholder = typeof grupo === "number" ? `Buscar em ${GRUPOS[grupo].nome.toLowerCase()}…` : "Buscar exercício…";
+    if (aberta) titulo.textContent = nomeDoGrupo(); // ao fechar, o nome fica enquanto ela desce
+    if (mudou) rodape.recolher(aberta); // com a lista aberta, o espaço é dela: o símbolo já vai para o canto
   }
+
+  function abrirGrupo(valor) {
+    history.pushState({ exercicios: valor }, "");
+    trocarGrupo(valor);
+    titulo.focus({ preventScroll: true });
+  }
+
+  function trocarGrupo(valor) {
+    grupo = valor;
+    escolhaEquipamento.value = equipamento = "";
+    pilula.classList.remove("ligado");
+    apagarBusca();
+    mostrarAba();
+    if (grupo !== null) listar();
+  }
+
+  function fechar() {
+    if (grupo !== null) history.back(); // quem fecha é o popstate
+    else limparBusca();
+  }
+
+  function aoVoltar({ state }) {
+    if (!raiz.isConnected) return removeEventListener("popstate", aoVoltar);
+    if (state?.folha) return; // avançou para uma folha que já fechou
+    const antes = grupo;
+    const agora = state?.exercicios ?? null;
+    if (agora === antes) return; // fechou uma folha que estava por cima
+    trocarGrupo(agora);
+    if (agora === null) grade.querySelector(`[data-chave="${antes}"]`)?.focus({ preventScroll: true });
+  }
+  addEventListener("popstate", aoVoltar);
 
   function aoEscolherEquipamento() {
     equipamento = escolhaEquipamento.value;
@@ -121,6 +178,8 @@ export function montar(raiz, { rodape }) {
     const termo = campo.value.trim();
     parecidos = [];
     procurando = termo.length >= MINIMO_DA_BUSCA;
+    mostrarAba();
+    if (aba.inert) return; // apagou a busca: volta a grade
     listar();
     if (!procurando) return;
     espera = setTimeout(async () => {
@@ -135,19 +194,33 @@ export function montar(raiz, { rodape }) {
     }, ESPERA_DA_BUSCA);
   }
 
+  function apagarBusca() {
+    campo.value = "";
+    limpar.hidden = true;
+    clearTimeout(espera);
+    pedido++;
+    parecidos = [];
+    procurando = false;
+  }
+
   function limparBusca() {
     campo.value = "";
     aoDigitar();
     campo.focus();
   }
 
-  function limparTudo() {
-    grupo = TODOS;
+  function limparEquipamento() {
     escolhaEquipamento.value = "";
     aoEscolherEquipamento();
-    desenharFaixa();
-    faixa.scrollLeft = 0;
-    limparBusca();
+    escolhaEquipamento.focus();
+  }
+
+  /** A mesma busca, sem ficar presa ao músculo aberto. */
+  function buscarEmTodos() {
+    grupo = TODOS;
+    history.replaceState({ exercicios: TODOS }, "");
+    aoDigitar();
+    titulo.focus({ preventScroll: true });
   }
 
   // --- A lista ---
@@ -209,7 +282,7 @@ export function montar(raiz, { rodape }) {
     faltam = [bloco(outros.length ? "Nas suas fichas" : "", minhas), bloco(minhas.length ? "Outros" : "", outros)].filter(({ exercicios }) => exercicios.length);
     if (!achados.length && !procurando) fim.before(semResultado(busca));
     // O servidor acha nomes parecidos, e nenhum pode ser o que a pessoa quer.
-    if (busca && achados.length && !procurando) fim.after(el("div", { class: "fim-lista" }, el("button", { type: "button", class: "adicionar", onclick: () => criar(busca) }, el("span", {}, icone("mais")), `Criar “${busca}”`)));
+    if (busca && achados.length && !procurando) fim.after(el("div", { class: "fim-lista" }, grupo !== null && grupo !== TODOS && el("button", { type: "button", class: "adicionar", onclick: buscarEmTodos }, el("span", {}, icone("busca")), "Buscar em todos"), el("button", { type: "button", class: "adicionar", onclick: () => criar(busca) }, el("span", {}, icone("mais")), `Criar “${busca}”`)));
     continuar();
     if (grupo === MEUS && !busca && arquivados.length) {
       fim.after(el("button", { type: "button", class: "ver-arquivadas", onclick: () => abrirFolha(vistaArquivados(contexto, arquivados)) }, `Arquivados (${arquivados.length})`, icone("seta")));
@@ -218,13 +291,14 @@ export function montar(raiz, { rodape }) {
   }
 
   function semResultado(busca) {
-    if (grupo === MEUS && !busca && !equipamento) return el("div", { class: "nada" }, el("p", { texto: "Os exercícios que você criou estão arquivados." }));
-    const filtrando = equipamento || grupo !== TODOS;
+    if (grupo === MEUS && !busca && !equipamento) return el("div", { class: "nada" }, el("p", { texto: arquivados.length ? "Os exercícios que você criou estão arquivados." : "Você não tem mais exercícios criados." }));
+    const noGrupo = busca && grupo !== null && grupo !== TODOS;
     return el(
       "div",
       { class: "nada" },
-      el("p", { texto: filtrando ? "Nenhum exercício com esses filtros." : "Tente outro nome, ou crie o exercício para usar nas suas fichas." }),
-      filtrando && el("button", { type: "button", class: "btn", texto: busca ? "Limpar busca e filtros" : "Limpar filtros", onclick: limparTudo }),
+      el("p", { texto: equipamento ? `Nenhum exercício com ${EQUIPAMENTOS[equipamento].toLowerCase()} aqui.` : noGrupo ? `Nada com esse nome em ${nomeDoGrupo().toLowerCase()}.` : "Tente outro nome, ou crie o exercício para usar nas suas fichas." }),
+      equipamento && el("button", { type: "button", class: "btn", texto: "Todos os equipamentos", onclick: limparEquipamento }),
+      noGrupo && el("button", { type: "button", class: "btn", texto: "Buscar em todos", onclick: buscarEmTodos }),
       busca && el("button", { type: "button", class: "btn btn-acao", texto: `Criar “${busca}”`, onclick: () => criar(busca) }),
     );
   }
@@ -239,9 +313,12 @@ export function montar(raiz, { rodape }) {
     if (abrir) abrirFolha(vistaDoCatalogo(contexto, abrir));
     // Antes de redesenhar: sem saber dos arquivados, "Criados" sumiria ao arquivar o último.
     await buscarArquivados();
-    if (!raiz.isConnected) return;
-    desenharFaixa();
-    listar({ manter: true });
+    if (raiz.isConnected) redesenhar();
+  }
+
+  function redesenhar() {
+    desenharGrade();
+    if (!aba.inert) listar({ manter: true });
   }
 
   /** Devolve true se algo mudou. Sem internet, fica o que havia. */
@@ -260,8 +337,8 @@ export function montar(raiz, { rodape }) {
 
   function mostrarCarregando() {
     raiz.replaceChildren(
-      el("div", { class: "ficha-topo ficha-espera", role: "status" }, el("h1", { class: "sr", texto: "Exercícios" }), el("span", { class: "sr", texto: "Carregando os exercícios…" })),
-      el("div", { class: "rolagem", "aria-hidden": "true" }, Array.from({ length: 5 }, () => el("div", { class: "lista-espera" }, el("span", { class: "figura" }), el("span")))),
+      el("div", { class: "ficha-topo ficha-espera so-busca", role: "status" }, el("h1", { class: "sr", texto: "Exercícios" }), el("span", { class: "sr", texto: "Carregando os exercícios…" })),
+      el("div", { class: "rolagem", "aria-hidden": "true" }, el("div", { class: "grade-musculos espera" }, Array.from({ length: 12 }, () => el("span", { class: "quadro-musculo" })))),
     );
   }
 
@@ -279,7 +356,7 @@ export function montar(raiz, { rodape }) {
 
   async function buscarFichas() {
     await terminarEdicoes();
-    if ((await atualizarDados(usuario, dados, edicao.mexeu)) && raiz.isConnected && raiz.contains(rolagem)) listar({ manter: true });
+    if ((await atualizarDados(usuario, dados, edicao.mexeu)) && raiz.isConnected && raiz.contains(rolagem) && !aba.inert) listar({ manter: true });
   }
 
   async function abrir() {
@@ -294,9 +371,7 @@ export function montar(raiz, { rodape }) {
     contexto.fichas.catch((falha) => {
       if (!("status" in falha)) throw falha;
     });
-    if (!(await buscarArquivados()) || !raiz.isConnected) return;
-    desenharFaixa();
-    listar({ manter: true });
+    if ((await buscarArquivados()) && raiz.isConnected) redesenhar();
   }
   abrir();
 }

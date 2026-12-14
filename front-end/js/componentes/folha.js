@@ -35,6 +35,34 @@ export function atualizarFolhas() {
   for (const folha of pilha) folha.atualizar();
 }
 
+/** A alça fecha com um toque ou puxando para baixo. alvo: o que desce com o dedo. */
+export function puxarParaFechar(alca, alvo, fechar) {
+  let arraste = null;
+  let puxou = false;
+  alca.addEventListener("click", () => !puxou && fechar());
+  alca.addEventListener("pointerdown", (evento) => {
+    arraste = { y: evento.clientY, d: 0 };
+    puxou = false;
+    alvo.classList.add("puxando");
+    alca.setPointerCapture(evento.pointerId);
+  });
+  alca.addEventListener("pointermove", (evento) => {
+    if (!arraste) return;
+    arraste.d = Math.max(0, evento.clientY - arraste.y);
+    if (arraste.d > 4) puxou = true;
+    alvo.style.transform = `translateY(${arraste.d}px)`;
+  });
+  function soltar() {
+    if (!arraste) return;
+    alvo.classList.remove("puxando");
+    if (arraste.d > ARRASTE_PARA_FECHAR) fechar();
+    else alvo.style.transform = "";
+    arraste = null;
+  }
+  alca.addEventListener("pointerup", soltar);
+  alca.addEventListener("pointercancel", soltar);
+}
+
 /**
  * vista: função (folha) => { titulo, sub, centro, topo, antes, corpo, pe, classe, viva, aoSair }.
  *   topo: elemento ao lado do título. centro: título no meio. antes: fica parado acima do corpo.
@@ -116,29 +144,7 @@ export function abrirFolha(vista) {
   });
   dialogo.addEventListener("click", (evento) => evento.target === dialogo && controle.voltar());
 
-  // A alça fecha com um toque ou puxando para baixo.
-  let arraste = null;
-  let puxou = false;
-  alca.addEventListener("click", () => !puxou && controle.voltar());
-  alca.addEventListener("pointerdown", (evento) => {
-    arraste = { y: evento.clientY, d: 0 };
-    puxou = false;
-    alca.setPointerCapture(evento.pointerId);
-  });
-  alca.addEventListener("pointermove", (evento) => {
-    if (!arraste) return;
-    arraste.d = Math.max(0, evento.clientY - arraste.y);
-    if (arraste.d > 4) puxou = true;
-    dialogo.style.transform = `translateY(${arraste.d}px)`;
-  });
-  function soltar() {
-    if (!arraste) return;
-    if (arraste.d > ARRASTE_PARA_FECHAR) controle.voltar();
-    else dialogo.style.transform = "";
-    arraste = null;
-  }
-  alca.addEventListener("pointerup", soltar);
-  alca.addEventListener("pointercancel", soltar);
+  puxarParaFechar(alca, dialogo, () => controle.voltar());
 
   document.body.append(dialogo);
   redesenhar();

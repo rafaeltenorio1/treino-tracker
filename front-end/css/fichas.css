@@ -36,8 +36,6 @@
 .ver-arquivadas { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; border-top: 1px solid var(--linha); font-weight: 500; color: var(--texto-suave); }
 .ver-arquivadas .ic { width: 18px; height: 18px; }
 .ver-arquivadas:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
-/* Reordenando: o símbolo "Treino" do rodapé não é a aba aberta. */
-.rodape:has(.nav li:not(:first-child) [aria-current]) .simbolo { color: var(--texto-suave); }
 
 /* Dias que ligam e desligam */
 .escolher-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
