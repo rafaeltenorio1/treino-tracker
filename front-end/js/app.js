@@ -26,7 +26,7 @@ registrar("/fichas", { titulo: "Fichas", topoCobalto: true, carregar: () => impo
 registrar("/fichas/:id", { titulo: "Ficha", aba: "/fichas", topoCobalto: true, carregar: () => import("./telas/fichas/ficha.js") });
 registrar("/compartilhada/:codigo", { titulo: "Ficha compartilhada", publica: true, carregar: () => import("./telas/compartilhada.js") });
 registrar("/progresso", { titulo: "Progresso", carregar: emBreve });
-registrar("/exercicios", { titulo: "Exercícios", carregar: emBreve });
+registrar("/exercicios", { titulo: "Exercícios", topoCobalto: true, carregar: () => import("./telas/exercicios.js") });
 registrar("/perfil", { titulo: "Perfil", carregar: () => import("./telas/perfil.js") });
 
 function layout(caminho, rota) {

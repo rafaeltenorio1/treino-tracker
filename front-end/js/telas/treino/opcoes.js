@@ -301,7 +301,7 @@ export function vistaRemover(alvo) {
 }
 
 /** Salva a lista nova e deixa desfazer por alguns segundos. */
-function comDesfazer(alvo, itens, texto) {
+export function comDesfazer(alvo, itens, texto) {
   const antes = fichaDe(alvo).itens;
   alvo.edicao.salvarItens(alvo.idFicha, itens);
   return () => {
@@ -359,6 +359,13 @@ export function vistaSubstituir(alvo, { noMenu = false } = {}) {
   });
 }
 
+/** Exercício que entra numa ficha: três séries para a pessoa ajustar depois. */
+export function itemNovo(exercicio) {
+  const deTempo = exercicio.tipo === "tempo";
+  const serie = { id_serie_planejada: null, tipo: "normal", repeticoes: deTempo ? null : 10, repeticoes_max: null, duracao_s: deTempo ? 30 : null, extras: null };
+  return { id_item_ficha: null, exercicio, descanso_s: null, grupo: null, observacao: null, series: [serie, { ...serie }, { ...serie }] };
+}
+
 export function vistaAdicionar(alvo) {
   return vistaEscolher({
     titulo: "Adicionar exercício",
@@ -366,13 +373,12 @@ export function vistaAdicionar(alvo) {
     fora: new Set(fichaDe(alvo).itens.map((item) => item.exercicio.id_exercicio)),
     semRede: alvo.emTreino && buscarNoAparelho,
     async aoEscolher(exercicio, folha) {
-      const serie = { id_serie_planejada: null, tipo: "normal", repeticoes: exercicio.tipo === "tempo" ? null : 10, repeticoes_max: null, duracao_s: exercicio.tipo === "tempo" ? 30 : null, extras: null };
+      const novo = itemNovo(exercicio);
       if (alvo.emTreino) {
         await completarUltima(alvo.edicao.dados, exercicio.id_exercicio);
-        const itens = [...fichaDe(alvo).itens, alvo.edicao.acrescentado(exercicio, [serie, serie, serie])];
+        const itens = [...fichaDe(alvo).itens, alvo.edicao.acrescentado(exercicio, novo.series)];
         return aplicar(alvo, folha, itens, { pergunta: "Adicionar ao treino?", explicacao: `${exercicio.nome} entra no fim da lista.`, aviso: `${exercicio.nome} entrou no fim do treino.` });
       }
-      const novo = { id_item_ficha: null, exercicio, descanso_s: null, grupo: null, observacao: null, series: [serie, { ...serie }, { ...serie }] };
       folha.fechar(comDesfazer(alvo, [...fichaDe(alvo).itens, novo], `${exercicio.nome} entrou no fim da ficha.`));
     },
   });

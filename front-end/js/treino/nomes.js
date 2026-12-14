@@ -19,6 +19,33 @@ export const MUSCULOS = {
   panturrilhas: "panturrilhas",
 };
 
+/** Como a pessoa procura: alguns grupos juntam mais de um músculo. O primeiro é o mais comum. */
+export const GRUPOS = [
+  { nome: "Peito", musculos: ["peitoral"] },
+  { nome: "Costas", musculos: ["dorsais", "trapezio", "lombar"] },
+  { nome: "Ombros", musculos: ["deltoide_lateral", "deltoide_anterior", "deltoide_posterior"] },
+  { nome: "Bíceps", musculos: ["biceps"] },
+  { nome: "Tríceps", musculos: ["triceps"] },
+  { nome: "Antebraço", musculos: ["antebraco"] },
+  { nome: "Abdômen", musculos: ["abdomen", "obliquos"] },
+  { nome: "Quadríceps", musculos: ["quadriceps"] },
+  { nome: "Posteriores", musculos: ["posteriores_coxa"] },
+  { nome: "Glúteos", musculos: ["gluteos", "abdutores"] },
+  { nome: "Adutores", musculos: ["adutores"] },
+  { nome: "Panturrilhas", musculos: ["panturrilhas"] },
+];
+
+export const EQUIPAMENTOS = {
+  barra: "Barra",
+  halter: "Halter",
+  maquina: "Máquina",
+  polia: "Polia",
+  peso_corporal: "Peso do corpo",
+  kettlebell: "Kettlebell",
+  elastico: "Elástico",
+  outro: "Outro",
+};
+
 /** A série normal não leva marca na tela; as outras, uma letra. */
 export const TIPOS_DE_SERIE = {
   normal: { letra: "", nome: "Série normal" },

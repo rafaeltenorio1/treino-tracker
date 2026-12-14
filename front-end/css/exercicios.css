@@ -1,0 +1,72 @@
+/* Aba Exercícios. O cabeçalho é o de treino.css, e o botão Criar, o de fichas.css. */
+.busca { display: flex; align-items: center; min-height: 46px; margin-top: 6px; border: 1.5px solid var(--campo-claro); border-radius: 23px; background: var(--campo-sombra); }
+.busca:focus-within { outline: 2px solid var(--no-campo); outline-offset: 1px; }
+.busca label { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
+.busca .ic { width: 20px; height: 20px; }
+.busca input { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; font-size: 16px; outline: 0; appearance: none; }
+.busca input::placeholder { color: inherit; opacity: 0.8; }
+.busca input::-webkit-search-cancel-button { display: none; }
+.busca button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; }
+.busca button[hidden] { display: none; }
+.busca button:focus-visible { outline-color: var(--no-campo); outline-offset: -4px; border-radius: 22px; }
+
+/* Rola de lado até a borda da tela. */
+.faixa-musculos { display: flex; gap: 2px; margin: 12px -20px -8px; padding: 3px 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.faixa-musculos::-webkit-scrollbar { display: none; }
+.faixa-musculos button { flex: none; display: grid; justify-items: center; align-content: start; gap: 6px; width: 78px; padding-bottom: 4px; font-size: 13px; font-weight: 500; }
+.faixa-musculos [aria-pressed="true"] { font-weight: 700; }
+.quadro-musculo { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 18px; background: var(--campo-sombra); }
+.quadro-musculo .selo-musculo { position: static; width: 100%; height: 100%; border: 0; border-radius: 0; background: none; }
+.quadro-musculo .corpo { height: 46px; fill: var(--campo-claro); }
+.quadro-musculo .ic { width: 24px; height: 24px; }
+[aria-pressed="true"] > .quadro-musculo { box-shadow: 0 0 0 3px var(--acao); }
+.faixa-musculos button:focus-visible { outline-color: var(--no-campo); outline-offset: -1px; border-radius: 18px; }
+/* Com mouse não há como deslizar: aparecem todos. */
+@media (min-width: 600px) and (pointer: fine) { .faixa-musculos { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; row-gap: 8px; } .faixa-musculos button { width: calc((100% - 12px) / 7); } }
+
+.filtro-equipamento { position: relative; display: flex; align-items: center; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--texto-suave); }
+.filtro-equipamento select { min-height: 44px; padding: 0 36px 0 16px; border: 0; border-radius: 22px; background: none; font-size: 14.5px; font-weight: 600; appearance: none; cursor: pointer; }
+.filtro-equipamento option { background: var(--fundo); color: var(--texto); }
+.filtro-equipamento .ic { position: absolute; right: 13px; width: 16px; height: 16px; pointer-events: none; }
+.filtro-equipamento.ligado { background: var(--acao); color: var(--no-acao); box-shadow: none; }
+.filtro-equipamento select:focus-visible { outline-color: var(--texto); }
+.rolagem h3 { margin: 10px 0 2px; font-size: 16px; }
+.nada { display: grid; gap: 12px; padding: 24px 0; text-align: center; }
+.nada p { color: var(--texto-suave); }
+.nada .btn { overflow-wrap: anywhere; }
+
+/* O exercício aberto */
+.com-pausa { position: relative; width: fit-content; margin: 0 auto; }
+.com-pausa .cena { width: min(250px, 64vw); }
+.pausar { position: absolute; right: 2px; top: 8px; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; }
+.pausar::before { content: ""; position: absolute; inset: 5px; z-index: -1; border-radius: 50%; background: var(--fundo); }
+.pausar .ic { width: 18px; height: 18px; }
+.pausar:focus-visible { outline-color: var(--texto); outline-offset: -4px; border-radius: 50%; }
+.trabalha { margin: 10px 0 14px; text-align: center; font-size: 15px; text-wrap: balance; }
+.atalhos.meio { justify-content: center; margin-bottom: 8px; }
+.vezes { padding: 0; list-style: none; font-size: 15px; font-variant-numeric: tabular-nums; }
+.vezes li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; }
+.vezes li + li { border-top: 1px solid var(--linha); }
+.vezes time { flex: none; color: var(--texto-suave); }
+.vezes li > span { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 12px; }
+.opcao.onde > span:nth-child(2) { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.opcao.onde small { flex: none; }
+.opcao.onde { min-height: 56px; }
+li + li > .opcao.onde { border-top: 1px solid var(--linha); }
+.opcao.onde:disabled { cursor: default; text-decoration: none; }
+.opcao.onde:disabled > span { opacity: 0.6; }
+
+/* Criar e editar */
+.pilulas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pilulas button { min-height: 44px; padding: 0 14px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--texto-suave); font-size: 14.5px; font-weight: 600; }
+.pilulas [aria-pressed="true"] { background: var(--acao); color: var(--no-acao); box-shadow: none; }
+.pilulas button:focus-visible { outline-color: var(--texto); border-radius: 22px; }
+.detalhe-grupo { margin-top: 12px; padding: 12px 14px 14px; border-radius: 18px; background: var(--superficie); font-size: 14px; }
+.em-tres .pilulas { display: grid; grid-template-columns: repeat(3, 1fr); }
+.em-tres .pilulas button { padding: 0 4px; }
+.em-tres .campo-ajuda { margin-top: 8px; }
+.mais-campos { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 600; text-align: left; }
+.mais-campos .ic { width: 20px; height: 20px; color: var(--texto-suave); transition: transform 0.25s var(--suave); }
+.mais-campos[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.mais-campos:focus-visible { outline-color: var(--texto); outline-offset: -2px; }
+.form-ficha[hidden] { display: none; }
