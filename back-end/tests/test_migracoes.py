@@ -75,6 +75,7 @@ async def test_migracao_do_descanso_padrao_com_dados(api, db, ex):
         await db.commit()  # solta a tabela para a próxima migração
         return linhas
 
+    await db.commit()  # a fixture `ex` leu o catálogo: solta a tabela também
     cfg = _config()
     await asyncio.to_thread(command.downgrade, cfg, "7eee906a26aa")
     assert await descansos() == [120, 60, 90]

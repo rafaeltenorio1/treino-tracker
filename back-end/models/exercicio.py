@@ -30,8 +30,8 @@ class Exercicio(Base):
     # A carga é ajuda da máquina, não resistência (barra fixa assistida): quanto menos, mais
     # difícil. Inverte a comparação de carga nos recordes.
     carga_assistida: Mapped[bool] = mapped_column(default=False, server_default=false())
-    # Caminho relativo da imagem no front (ex.: "exercicios/rosca-direta-halteres.webp").
-    # Nula = o front mostra a imagem padrão.
+    # Endereço da ilustração na API, sem a extensão (ex.: "ilustracoes/3f9a1c20b7de/prancha"):
+    # .jpg é a parada e .gif, a animada. Nula = o front mostra o desenho ou o ícone.
     imagem: Mapped[str | None] = mapped_column(String(255))
     video_url: Mapped[str | None] = mapped_column(String(500))
     # Personalizado com séries registradas é arquivado, não apagado: o histórico depende dele.

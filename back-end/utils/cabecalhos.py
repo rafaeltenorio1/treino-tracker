@@ -7,7 +7,7 @@ CABECALHOS_FIXOS = {
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "no-store",  # respostas com dados do usuário não ficam em cache
 }
-# A API só devolve JSON: nenhuma resposta dela precisa carregar script, estilo ou imagem.
+# A API só devolve JSON e ilustrações: nenhuma resposta dela carrega script, estilo ou imagem.
 POLITICA_DE_CONTEUDO = "default-src 'none'; frame-ancestors 'none'"
 HSTS = "max-age=31536000; includeSubDomains"
 # O Swagger (/docs) carrega scripts de uma CDN; a CSP restrita o quebraria.
