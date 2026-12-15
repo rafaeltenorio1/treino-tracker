@@ -1,14 +1,14 @@
 // O treino em andamento. Tudo vale na hora, no aparelho (IndexedDB), e segue para o servidor pela
 // fila: a tela nunca espera a rede. O app inteiro usa este mesmo estado.
 import * as banco from "../banco.js";
-import { manterAcesa, vibrar } from "./alarme.js";
+import { alarmar, manterAcesa } from "./alarme.js";
 import { criarFila } from "./fila.js";
 import { anterior, ehAquecimento, meta, metaMudou, pesoDaSerie, semGrupoSozinho } from "./resumo.js";
 
 const HORA = 3_600_000;
 const ABANDONO = 6 * HORA; // o mesmo de TREINO_ABANDONADO_HORAS no servidor
 const PARADO = HORA; // sem série há mais que isto, o treino terminou na última
-const ALARME_ATRASADO = 4_000; // voltou para o app bem depois do fim: não vibra
+const ALARME_ATRASADO = 4_000; // voltou para o app bem depois do fim: sem vibrar nem tocar
 
 const chave = (usuario) => `registro:${usuario.id_usuario}`;
 const agora = () => new Date().toISOString();
@@ -513,7 +513,7 @@ function conferir() {
   const contagem = treino?.contagem;
   if (!contagem || Date.now() < contagem.fim) return;
   const naHora = Date.now() - contagem.fim < ALARME_ATRASADO;
-  if (naHora) vibrar();
+  if (naHora) alarmar();
   treino.contagem = null;
   if (contagem.tipo === "serie") terminarSerie(contagem, contagem.fim);
   vigiar();

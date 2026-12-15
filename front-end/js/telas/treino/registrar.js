@@ -135,7 +135,7 @@ export function vistaRegistrar(alvo) {
         el(
           "div",
           {},
-          botao("−15 s", "Tirar 15 segundos", () => registro.somarAoDescanso(-15), "menos"),
+          botao("−15 s", "Diminuir 15 segundos", () => registro.somarAoDescanso(-15), "menos"),
           relogio(contagem),
           botao("+15 s", "Acrescentar 15 segundos", () => registro.somarAoDescanso(15), "mais"),
           botao("Pular", "Pular o descanso", registro.pararContagem, "principal"),

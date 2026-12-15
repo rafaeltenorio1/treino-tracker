@@ -2,6 +2,7 @@
 import { escolherImagens, imagens } from "../../componentes/figura.js";
 import { amostraDeSemanas, desenhoDasSemanas, escolherDesenho } from "../../componentes/semanas.js";
 import { el, icone } from "../../dom.js";
+import { escolherSom, somLigado } from "../../treino/alarme.js";
 
 /** Um pedaço do app em cada tema. As cores vêm de css/tokens.css, pelo data-tema. */
 const pedaco = (tema) => el("span", { "data-tema": tema }, el("i"));
@@ -23,6 +24,13 @@ export const AJUSTES = [
     detalhes: { reduzidas: "Quase nada se move na tela" },
     atual: window.tema.animacoes,
     escolher: window.tema.escolherAnimacoes,
+  },
+  {
+    titulo: "Aviso sonoro",
+    opcoes: { desligado: "Desligado", ligado: "Ligado" },
+    detalhes: { ligado: "Bipe no fim do descanso, com o app aberto. Sem fone, sai no alto-falante" },
+    atual: somLigado,
+    escolher: escolherSom,
   },
   {
     titulo: "Imagens dos exercícios",
