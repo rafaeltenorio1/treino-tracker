@@ -9,6 +9,14 @@
 .perfil-linha small + .ic { margin-left: 0; }
 .perfil-linha.perigo, .perfil-linha.perigo .ic { color: var(--perigo); }
 .perfil-linha:focus-visible { outline-color: var(--texto); outline-offset: 3px; }
+/* Linha com chave: o "!" abre o aviso embaixo, sem ligar nem desligar. */
+.perfil-chave label { flex: none; cursor: pointer; }
+.perfil-chave .chave { margin-left: auto; }
+.perfil-info { display: grid; place-items: center; width: 44px; height: 44px; margin: -5px -8px; border-radius: 50%; color: var(--texto-suave); }
+.perfil-info .ic { width: 20px; height: 20px; margin: 0; }
+.perfil-info[aria-expanded="true"] { color: var(--texto); }
+.perfil-info:focus-visible { outline-color: var(--texto); outline-offset: -4px; }
+.perfil-aviso { margin: -4px 0 14px; font-size: 14.5px; color: var(--texto-suave); }
 @media (max-width: 350px) { .perfil-linha { gap: 8px; font-size: 15px; } .perfil-linha small { font-size: 14px; } }
 @media (hover: hover) { button.perfil-linha:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; } }
 

@@ -7,6 +7,7 @@ import { aoMudarInstalacao, estadoDaInstalacao, instalar } from "../instalar.js"
 import { navegar } from "../rotas.js";
 import { horaLigada } from "../lembrete.js";
 import { sair, usuarioAtual } from "../sessao.js";
+import { escolherSom, somLigado } from "../treino/alarme.js";
 import { enviar, pendentes } from "../treino/registro.js";
 import { AJUSTES, vistaAjuste, vistaInstalar } from "./perfil/ajustes.js";
 import { vistaLembrete } from "./perfil/lembrete.js";
@@ -48,7 +49,7 @@ export function montar(raiz) {
         el("li", { class: "perfil-linha" }, el("span", { texto: "E-mail" }), el("small", { texto: usuarioAtual().email })),
         linha("Trocar senha", () => abrirFolha(vistaSenha())),
       ),
-      grupo("preferencias", "Preferências", linhaLembrete(), ...ajustes),
+      grupo("preferencias", "Preferências", linhaLembrete(), linhaSom(), ...ajustes),
       grupo(
         "aparelho",
         "Neste aparelho",
@@ -66,6 +67,19 @@ function linhaLembrete() {
   const mostrar = async () => (valor.textContent = (await horaLigada(usuarioAtual())) ?? "Desligado");
   mostrar();
   return linha("Lembrete de treino", () => abrirFolha(vistaLembrete(mostrar)), { valor });
+}
+
+/** Liga e desliga na própria linha. O aviso de que o som pode sair no alto-falante fica atrás do "!". */
+function linhaSom() {
+  const aviso = el("p", { id: "som-aviso", class: "perfil-aviso", hidden: true, texto: "Toca um bipe no fim do descanso, só com o app aberto. Sem fone, o som sai no alto-falante." });
+  const info = el("button", { type: "button", class: "perfil-info", "aria-label": "Sobre o aviso sonoro", "aria-expanded": "false", "aria-controls": "som-aviso" }, icone("erro"));
+  info.addEventListener("click", () => {
+    aviso.hidden = !aviso.hidden;
+    info.setAttribute("aria-expanded", String(!aviso.hidden));
+  });
+  const chave = el("input", { type: "checkbox", role: "switch", class: "chave", id: "som", checked: somLigado() === "ligado" });
+  chave.addEventListener("change", () => escolherSom(chave.checked ? "ligado" : "desligado"));
+  return el("li", {}, el("div", { class: "perfil-linha perfil-chave" }, el("label", { for: "som", texto: "Aviso sonoro" }), info, chave), aviso);
 }
 
 /** Some quando o app já está instalado. Onde o navegador deixa, o toque já abre a instalação. */
