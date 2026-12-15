@@ -132,7 +132,7 @@ button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; 
 /* A área de toque passa da alça: 44px de altura. */
 .folha-alca::after { content: ""; position: absolute; inset: 0 0 -18px; }
 .folha-alca:focus-visible { outline-color: var(--texto); outline-offset: -4px; border-radius: 12px; }
-.folha-conteudo { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.folha-conteudo { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .folha-topo { flex: none; display: flex; align-items: center; gap: 16px; padding: 6px 20px 12px; }
 .folha-topo > div { flex: 1; min-width: 0; }
 .folha-topo h2 { font-size: 20px; }
@@ -141,7 +141,7 @@ button.redondo:focus-visible { outline-color: var(--texto); border-radius: 50%; 
 .folha-topo.centro:has(.figura) { flex-direction: column; gap: 12px; }
 .folha-topo.centro .figura { width: 112px; height: 112px; border-radius: 26px; }
 .folha-topo:not(.centro) .figura { width: 76px; height: 76px; border-radius: 18px; }
-.folha-corpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }
+.folha-corpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 12px; }
 .folha-corpo h3 { margin: 18px 0 4px; font-size: 16px; }
 .folha-pe { flex: none; padding: 10px 20px calc(16px + env(safe-area-inset-bottom)); }
 .folha-pe .btn { min-height: 54px; border-radius: 27px; }
